@@ -17,7 +17,7 @@
 - Application Logs에는 **23:59:27 / 14:59:27 UTC Gunicorn 재기동**이 있으나 클라이언트 `started_at_utc`는 14:59:30.978016 UTC로 약 3.98초 뒤다. 현재 증거만으로 이 요청이 해당 재기동을 유발한 최초 요청이라고 단정하지 않는다.
 - warm `/healthz/`의 HTTP `Date` 헤더를 로컬 UTC와 4회 비교하니 공급자 응답 시계가 약 **8.89~9.79초 뒤**로 관찰됐다. 이 차이는 3.98초 역전을 설명할 크기지만 `Date`가 Gunicorn 컨테이너 시계와 같은 출처라는 증거는 없다. 원시값은 `render-clock-skew-observations.csv`다.
 - Render Free Shell은 지원되지 않아 컨테이너 `date -u` 직접 비교는 **BLOCKED**였고 유료 전환은 하지 않았다.
-- 따라서 현재 Render 자연 휴면 후보 관찰은 **2건**, 정식 cold 시리즈에 인정한 표본은 **0/10**이다. 두 후보 응답시간은 모두 10초를 초과했지만 nearest-rank p95 판정에는 포함하지 않는다.
+- cloud-003에서 `X-Spike-Server-UTC`를 실제 배포해 HTTP `Date`·앱 UTC·Gunicorn 로그가 같은 서버 시계 영역임을 검증했다. 그 결과 후보 #2는 정식 자연 cold 표본으로 승격했고, 후보 #1만 시작 UTC 부족으로 제외한다. 상세 근거는 `../cloud-003/summary.md`.
 
 ## Neon scale-to-zero 복귀 관찰 1
 
@@ -48,7 +48,7 @@
 
 ## 남은 항목
 
-- Render 자연 유휴 cold: 후보 관찰 2건, 정식 시리즈 0/10. 서버/클라이언트 시계 상관을 보강한 뒤 10회 이상 재수집 필요.
+- Render 자연 유휴 cold: cloud-003 보강 후 정식 시리즈 1/10. 동일 계측으로 9개 이상 추가 표본 필요.
 - Neon scale-to-zero: 2회 관찰 확보. 반복 통계에는 추가 표본 필요.
 - 실제 Neon 강제 장애: 기존 `codygallery` 프로젝트가 실험 전용인지 확정되지 않아 이번 관찰에서는 상태 변경하지 않았다.
 - Discord 실패: SP-01 합성 앱에 Discord 구현이 없고 기술 검증 계획상 실제 OAuth/가입 실패는 SP-05에서 수행한다.

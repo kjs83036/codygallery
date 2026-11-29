@@ -12,4 +12,4 @@
 
 ## 자연 휴면 계측 보강
 
-cloud-002에서 Render 공급자 로그 시계와 클라이언트 UTC의 직접 상관이 불충분한 것을 확인했다. 이후 Django 응답은 `X-Spike-Server-UTC`에 앱이 처리한 UTC를 포함하고 `measure_http.py`는 이를 `server_utc` 열로 저장한다. 정식 자연 cold 표본은 공급자 휴면 증거, 클라이언트 `started_at_utc`, 앱 `server_utc`를 함께 기록한 실행만 인정한다.
+cloud-002에서 Render 공급자 로그 시계와 클라이언트 UTC의 직접 상관이 불충분한 것을 확인했다. 이후 Django 응답은 `X-Spike-Server-UTC`에 앱이 처리한 UTC를 포함하고 `measure_http.py`는 이를 `server_utc` 열로 저장한다. **계측 도입 이후의 신규 정식 자연 cold 표본**은 공급자 휴면 증거, 클라이언트 `started_at_utc`, 앱 `server_utc`를 같은 실행에서 함께 기록한 경우만 인정한다. 계측 도입 전 표본은 소급 예외를 원칙적으로 금지하되, client 시작시각과 공급자 자연 종료·재기동 로그가 있고, 같은 서비스에서 계측 도입 전후의 HTTP `Date` 지연과 도입 후 앱 UTC가 일관된 서버 시계 오프셋을 입증하며 보정된 재기동 시각이 해당 요청 구간 내부에 들어가는 경우에 한해 예외 인정할 수 있다. cloud-002 후보 #2만 이 전환 예외를 충족했고, 시작시각이 없는 후보 #1은 제외한다.

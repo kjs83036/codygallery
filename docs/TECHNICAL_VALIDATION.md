@@ -74,7 +74,7 @@ SP-08/10은 P0에서 위험한 부분을 우선 확인하고 전체 구현에 �
 | 측정 | 원시 데이터(UTC timestamp, run ID, duration, HTTP status, 결과), 성공/실패 포함, 표본 수와 p50/p95/max; p95는 nearest-rank 등 사전 결정 |
 | 시간 기준 | 단조 시계로 elapsed 측정, UTC 로그 상관 ID 연결. 시계 차이 확인. 24시간/7일/30분 등 경계는 가상 시계와 실제 환경 시험 구분 |
 | 격리 | 테스트 DB, 테스트 계정/키, 안전한 네트워크 fixture. 로그/스크린샷/trace에서 토큰·쿠키·계정 실제 ID 마스킹 |
-| 증거 위치 | `spikes/<id>/` 소스, `spikes/<id>/evidence/<run-id>/` 결과(민감 데이터는 비공개 저장), Markdown 요약 및 실제 링크. SP-01은 `spikes/sp-01/evidence/`에 local-001/local-002/cloud-001/cloud-002 증거를 보존 중 |
+| 증거 위치 | `spikes/<id>/` 소스, `spikes/<id>/evidence/<run-id>/` 결과(민감 데이터는 비공개 저장), Markdown 요약 및 실제 링크. SP-01은 `spikes/sp-01/evidence/`에 local-001/local-002/cloud-001/cloud-002/cloud-003 증거를 보존 중 |
 
 기본 성능 반복수 제안: 조합당 정상/warm 30회, 실제 휴면/cold 10회 이상(제공업체 제한 내), 공개 제거는 대표 조건별 5회 이상. 실패·타임아웃을 버리지 않는다. 적은 표본의 p95는 탐색 값이며 실제 장기 SLA를 보장하지 않는다. 필요하면 표본과 환경 확대 후 재판정한다. 클라우드 계측은 정상 허용 사용량 내에서만 수행한다. 모의 휴면(강제 재시작)과 제공업체의 실제 휴면을 구분한다.
 
