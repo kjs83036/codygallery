@@ -1,0 +1,17 @@
+{
+  "run_id": "local-001",
+  "os": "Windows host / Linux Docker",
+  "python": "3.12.10",
+  "django": "5.2.19",
+  "gunicorn": "23.0.0",
+  "psycopg": "3.3.9",
+  "playwright": "1.65.2",
+  "chromium": "159.0.8154.6",
+  "docker": "29.9.2",
+  "base_digest": "sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+  "image_id": "sha256:808d6557bf5adcd04cb4ae2d1279b710273696ee2df104015e55be7cd2598fc4",
+  "database": "SQLite in-memory",
+  "network": "loopback",
+  "base_commit": "3a09376f55d33b31ba26dc9d515b415db7c6188f",
+  "source": "uncommitted experiment branch at measurement time"
+}

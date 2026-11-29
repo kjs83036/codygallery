@@ -1,0 +1,12 @@
+{
+  "run_id": "local-002",
+  "host": "Windows / AMD Ryzen 7 1700 / 31.9 GB RAM",
+  "python": "3.12.10",
+  "playwright": "1.65.2",
+  "chromium": "159.0.8154.6",
+  "network": "loopback; mobile CDP 150ms, 200000 B/s down, 93750 B/s up",
+  "cache": "local static max-age=300; fresh context cold; preheated context warm",
+  "observation": "500ms after load; card image loaded and two animation frames; link trial action",
+  "source": "uncommitted branch feat/sp-01-cloud-spike; base 3a09376f55d33b31ba26dc9d515b415db7c6188f",
+  "note": "DB environment recorded separately; concurrent browser/DB test processes during part of run"
+}

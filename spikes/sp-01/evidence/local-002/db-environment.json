@@ -1,0 +1,11 @@
+{
+  "postgres_image": "postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+  "app_image_id": "sha256:c0d35fa9bbfb7c75f45bc44586700453e749a0abfa53ef5158e342d50334983a",
+  "postgres_version": "postgres (PostgreSQL) 17.12",
+  "app_uid": "1000",
+  "postgres_off_verified": true,
+  "app_off_verified": true,
+  "app_http_unavailable": true,
+  "cleanup_failures": [],
+  "completed": true
+}

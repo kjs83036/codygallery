@@ -1,0 +1,1 @@
+body{font-family:system-ui;margin:24px}main{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}article{border:1px solid #bbb;padding:12px}img{width:100%;height:auto;aspect-ratio:16/9}a{color:#174a76}@media(max-width:900px){main{grid-template-columns:repeat(3,1fr)}}@media(max-width:600px){main{grid-template-columns:1fr}}

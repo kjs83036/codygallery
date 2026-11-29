@@ -1,0 +1,11 @@
+# SP-01 실험 v1
+기준선: docs/TECHNICAL_VALIDATION.md 01-A~E, docs/P0_EXECUTION_PLAN.md §5.
+실측 전 고정: 합성 25개, 동일 SVG/HTML, PC 1280×720 및 모바일 390×844; 공개 p95 LCP/첫 카드/링크 각각 2000ms 이하, 실제 휴면 p95 10000ms 이하(제안), warm 30회, 실제 cold 10회 이상, 제거 조건별 5회. nearest-rank p95, 실패 별도 기록. 로컬 초기 실험은 모바일 화면 크기만 에뮬레이션하며 네트워크 제한은 후속 검증. 실제 휴면 증거 없이 cold 표기 금지.
+합성 링크 목적지는 자체 정적 fixture로 대체한다. 로컬 SQLite는 DB probe smoke 전용이며 Neon 검증이 아니다.
+실행: 가상환경에 requirements-dev.txt 설치, python scripts/generate_fixtures.py, python -m pytest tests, python -m playwright install chromium. Docker build -t codygallery-sp01 . ; 로컬 정적 서버는 python -m http.server --bind 127.0.0.1 --directory public 8769. Django 로컬 컨테이너는 포트 8770:8000 (127.0.0.1 바인딩). 계측기는 --help 참조.
+공개 배포 전 실제 무료 플랜과 초과 과금 위험 확인. Django 앱은 합성 전용이며 인증·안전 제어·제품 구현을 포함하지 않는다.
+
+## 보완 실험 v2 (local-002)
+동일한 합성 25개 페이지를 PC와 모바일에서 비교한다. 모바일 CDP 지연 150ms, 다운로드 200000 B/s, 업로드 93750 B/s. cold는 새 컨텍스트, warm은 사전 정상 요청 후 재사용. 로컬 정적 서버 max-age=300. 500ms 관찰 구간과 Resource Timing을 추가했다. 이미지 로딩 확인 및 두 프레임 후 카드 시각을 관찰한다. 링크 trial은 실제 클릭이 아니므로 별도 실제 새 탭 검증을 수행한다.
+새 증거 디렉터리를 지정하여 `python scripts/run_browser_matrix.py --output evidence/<new-run>` 및 `python scripts/run_db_matrix.py --output evidence/<new-run> --image codygallery-sp01:local-002` 실행. DB 실험은 별도 Docker 컨테이너/네트워크를 만들고 정리한다. 고정 리소스 이름 충돌 시 중단한다. DB 실험은 실제 휴면이 아니라 정지 검증이다.
+결과: [RESULT.md](RESULT.md). 클라우드 검증 전 [DEPLOYMENT_GATE.md](DEPLOYMENT_GATE.md) 참조.

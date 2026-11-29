@@ -1,0 +1,11 @@
+page,sample,cards,destination,outcome
+/,1,25,http://127.0.0.1:8769/destination.html,ok
+/,2,25,http://127.0.0.1:8769/destination.html,ok
+/,3,25,http://127.0.0.1:8769/destination.html,ok
+/,4,25,http://127.0.0.1:8769/destination.html,ok
+/,5,25,http://127.0.0.1:8769/destination.html,ok
+/gallery/,1,25,http://127.0.0.1:8769/destination.html,ok
+/gallery/,2,25,http://127.0.0.1:8769/destination.html,ok
+/gallery/,3,25,http://127.0.0.1:8769/destination.html,ok
+/gallery/,4,25,http://127.0.0.1:8769/destination.html,ok
+/gallery/,5,25,http://127.0.0.1:8769/destination.html,ok
