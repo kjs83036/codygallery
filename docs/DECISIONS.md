@@ -6,3 +6,5 @@ T-002: 정적 공개면과 Django probe 분리. Pages/Workers 및 Render/Koyeb/N
 
 ## D-002 카드 등록 없는 무료 후보로 제한 (ACCEPTED)
 2026-11-29 사용자 결정: 카드 등록이 필요한 Koyeb를 SP-01 및 초기 운영 후보에서 제외한다. Cloudflare Pages, Render Free, Neon Free만 우선 실험한다. 실제 계정 관찰 및 제한은 [정책 비교](../spikes/sp-01/POLICIES.md). D-001의 공급자 비교 범위만 변경하며 정적 분리 설계와 최종 공급자 결정은 여전히 잠정이다. 클라우드 배포/실측 NOT_RUN.
+
+2026-11-29 cloud-001 업데이트: Pages 및 Render Free 실제 배포, Neon Free 준비 조회 성공. 8개 정적 브라우저 조건에서 p95 기준 통과, 활성 API/DB 조회 60/60 성공. 정적 분리 후보를 유지하되 Render Ohio↔Neon Singapore 지연 및 서버 휴면·비용·안전성 미검증으로 최종 공급자 선택 보류. [증거](../spikes/sp-01/RESULT.md).

@@ -18,3 +18,13 @@
 - 로컬 01-B 기준 충족. 01-D 로컬 부분 충족. 클라우드 01-B/C/D 및 안전 제어/Discord, 01-A/E 전체 NOT_RUN 또는 부분 진행. SP-01 전체 미완료.
 - 측정 한계: 로컬 CDN 모의 캐시, CDP 네트워크 제한, 단일 작은 SVG 재사용, 카드/링크는 자동화 관찰 근사치, 일부 DB/브라우저 실험 병행. 실제 클라우드 비교로 일반화 금지.
 - 증거: evidence/local-002/, 배포 전 조건: DEPLOYMENT_GATE.md.
+
+## cloud-001 무료 클라우드 실측 (2026-11-29)
+- 실제 서비스: Cloudflare Pages `https://codygallery-sp01.pages.dev`, Render Free `https://codygallery-sp01-api.onrender.com`, Neon Free 기존 `codygallery`(싱가포르). Render는 Ohio 리전이어서 DB와 리전이 다르다. 카드/유료 플랜 변경 없음.
+- 최초 Pages 업로드 ZIP의 Windows 경로 구분자 문제로 `/images/card.svg`가 HTML 폴백되는 문제 재현. ZIP 엔트리 경로를 `/`로 재작성하고 두 번째 프로덕션 배포 성공. `/`, `/gallery/`, `/destination`, `/style.css`, `/images/card.svg` HTTP 200 및 로컬 fixture SHA-256 전부 일치(5/5). Cloudflare는 `/destination.html`을 `/destination`으로 정규화한다.
+- 브라우저: 추천/수강생 × PC/모바일 × 새 브라우저 컨텍스트 cold/캐시 warm, 각 30회 **240/240 PASS**. 캐시 준비는 별도 4회. 실제 카드 25개, 이미지 로드, 새 탭 링크 클릭 2/2 성공. 여기서 cold는 **브라우저 캐시 cold**이며 Render/Neon의 실제 휴면 복귀가 아니다.
+- p95 LCP/첫 카드/링크(ms): 추천 PC cold 164/176.6/214.2, warm 104/124.2/161.7; 추천 모바일 cold 416/425.9/468.6, warm 392/395.8/433.4; 수강생 PC cold 152/166.5/202.7, warm 84/112.9/151.1; 수강생 모바일 cold 412/424/463.9, warm 396/403.5/442.4. **모든 브라우저 조건의 2초 기준 PASS**.
+- Render 무료 인스턴스(0.1 CPU/512MB), `feat/sp-01-cloud-spike` 브랜치 `ed52f61`, Docker 작업 디렉터리 `spikes/sp-01`. 관리 콘솔 `Deploy succeeded | Live` 확인. Django `/healthz/`, `/readyz/`, `/probe/` HTTP 200 및 `X-Spike: codygallery-sp01`; Neon DB 준비 조회 성공. 네 환경변수는 Render 비밀 설정으로만 등록했다.
+- 활성 API 측정: `/probe/` **30/30 PASS**, HTTP duration p50 **204.6ms**, p95 **238.9ms**, max **573.0ms**. `/readyz/` **30/30 PASS**, p50 **1893.0ms**, p95 **2320.8ms**, max **2379.0ms**. 별도 초기 `/readyz/`의 DB Server-Timing **2845.01ms**는 이 30회와 별도. 이 값으로 휴면 cold를 추정하지 않는다.
+- 원시 증거: `evidence/cloud-001/`의 브라우저 8 CSV, 정적 원본 해시 대조, 실제 클릭 2회, API 2 CSV. 조건이 달라 표본 합계는 한 통계 모집단이 아니다.
+- **전체 SP-01은 IN_PROGRESS**: Render 유휴 15분 이상 이후 첫 요청과 실제 cold 10회 이상, Neon 휴면 복귀, 실제 DB/백엔드 장애·Discord 실패, 안전 제어·긴급 제거·캐시 전파 및 01-E 실비용/쿼터 실증 NOT_RUN. Render 콘솔은 무료 인스턴스 복귀가 50초 이상 지연될 수 있다고 안내하며, 제안한 서버 cold p95 10초 충족을 보장하지 않는다. Ohio↔싱가포르 리전 불일치는 후속 비교 항목이다.
