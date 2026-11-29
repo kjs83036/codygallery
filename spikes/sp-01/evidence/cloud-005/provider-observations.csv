@@ -1,0 +1,6 @@
+provider,source,event,observed_local_time,observed_utc_or_duration,result,notes
+Render,Events,manual action check,2026-11-30 00:44 KST,,observed,no manual suspend/resume event after 00:09 manual deploy
+Render,Application Logs,gunicorn shutdown,2026-11-30 00:43:54 KST,2026-11-29 15:43:54 UTC,observed,natural idle shutdown before instrumented cold sample 03
+Render,Application Logs,gunicorn start,2026-11-30 00:44:57 KST,2026-11-29 15:44:57 UTC,observed,correlates with instrumented cold sample 03
+Render,HTTP measurement,client request,2026-11-30 00:44:51 KST,2026-11-29T15:44:51.681623+00:00 / 11345.2101 ms,ok,HTTP 200 and X-Spike marker valid
+Render,HTTP measurement,app server UTC,2026-11-30 00:45:03 KST,2026-11-29T15:45:02.969580+00:00,observed,same response X-Spike-Server-UTC; client-end-estimated offset 0.057253 s

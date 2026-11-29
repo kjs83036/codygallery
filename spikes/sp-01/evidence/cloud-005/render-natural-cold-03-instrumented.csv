@@ -1,0 +1,2 @@
+started_at_utc,condition,sample,http_status,headers_ms,duration_ms,outcome,server_timing,server_utc
+2026-11-29T15:44:51.681623+00:00,render-natural-cold-03-instrumented,1,200,11344.900099997176,11345.210100000259,ok,,2026-11-29T15:45:02.969580+00:00
