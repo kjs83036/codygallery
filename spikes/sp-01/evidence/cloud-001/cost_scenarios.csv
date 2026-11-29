@@ -1,0 +1,4 @@
+visits_per_day,changes_per_day,days,measured_single_page_bytes,static_transfer_mb_no_cache,builds_per_change,builds_if_daily_batch,neon_cuh_changes_only_assuming_5min_0_25cu,neon_cuh_db_on_every_visit_assuming_5min_0_25cu,render_hours_if_api_every_visit_assuming_15min,pages_build_quota_500_exceeded_if_per_change,neon_100cuh_exceeded_if_db_every_visit
+50,5,30,5699,8.55,150,30,3.125,31.25,375.0,False,False
+200,20,30,5699,34.19,600,30,12.5,125.0,720.0,True,True
+1000,100,30,5699,170.97,3000,30,62.5,180.0,720.0,True,True

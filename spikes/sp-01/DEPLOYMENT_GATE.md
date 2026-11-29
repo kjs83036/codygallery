@@ -10,5 +10,6 @@
 - 01-C: cold p95 10초 제안, 실패/타임아웃 보존. Neon DB 지연은 /readyz/ Server-Timing과 HTTP elapsed 분리.
 - 01-D: Render 실제 Suspend 중 Pages 링크/이미지 10/10 PASS, 이후 Resume·Neon 준비 조회 200 확인(cloud-001). Neon 실제 실패/Discord 실패, 안전 제어 정상 조건 및 SP-04 점검 전환은 별도 검증.
 - 01-E: 실측 합성 cold 전송량 최대 6599 B. 50/200/1000 방문/일에 1페이지 및 30일이면 약 9.90/39.59/197.97 MB(십진, 캐시 무시). 동일 SVG 재사용한 작은 fixture이며 실제 사진·다중 페이지·봇·API·백업·전송 비용은 추가 산정 필요.
+- cloud-001 외부 응답 바이트와 정책 한도로 01-E 예비 시나리오 계산 완료: 페이지 자산 HTML+CSS+SVG 5,699B, 30일 방문 50/200/1000회당 8.55/34.19/170.97MB(캐시 무시). 20건/일 이상 변경마다 Pages 발행하면 월 500 빌드 가정 초과. 매 방문 DB 조회는 Neon compute 병목 위험. 상세 가정/원본: RESULT.md 01-E 및 evidence/cloud-001/cost_scenarios.csv. 비용 경보 자동 설정·한도/이미지·백업·예약 작업 실증 미완료.
 - Cloudflare Workers Free 활성/카드 없음, Render Hobby/카드 없음, Neon Free 확인. Neon의 결제수단 상태 자체는 미확인. 서비스 약관, 예약/격리/객체 저장 및 초과 대응은 미완료. 카드 등록/유료 전환 금지. 실제 계정 관찰은 POLICIES.md 참조.
 - 후속 사용자 실행 지시로 Cloudflare Pages `codygallery-sp01`과 Render Free `codygallery-sp01-api`를 실제 생성·배포했다. 실제 휴면·안전성 검증까지 끝난 것은 아니다. 증거는 RESULT.md cloud-001 참조.
