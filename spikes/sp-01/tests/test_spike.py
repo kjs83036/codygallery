@@ -1,5 +1,6 @@
 import sys
 import os
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 import httpx
@@ -18,6 +19,7 @@ def test_probe_and_health():
         r = c.get(path)
         assert r.status_code == 200 and marker in r.content
         assert r["Cache-Control"] == "no-store"
+        assert datetime.fromisoformat(r["X-Spike-Server-UTC"]).tzinfo is not None
     assert "db;dur=" in c.get("/readyz/")["Server-Timing"]
 
 def test_db_failure_isolated():
@@ -35,8 +37,12 @@ def test_marker_without_spike_header_rejected():
         assert measure(c, "https://example.invalid", 'id="probe"')["outcome"] == "invalid_response"
 
 def test_real_probe_marker_and_header_accepted():
-    with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text='<main id="probe">Django probe</main>', headers={"X-Spike":"codygallery-sp01"}))) as c:
-        assert measure(c, "https://example.invalid", 'id="probe"')["outcome"] == "ok"
+    server_utc = "2026-11-29T15:00:00+00:00"
+    headers = {"X-Spike": "codygallery-sp01", "X-Spike-Server-UTC": server_utc}
+    with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text='<main id="probe">Django probe</main>', headers=headers))) as c:
+        result = measure(c, "https://example.invalid", 'id="probe"')
+        assert result["outcome"] == "ok"
+        assert result["server_utc"] == server_utc
 
 def test_timeout_retained():
     def timeout(r):

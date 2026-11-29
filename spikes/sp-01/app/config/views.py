@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from time import perf_counter
 from django.db import connection, DatabaseError
 from django.http import JsonResponse, HttpResponse
@@ -5,6 +6,7 @@ from django.http import JsonResponse, HttpResponse
 def no_cache(response):
     response["Cache-Control"] = "no-store"
     response["X-Spike"] = "codygallery-sp01"
+    response["X-Spike-Server-UTC"] = datetime.now(timezone.utc).isoformat()
     return response
 
 def health(request):

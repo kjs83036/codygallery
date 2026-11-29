@@ -66,6 +66,7 @@ def outage_samples(client, base, count=5):
                 response = client.get(base+route)
                 row["http_status"] = response.status_code
                 row["server_timing"] = response.headers.get("Server-Timing","")
+                row["server_utc"] = response.headers.get("X-Spike-Server-UTC","")
                 row["outcome"] = ("ok" if response.status_code == expected_status
                                   and marker in response.content
                                   and response.headers.get("X-Spike") == "codygallery-sp01"
@@ -119,7 +120,7 @@ def main():
         state["app_uid"] = docker("exec",app,"id","-u").stdout.strip()
         with httpx.Client(timeout=15,trust_env=False) as client, static_server() as static:
             wait_app(client,base)
-            http_fields = ["started_at_utc","sample","condition","http_status","headers_ms","duration_ms","outcome","server_timing"]
+            http_fields = ["started_at_utc","sample","condition","http_status","headers_ms","duration_ms","outcome","server_timing","server_utc"]
             for route, marker in (("/probe/",'id="probe"'),("/readyz/",'"ready"')):
                 write_rows(out/(route.strip("/")+"-postgres-awake.csv"),active_samples(client,base,route,marker,30),http_fields)
             docker("stop",pg)
@@ -128,7 +129,7 @@ def main():
             if not state["postgres_off_verified"]:
                 raise RuntimeError("PostgreSQL OFF not confirmed")
             write_rows(out/"postgres-off-http.csv",outage_samples(client,base),
-                       ["started_at_utc","sample","route","expected_http_status","http_status","server_timing","duration_ms","outcome"])
+                       ["started_at_utc","sample","route","expected_http_status","http_status","server_timing","server_utc","duration_ms","outcome"])
             link_fields = ["started_at_utc","page","sample","http_status","cards","destination","outcome"]
             write_rows(out/"postgres-off-links.csv",check_links(static),link_fields)
             docker("stop",app)

@@ -9,3 +9,7 @@
 동일한 합성 25개 페이지를 PC와 모바일에서 비교한다. 모바일 CDP 지연 150ms, 다운로드 200000 B/s, 업로드 93750 B/s. cold는 새 컨텍스트, warm은 사전 정상 요청 후 재사용. 로컬 정적 서버 max-age=300. 500ms 관찰 구간과 Resource Timing을 추가했다. 이미지 로딩 확인 및 두 프레임 후 카드 시각을 관찰한다. 링크 trial은 실제 클릭이 아니므로 별도 실제 새 탭 검증을 수행한다.
 새 증거 디렉터리를 지정하여 `python scripts/run_browser_matrix.py --output evidence/<new-run>` 및 `python scripts/run_db_matrix.py --output evidence/<new-run> --image codygallery-sp01:local-002` 실행. DB 실험은 별도 Docker 컨테이너/네트워크를 만들고 정리한다. 고정 리소스 이름 충돌 시 중단한다. DB 실험은 실제 휴면이 아니라 정지 검증이다.
 결과: [RESULT.md](RESULT.md). 클라우드 검증 전 [DEPLOYMENT_GATE.md](DEPLOYMENT_GATE.md) 참조.
+
+## 자연 휴면 계측 보강
+
+cloud-002에서 Render 공급자 로그 시계와 클라이언트 UTC의 직접 상관이 불충분한 것을 확인했다. 이후 Django 응답은 `X-Spike-Server-UTC`에 앱이 처리한 UTC를 포함하고 `measure_http.py`는 이를 `server_utc` 열로 저장한다. 정식 자연 cold 표본은 공급자 휴면 증거, 클라이언트 `started_at_utc`, 앱 `server_utc`를 함께 기록한 실행만 인정한다.

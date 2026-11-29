@@ -9,12 +9,14 @@ def measure(client, url, marker):
     start = time.perf_counter()
     status = headers = None
     timing = ""
+    server_utc = ""
     outcome = "error"
     try:
         with client.stream("GET", url, follow_redirects=False) as response:
             headers = (time.perf_counter()-start)*1000
             status = response.status_code
             timing = response.headers.get("Server-Timing", "")
+            server_utc = response.headers.get("X-Spike-Server-UTC", "")
             body = response.read()
             outcome = "ok" if (status == 200 and marker.encode() in body
                                and response.headers.get("X-Spike") == "codygallery-sp01") else "invalid_response"
@@ -22,7 +24,7 @@ def measure(client, url, marker):
         outcome = "timeout"
     except httpx.HTTPError:
         outcome = "transport_error"
-    return dict(http_status=status, headers_ms=headers, duration_ms=(time.perf_counter()-start)*1000, outcome=outcome, server_timing=timing)
+    return dict(http_status=status, headers_ms=headers, duration_ms=(time.perf_counter()-start)*1000, outcome=outcome, server_timing=timing, server_utc=server_utc)
 
 def main():
     p = argparse.ArgumentParser()
@@ -37,7 +39,7 @@ def main():
         p.error("invalid count or interval")
     a.output.parent.mkdir(parents=True, exist_ok=True)
     with a.output.open("x", newline="", encoding="utf-8") as f, httpx.Client(timeout=65) as client:
-        fields = ["started_at_utc","condition","sample","http_status","headers_ms","duration_ms","outcome","server_timing"]
+        fields = ["started_at_utc","condition","sample","http_status","headers_ms","duration_ms","outcome","server_timing","server_utc"]
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         for i in range(a.count):
