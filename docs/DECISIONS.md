@@ -11,4 +11,4 @@ T-002: 정적 공개면과 Django probe 분리. Pages/Workers 및 Render/Koyeb/N
 
 cloud-001 후속: Render를 실제 Suspend하여 `/healthz/` 503인 상태에서도 Pages 공개 링크 10/10 정상, 수동 Resume 후 Neon 준비 조회 200 확인. 이는 D-001 정적/동적 분리의 장애 독립성에 대한 추가 증거이지만 실제 자연 휴면, DB/Discord 장애, 안전 정책 구현을 대신하지 않는다.
 
-2026-11-29~30 cloud-002/003 업데이트: Render 자연 유휴 종료·재기동과 `/healthz/` 12.44초/12.37초 후보를 관찰했다. 후속 `X-Spike-Server-UTC` 실배포에서 Render 앱 시계가 클라이언트보다 약 9초 뒤이고 HTTP `Date`·Gunicorn 로그가 같은 서버 시계 영역임을 확인해 12.37초 표본을 정식 cold 1/10으로 인정했다. 시작 UTC 없는 12.44초 후보는 제외한다. Neon 실제 scale-to-zero `/readyz/`는 2회(3.26초, 3.23초) 확인했다. 이전 Cloudflare Pages 고유 배포 URL도 계속 접근 가능하다. 정적 공개면 분리 후보는 유지하지만 최종 공급자 선택은 Render 10회 이상 cold와 후속 안전 검증 전까지 보류한다. [증거](../spikes/sp-01/RESULT.md).
+2026-11-29~30 cloud-002/003/004 업데이트: Render 자연 유휴 종료·재기동과 `/healthz/` 후보를 관찰하고 `X-Spike-Server-UTC`를 실배포해 시계 상관을 보강했다. 전환 예외로 인정한 12.37초 표본과 fully instrumented 12.36초 표본으로 정식 cold는 **2/10**이며 둘 다 10초 목표를 초과했다. 시작 UTC 없는 12.44초 후보는 제외한다. Neon 실제 scale-to-zero `/readyz/`는 2회(3.26초, 3.23초) 확인했고 이전 Cloudflare Pages 고유 배포 URL도 계속 접근 가능하다. 정적 공개면 분리 후보는 유지하지만 최종 공급자 선택은 Render 10회 이상 cold와 후속 안전 검증 전까지 보류한다. [증거](../spikes/sp-01/RESULT.md).
