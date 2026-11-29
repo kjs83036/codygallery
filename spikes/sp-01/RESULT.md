@@ -28,3 +28,8 @@
 - 활성 API 측정: `/probe/` **30/30 PASS**, HTTP duration p50 **204.6ms**, p95 **238.9ms**, max **573.0ms**. `/readyz/` **30/30 PASS**, p50 **1893.0ms**, p95 **2320.8ms**, max **2379.0ms**. 별도 초기 `/readyz/`의 DB Server-Timing **2845.01ms**는 이 30회와 별도. 이 값으로 휴면 cold를 추정하지 않는다.
 - 원시 증거: `evidence/cloud-001/`의 브라우저 8 CSV, 정적 원본 해시 대조, 실제 클릭 2회, API 2 CSV. 조건이 달라 표본 합계는 한 통계 모집단이 아니다.
 - **전체 SP-01은 IN_PROGRESS**: Render 유휴 15분 이상 이후 첫 요청과 실제 cold 10회 이상, Neon 휴면 복귀, 실제 DB/백엔드 장애·Discord 실패, 안전 제어·긴급 제거·캐시 전파 및 01-E 실비용/쿼터 실증 NOT_RUN. Render 콘솔은 무료 인스턴스 복귀가 50초 이상 지연될 수 있다고 안내하며, 제안한 서버 cold p95 10초 충족을 보장하지 않는다. Ohio↔싱가포르 리전 불일치는 후속 비교 항목이다.
+
+### cloud-001 실제 백엔드 중단 보완
+- Render 관리 콘솔에서 무료 Django 서비스를 수동 Suspend하고 실제 `/healthz/` HTTP **503** 확인. 이 상태에서 Pages 추천/수강생 각 5회, 합계 **10/10 PASS**(25개 카드, SVG 이미지, 새 탭 합성 목적지 검증). 원시 증거: `evidence/cloud-001/backend-suspended-links.csv`.
+- 같은 관리 콘솔에서 Resume 실행 후 Neon 준비 조회 `/readyz/` HTTP **200** 확인. 수동 재개 후 첫 측정 HTTP 경과시간 **13.68초**는 서버의 실제 유휴 절전 복귀가 아니라 관리자가 강제 중단·재개한 조건이다.
+- cloud-001에서는 실제 백엔드 강제 중단에 대한 정적 공개면 독립 동작을 검증했으나 Neon 실제 장애, Discord 실패, 사용자 공개 안전 제어·긴급 제거 및 자연 유휴 cold 조건은 여전히 **NOT_RUN**이다.

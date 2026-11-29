@@ -11,5 +11,5 @@ flowchart TD
 | G-001 | PLANNED | 요구사항 및 공개 게이트 충족 |
 | G-002 | IN_PROGRESS | P0 필수 증거 확보 |
 | T-001 | DONE | 환경, 기준, 저장소 및 로컬 재현 도구 확보; [증거](../spikes/sp-01/RESULT.md) |
-| T-002 | IN_PROGRESS | 로컬 및 cloud-001 정적 브라우저 240/240, API 60/60, 링크 클릭 2/2 PASS. 무료 Pages/Render/Neon으로 제한(D-002). 실제 서버 휴면·장애·비용 및 01-A~E 잔여 필요. [증거](../spikes/sp-01/RESULT.md) |
+| T-002 | IN_PROGRESS | 로컬 및 cloud-001 정적 브라우저 240/240, API 60/60, 링크 클릭 2/2, Render 실제 Suspend 중 정적 링크 10/10 PASS. 무료 Pages/Render/Neon으로 제한(D-002). 자연 유휴 cold·DB/Discord 실패·안전 제어·비용 잔여. [증거](../spikes/sp-01/RESULT.md) |
 | T-003 | PLANNED | 해당 실험 기준 충족 |
