@@ -1,5 +1,5 @@
 # SP-01 로컬 결과 (local-001)
-- 상태: 부분 성공. 전체 SP-01 NOT_RUN/미완료.
+- 상태: local-001 당시 부분 성공. 전체 SP-01은 이후 cloud-002까지 진행했지만 여전히 미완료.
 - 기준: 공개 p95 2000ms, 실제 cold p95 10000ms(제안).
 - pytest 4/4, Django check 성공, Docker 비관리자 UID 1000.
 - HTTP 활성 30/30, p50 4.31ms, p95 24.56ms, max 27.73ms.
@@ -27,7 +27,7 @@
 - Render 무료 인스턴스(0.1 CPU/512MB), `feat/sp-01-cloud-spike` 브랜치 `ed52f61`, Docker 작업 디렉터리 `spikes/sp-01`. 관리 콘솔 `Deploy succeeded | Live` 확인. Django `/healthz/`, `/readyz/`, `/probe/` HTTP 200 및 `X-Spike: codygallery-sp01`; Neon DB 준비 조회 성공. 네 환경변수는 Render 비밀 설정으로만 등록했다.
 - 활성 API 측정: `/probe/` **30/30 PASS**, HTTP duration p50 **204.6ms**, p95 **238.9ms**, max **573.0ms**. `/readyz/` **30/30 PASS**, p50 **1893.0ms**, p95 **2320.8ms**, max **2379.0ms**. 별도 초기 `/readyz/`의 DB Server-Timing **2845.01ms**는 이 30회와 별도. 이 값으로 휴면 cold를 추정하지 않는다.
 - 원시 증거: `evidence/cloud-001/`의 브라우저 8 CSV, 정적 원본 해시 대조, 실제 클릭 2회, API 2 CSV. 조건이 달라 표본 합계는 한 통계 모집단이 아니다.
-- **전체 SP-01은 IN_PROGRESS**: Render 유휴 15분 이상 이후 첫 요청과 실제 cold 10회 이상, Neon 휴면 복귀, 실제 DB/백엔드 장애·Discord 실패, 안전 제어·긴급 제거·캐시 전파 및 01-E 실비용/쿼터 실증 NOT_RUN. Render 콘솔은 무료 인스턴스 복귀가 50초 이상 지연될 수 있다고 안내하며, 제안한 서버 cold p95 10초 충족을 보장하지 않는다. Ohio↔싱가포르 리전 불일치는 후속 비교 항목이다.
+- **cloud-001 종료 시점의 전체 SP-01 상태는 IN_PROGRESS**: 당시 Render 자연 유휴 cold 10회 이상, Neon 휴면 복귀, 실제 DB/백엔드 장애·Discord 실패, 안전 제어·긴급 제거·캐시 전파 및 01-E 실비용/쿼터 실증이 남아 있었다. 이후 cloud-002에서 일부를 추가 검증했다. Render 콘솔은 무료 인스턴스 복귀가 50초 이상 지연될 수 있다고 안내하며, 제안한 서버 cold p95 10초 충족을 보장하지 않는다. Ohio↔싱가포르 리전 불일치는 후속 비교 항목이다.
 
 ### cloud-001 실제 백엔드 중단 보완
 - Render 관리 콘솔에서 무료 Django 서비스를 수동 Suspend하고 실제 `/healthz/` HTTP **503** 확인. 이 상태에서 Pages 추천/수강생 각 5회, 합계 **10/10 PASS**(25개 카드, SVG 이미지, 새 탭 합성 목적지 검증). 원시 증거: `evidence/cloud-001/backend-suspended-links.csv`.
@@ -41,3 +41,12 @@
 - Render Free 가정: 매 방문에 백엔드 요청, 15분 유휴 정지, 요청 균등 분산 시 월 활성 **375/720/720시간**. Free 월 750시간을 한 인스턴스만 쓴다는 가정이며 타 서비스·모니터링·다른 달 길이에 따라 여유 달라짐.
 - 70/90% 경보 임계치(잠정): Pages 빌드 350/450회, Render 무료 인스턴스 525/675시간 및 대역폭 3.5/4.5GB, Neon compute 70/90 CUh. 실제 알림 자동 설정·한도 초과 중단·요금 청구 동작은 **NOT_RUN**.
 - 원본 가정·계산: `evidence/cloud-001/cost_scenarios.csv`. 이 예비 01-E로 이미지/백업/예약/격리 비용을 대체할 수 없으며 SP-01 전체 판정은 보류.
+- 2026-11-29 공식 정책 재확인: Pages Free는 월 500 빌드이며 배포는 30일 보존, 최근 100개와 현재 production은 계속 보존한다. 고유 배포 URL은 배포가 삭제되어야 중단된다. Render Free는 15분 무트래픽 후 spin-down하며 결제수단이 없는 계정에서 포함 outbound bandwidth 소진 시 Free 서비스 중단, build pipeline 소진 시 새 빌드 중단 정책을 명시한다. 이는 정책 확인이며 실제 한도 도달 실증은 아니다.
+
+## cloud-002 자연 휴면·이전 배포 보완 (2026-11-29)
+- Render Events의 22:33 수동 Resume 이후 별도 수동 이벤트 없이 Application Logs에서 22:49:09 Gunicorn 종료, 23:40:27 재기동을 확인했다. 최초 `/healthz/`는 HTTP **200**, 경과 **12,436.95ms**였으나 정확한 요청 시작 UTC가 없다. 이후 23:57:28 자연 종료를 다시 확인하고 계측한 `/healthz/`는 `2026-11-29T14:59:30.978016+00:00` 시작, HTTP **200**, **12,373.75ms**였다. 다만 공급자 Gunicorn start가 14:59:27 UTC로 클라이언트 시작보다 약 3.98초 앞서 현재 자료만으로 최초 wake 요청 인과를 확정할 수 없다. warm 응답 `Date`는 로컬 UTC보다 8.89~9.79초 뒤였지만 컨테이너 시계와 동일 출처인지 입증되지 않았고 Render Free Shell은 지원되지 않아 직접 시계 비교가 BLOCKED였다. 따라서 두 건은 **자연 휴면 후보 관찰**로만 보존하고 정식 cold 시리즈는 **0/10**으로 유지한다. 두 후보 응답시간은 모두 10초 목표를 초과했으나 p95에는 포함하지 않는다.
+- 재기동 직후 `/healthz/` warm 5/5는 **190.48~254.23ms**였다. 원시값: `evidence/cloud-002/render-healthz-warm-after-natural-wake.csv`.
+- Neon Monitoring > System operations에서 **22:39 Suspend → 23:42 Start(375ms)** 및 **23:47 Suspend(656ms) → 23:59 Start(468ms)**를 확인했다. Render가 warm인 상태에서 두 `/readyz/`는 각각 HTTP **200**, 총 **3,258.74ms / 3,232.06ms**, DB Server-Timing **3,019.37ms / 2,970.53ms**였다. 실제 scale-to-zero 복귀 **2회**로 기록한다. 원시값: `evidence/cloud-002/neon-readyz-first-after-idle.csv`, `evidence/cloud-002/neon-readyz-after-idle-02.csv`.
+- Cloudflare Pages 배포 목록의 현재 고유 URL과 이전 고유 URL이 모두 직접 접근 가능하다. 이전 배포의 `/gallery/`와 `/images/card.svg`는 둘 다 5,190B HTML 및 같은 SHA-256으로 응답해 최초 잘못된 ZIP 배포의 fallback 상태가 그대로 남아 있음을 확인했다. 두 고유 URL은 `X-Robots-Tag: noindex`라 검색엔진 색인 위험은 낮지만 직접 접근은 HTTP 200이다. 최신 배포만 갱신해서는 과거 고유 URL 제거가 보장되지 않으므로 SP-04 긴급 제거에서 별도 차단/제거 방식을 검증해야 한다. 원시 비교: `evidence/cloud-002/cloudflare-deployment-history.csv`.
+- 무료 상태 재확인: Render Hobby/카드 없음/무료 인스턴스 0.2/750시간/월 $0.00. Neon Free Plan $0/month 및 프로젝트당 1GB·100 compute hours·10 branches·5GB 전송 비교 한도, 실제 표시 사용량 0.04 CU-hrs/Storage 0.03GB/History 0.01GB/Network 0GB를 확인했다. Neon 사용량 지표는 최대 1시간 지연될 수 있다. 유료 옵션은 선택하지 않았다.
+- **SP-01은 계속 IN_PROGRESS**: Render 자연 cold는 시계 상관을 보강한 뒤 정식 10회 이상을 다시 수집해야 하고, Neon 반복 통계와 실제 DB 실패가 남았다. 기존 Neon 프로젝트의 실험 전용 여부가 확정되지 않아 강제 중단은 이번에 수행하지 않았다. 실제 Discord OAuth/가입 실패는 SP-05, 안전 제어·긴급 제거·과거 배포 URL 차단은 SP-04의 전용 검증으로 유지한다. 상세 관찰: `evidence/cloud-002/summary.md`.

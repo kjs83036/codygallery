@@ -1,0 +1,5 @@
+deployment_role,base_url,path,http_status,content_type,bytes,sha256,observation
+current,https://ef095562.codygallery-sp01.pages.dev,/gallery/,200,text/html; charset=utf-8,5204,a7c71583de2007518921a811a54dd55da5dcc60e2bbb4e719bc6e5a0c3bdd3a0,current gallery
+previous,https://9c53abf1.codygallery-sp01.pages.dev,/gallery/,200,text/html; charset=utf-8,5190,f08427c890e90cd8318fd484c16694fff5d1d6b16572951c3d0cdd471fc180ae,previous deployment html fallback
+current,https://ef095562.codygallery-sp01.pages.dev,/images/card.svg,200,image/svg+xml,167,fed9c83e0d7b9b636bf0aadac8e14761405506a01d65be215d5660552bea32cd,current svg
+previous,https://9c53abf1.codygallery-sp01.pages.dev,/images/card.svg,200,text/html; charset=utf-8,5190,f08427c890e90cd8318fd484c16694fff5d1d6b16572951c3d0cdd471fc180ae,previous deployment html fallback

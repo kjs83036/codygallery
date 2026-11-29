@@ -1,12 +1,14 @@
 # 결정 기록
 ## D-001 실험 구성 (PROPOSED)
-T-002: 정적 공개면과 Django probe 분리. Pages/Workers 및 Render/Koyeb/Neon 후보를 비교한다. 단일 동적 공개면은 휴면 위험 비교 대상이다. 로컬 SQLite smoke는 PostgreSQL 실측을 대체하지 않는다. SP-03/04/07 및 다른 필수 실험 후 재평가. 클라우드 검증 NOT_RUN.
+T-002: 정적 공개면과 Django probe 분리. Pages/Workers 및 Render/Koyeb/Neon 후보를 비교한다. 단일 동적 공개면은 휴면 위험 비교 대상이다. 로컬 SQLite smoke는 PostgreSQL 실측을 대체하지 않는다. SP-03/04/07 및 다른 필수 실험 후 재평가. 클라우드 검증 IN_PROGRESS.
 
 2026-11-29 local-002: 실제 PostgreSQL OFF 및 Django OFF에도 합성 공개 링크 정상. 동일 페이지 240회 성능 기준 충족. 정적 분리 후보 유지, 공급자 최종 채택 보류. [실험 결과](../spikes/sp-01/RESULT.md).
 
 ## D-002 카드 등록 없는 무료 후보로 제한 (ACCEPTED)
-2026-11-29 사용자 결정: 카드 등록이 필요한 Koyeb를 SP-01 및 초기 운영 후보에서 제외한다. Cloudflare Pages, Render Free, Neon Free만 우선 실험한다. 실제 계정 관찰 및 제한은 [정책 비교](../spikes/sp-01/POLICIES.md). D-001의 공급자 비교 범위만 변경하며 정적 분리 설계와 최종 공급자 결정은 여전히 잠정이다. 클라우드 배포/실측 NOT_RUN.
+2026-11-29 사용자 결정: 카드 등록이 필요한 Koyeb를 SP-01 및 초기 운영 후보에서 제외한다. Cloudflare Pages, Render Free, Neon Free만 우선 실험한다. 실제 계정 관찰 및 제한은 [정책 비교](../spikes/sp-01/POLICIES.md). D-001의 공급자 비교 범위만 변경하며 정적 분리 설계와 최종 공급자 결정은 여전히 잠정이다. 클라우드 배포/실측 IN_PROGRESS.
 
 2026-11-29 cloud-001 업데이트: Pages 및 Render Free 실제 배포, Neon Free 준비 조회 성공. 8개 정적 브라우저 조건에서 p95 기준 통과, 활성 API/DB 조회 60/60 성공. 정적 분리 후보를 유지하되 Render Ohio↔Neon Singapore 지연 및 서버 휴면·비용·안전성 미검증으로 최종 공급자 선택 보류. [증거](../spikes/sp-01/RESULT.md).
 
 cloud-001 후속: Render를 실제 Suspend하여 `/healthz/` 503인 상태에서도 Pages 공개 링크 10/10 정상, 수동 Resume 후 Neon 준비 조회 200 확인. 이는 D-001 정적/동적 분리의 장애 독립성에 대한 추가 증거이지만 실제 자연 휴면, DB/Discord 장애, 안전 정책 구현을 대신하지 않는다.
+
+2026-11-29 cloud-002 업데이트: Render 자연 유휴 종료·재기동과 `/healthz/` 12.44초/12.37초 후보 응답을 관찰했으나 공급자/클라이언트 시계 상관이 불충분해 정식 cold 표본으로 인정하지 않았다. Neon 실제 scale-to-zero 복귀 `/readyz/`는 2회(3.26초, 3.23초) 확인했다. 또한 이전 Cloudflare Pages 고유 배포 URL이 계속 접근 가능하고 과거 잘못된 fallback도 남는 것을 확인했다. 정적 공개면 분리 후보는 유지하지만, 긴급 제거는 최신 배포 갱신만으로 충분하지 않으므로 SP-04에서 안정된 진입점과 과거 배포 우회 차단을 검증해야 한다. 최종 공급자 선택은 시계 상관을 보강한 Render 10회 이상 cold와 후속 안전 검증 전까지 보류한다. [증거](../spikes/sp-01/RESULT.md).
