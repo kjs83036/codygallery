@@ -108,7 +108,7 @@ flowchart TD
 | SP-06 | 높음 | 중 | 3~6h | P0 | IN_PROGRESS (오프라인 URL 46/46) |
 | SP-07 | 최우선 | 상 | 6~16h | P0 | IN_PROGRESS (AWS 직접 DNS·안전 redirect 28/28, 제어 DNS rebind·취소 26/26 일부, 로컬 자원 10/10·IPv4/IPv6·합성 DB 내부망 26/26·절대 HTTPS 302/사설 DNS 목적지 12/12; AWS 동일 자원 BLOCKED·공인 DNS/타 VPC 미검증) |
 | SP-08 | 보통 | 중 | 2~5h(축소) | P0/P1 | NOT_RUN |
-| SP-09 | 높음 | 상 | 5~10h | P0 | NOT_RUN |
+| SP-09 | 높음 | 상 | 5~10h | P0 | IN_PROGRESS (격리 PG17·합성 이미지 백업/복원·최신 안전 상태 재적용 26/26 2회 PASS; 외부 저장소·자동화·실 보관 검증 NOT_RUN) |
 | SP-10 | 높음 | 중 | 3~6h(축소) | P0/P1 | NOT_RUN |
 | SP-11 | 보통 | 중 | 4~8h | P2 전 | NOT_RUN |
 | SP-12 | 보통 | 상 | 6~12h | P2 전 | NOT_RUN |

@@ -1,0 +1,140 @@
+{
+  "started_at_utc": "2026-11-30T11:52:28.033509+00:00",
+  "scope": "development PC, disposable PG17/owned image bytes, virtual 7-day retention",
+  "status": "PASS",
+  "checks": [
+    {
+      "case": "source_not_host_published",
+      "pass": true
+    },
+    {
+      "case": "source_only_owned_network",
+      "pass": true
+    },
+    {
+      "case": "restore_not_host_published",
+      "pass": true
+    },
+    {
+      "case": "restore_only_owned_network",
+      "pass": true
+    },
+    {
+      "case": "owned_source_five_works",
+      "pass": true
+    },
+    {
+      "case": "post_backup_safety_changes_applied",
+      "pass": true
+    },
+    {
+      "case": "backup_manifest_db_and_images_consistent",
+      "pass": true
+    },
+    {
+      "case": "backup_held_outside_docker_volumes",
+      "pass": true
+    },
+    {
+      "case": "corrupted_pg_dump_blocks_recovery",
+      "pass": true
+    },
+    {
+      "case": "missing_image_blocks_recovery",
+      "pass": true
+    },
+    {
+      "case": "tampered_image_blocks_recovery",
+      "pass": true
+    },
+    {
+      "case": "missing_latest_safety_record_blocks_recovery",
+      "pass": true
+    },
+    {
+      "case": "stale_safety_record_blocks_recovery",
+      "pass": true
+    },
+    {
+      "case": "tampered_safety_record_blocks_recovery",
+      "pass": true
+    },
+    {
+      "case": "actual_pg_restore_matches_backup_rows",
+      "pass": true
+    },
+    {
+      "case": "restore_verified_against_source_manifest",
+      "pass": true
+    },
+    {
+      "case": "stale_backup_cannot_publish_without_reconcile",
+      "pass": true
+    },
+    {
+      "case": "restored_rows_match_latest_safety_source",
+      "pass": true
+    },
+    {
+      "case": "deleted_owner_and_work_absent",
+      "pass": true
+    },
+    {
+      "case": "hidden_and_blocked_not_visible",
+      "pass": true
+    },
+    {
+      "case": "only_safe_work_and_image_publishable",
+      "pass": true
+    },
+    {
+      "case": "publication_generation_never_rolls_back",
+      "pass": true
+    },
+    {
+      "case": "virtual_seven_day_retention_exact",
+      "pass": true
+    },
+    {
+      "case": "missing_daily_backup_detected",
+      "pass": true
+    },
+    {
+      "case": "public_files_exclude_removed_images",
+      "pass": true
+    },
+    {
+      "case": "transient_synthetic_backup_removed",
+      "pass": true
+    }
+  ],
+  "actual_off_host_backup": false,
+  "actual_automatic_daily_backup": false,
+  "actual_monthly_recovery_schedule": false,
+  "db_image_id": "sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+  "backup_bytes": 3891,
+  "backup_seconds": 0.594,
+  "backup_generation": 100,
+  "backup_sha256": "9d7fd06f997dcaa28690f2789ca2d4e0f3238dc94eda2e9ec015c5d8dc90dd95",
+  "image_count": 5,
+  "public_candidate": {
+    "generation": 105,
+    "safety_sequence": 104,
+    "works": [
+      1
+    ],
+    "images": [
+      "img1.bin"
+    ]
+  },
+  "restored_work_count": 3,
+  "restore_seconds": 1.219,
+  "retention_simulation": {
+    "kept": 7,
+    "expired": 3,
+    "missing_in_control": 6
+  },
+  "temporary_backup_purged_after_rehearsal": true,
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T11:52:45.073321+00:00"
+}
