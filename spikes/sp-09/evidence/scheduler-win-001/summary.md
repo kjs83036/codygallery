@@ -1,0 +1,8 @@
+# scheduler-win-001 — 합성 백업 예약 실행·누락 경고·정리
+
+- 2026-11-30 KST, G-002/T-003. [001 원시 작업 결과](result.json) 및 [최종 재검증 002](../scheduler-win-002/result.json)는 Windows Task Scheduler 서비스에서 실제 실행된 **일회용 사용자 소유 작업**의 기록이다. [실행기](../../verify_windows_scheduler.ps1)가 작업을 등록해 즉시 실행하고, [합성 일별 관리기](../../daily_automation.py)가 결과 파일을 작성한 뒤 작업/테스트 저장소를 정리했다. 스크립트 예외 처리 수정 후 **002에서도 같은 PASS**를 재확인했다.
+- **PASS:** `registered=true`, `triggered=true`, Windows `LastTaskResult=0`, `backup_pass=true`, `expected_missing_day_alert=true`, `task_removed=true`, `scratch_removed=true`. 백업은 *실제 PostgreSQL 덤프가 아닌* 하루 날짜가 포함된 무해한 합성 바이트·이미지 manifest를 사용했다.
+- 단위 검증은 같은 디렉터리의 [테스트](../../tests/test_daily_automation.py)로 수행: 가상 10일 동안 새 백업 생성 및 오래된 소유 백업 제거 후 최근 7일만 유지, 같은 날 중복 실행은 기존 검증, 누락일 1개 경고, 병렬 잠금, 쓰기/용량 장애 시 이전 정상본 유지, 손상된 번들·미승인 저장소 거부. 정확한 기간 경계·복원 후 안전 재적용은 [기존 경계 실험](../boundary-local-003/summary.md)에서 확인했다.
+- **원격 저장소 준비 상태:** 기존 소유 AWS EC2에 SSH 읽기 전용 접속하여 서비스 `/healthz` 200 및 서버 여유 공간을 확인. 별도 인스턴스나 유료 자원을 생성하지 않음. [격리 임시 경로 SSH 왕복 후보 실행기](../../run_remote_backup.py)를 작성했지만 **원격 백업 실행 요청이 도구 안전 검사에서 사전 차단**돼 전송·원격 파일 생성·복구·정리 자체는 **BLOCKED_TOOL_SAFETY**. 우회 실행하지 않았으며 원격 코드 경로의 실제 PASS 증거는 없다.
+- **NOT_RUN:** 운영 DB/이미지의 실제 일별 예약 백업, 7일 실제 경과·상시 유지, 운영 알림/Discord 발송, 원격 보관·장비 장애·키 보존·최신 안전 sequence, 지속 월간 복원, 운영 RPO/RTO. 이번 예약은 수동 즉시 실행한 일회성 테스트이며 `scheduler_auto_daily_deployed=false`, `external_alert_delivered=false`. AWS EC2는 현재 백엔드 후보이므로 동일 EC2 자체를 운영 독립 백업 실패 도메인으로 간주할 수 없다.
+- **판정:** 로컬 합성 자동화 트리거와 알림 생성 기능 **부분 PASS**, 실제 운영 SP-09는 **IN_PROGRESS**, 공개 **BLOCKED**. 차기에는 적합한 독립 보관 대상·권한·서명 기록·재시도 경계를 정해 실제 2호스트/월간 복원을 검증해야 한다.

@@ -1,5 +1,10 @@
 # SP-09 실험 결과 — IN_PROGRESS
 
+## scheduler-win-001/002 (2026-11-30 KST)
+
+- [일회용 Windows Task Scheduler 실측](evidence/scheduler-win-001/summary.md) / [최종 원시 결과 002](evidence/scheduler-win-002/result.json): 001/002 모두 작업 등록·수동 시작·종료 코드 0, 합성 백업 파일 생성·누락 경고·임시 작업과 저장소 정리 **PASS**. 일별 합성 실행/기간·장애 회귀 및 원격 진입 경계 단위 테스트를 추가했다. **지속 운영 예약·외부 알림·실제 일주일 경과·제품 DB 백업은 NOT_RUN**.
+- 실제 기존 AWS EC2 상태는 SSH **읽기 전용** 점검에서 합성 `/healthz` 200을 확인했다. [분리 호스트 백업 후보](run_remote_backup.py)는 작성했으나 **원격 파일 전송/복원 실행은 도구 안전 검사에 의해 BLOCKED_TOOL_SAFETY**. 다른 경로로 우회하지 않았다. 오프호스트 백업 실증 및 운영 데이터 보호는 미달성.
+
 ## boundary-local-001~003 및 local-recovery-003 (2026-11-30 KST)
 
 - [합성 경계 상세](evidence/boundary-local-003/summary.md) / [최종 원시 결과](evidence/boundary-local-003/result.json): **29/29 PASS**. PostgreSQL17 스냅샷을 고정한 상태에서 별도 writer의 DB/이미지 변경, 라이브 이미지 혼합 거부, 버전 고정 이미지와 새 PG 복원, 읽기 전용 마운트 실제 쓰기 거부 및 저장소 없음/용량/권한 장애 주입, 복원 후 보관 경계와 안전 재적용을 확인했다. 최초 [001](evidence/boundary-local-001/result.json) 25/27 FAIL(실험용 백업 이름), 수정 뒤 [002](evidence/boundary-local-002/result.json) 27/27 PASS, 003 강화 29/29.
