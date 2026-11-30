@@ -79,3 +79,9 @@
 - Cost Explorer 11/29~30 일별 비용 USD 0.00은 `Estimated=True`로 확정 청구 증거가 아니다. 기존 월 USD 1 예산의 `IncludeCredit=True` 때문에 크레딧 적용 후 실제 비용 0.00으로 보였다. 해당 옵션 **False** 수정 후 월 사용료 **USD 0.017**, 경보 `ALARM`, **Gmail 실제 수신(13:33:59 KST)** 확인. 월 예산·알림 >USD 0.01·수신 방식 유지.
 - 기존 EC2 SSH 재접속에서 Docker `active`, 합성 컨테이너 `running`, `restart=unless-stopped`, `read-only=true`, `/healthz/` **200** 확인. EC2 재부팅 후 빌드용 임시 스왑은 비활성(0MiB)이므로 실제 앱 RAM 한계 추가 관찰 필요.
 - **01-A/01-E 비용 경보 부분 PASS**, 전체 **01-F·T-004 IN_PROGRESS**: EC2/EBS/IPv4 실제 명세별 청구와 크레딧 변화, 장시간 유휴 후 첫 요청, AWS↔Neon TLS, 공개 HTTPS가 남음. [원본 관찰·경계](evidence/aws-002/summary.md).
+
+## aws-003 — EC2 유휴·별도 Neon TLS·임시 공개 HTTPS 실측 (2026-11-30)
+- **30.22분 관찰 유휴 후** 기존 AWS SSH 터널 `/healthz/` 첫 요청 **29.798ms, 200 PASS**; 이후 warm **30/30**, p95 **156.286ms**. AWS 재기동/cold로 해석하지 않음.
+- 기존 Neon과 분리한 새 Singapore PostgreSQL 17 `sp01_tls_probe`에 EC2 Django 컨테이너에서 `verify-full` 클라이언트 TLS·`SELECT 1` **60/60 PASS**. 연결 생성+조회 p95 **637.024ms**(30회), 연결 재사용 조회 p95 **135.140ms**(30회).
+- 제한된 합성 API 전용 임시 Cloudflare Quick Tunnel의 **외부 HTTPS 세 실행 합계 180/180 정상**: 첫 실행 `/healthz/` p95 **83.138ms**, `/probe/` p95 **75.935ms**. 본문 검증 강화 v2·독립 재현 v3 모두 60/60이며, **v2 `/probe/` 성공 응답 1개에서 21.100초 지연**을 관찰·보존했다. 무토큰 403/미허용 URL 404, TLS 인증서 검증, 실험 후 터널·프록시 종료 PASS. 안정적인 운영용 HTTPS 도메인/Discord 연동과 구분한다.
+- 비용은 AWS Budgets의 월 USD 0.017 경보와 별개로 Cost Explorer의 신규 EC2/EBS/IPv4 **서비스별 실사용 요금이 아직 반영되지 않아 IN_PROGRESS**. 전체 **01-F/T-004 IN_PROGRESS**. [원본 CSV 3개·방법·실패/복구·정리 증거](evidence/aws-003/summary.md).
