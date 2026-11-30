@@ -1,5 +1,11 @@
 # SP-09 실험 결과 — IN_PROGRESS
 
+## scheduler-pg-001/002 및 백업 건강 상태 회귀 (2026-11-30 KST)
+
+- [실제 Windows 예약 작업 합성 PG17 실행](evidence/scheduler-pg-001/summary.md) / [최종 원시 결과 002](evidence/scheduler-pg-002/result.json): Windows 일회용 작업 **2회**에서 실제 pg_dump·별도 pg_restore·최신 안전 기록 재적용 **각 26/26 PASS**, 작업 결과 0, 임시 작업·Docker 리소스·결과 폴더 정리 확인.
+- 기존 [일일 합성 감시](daily_automation.py)의 날짜별 폴더만 보는 상태 판단을 수정했다. 최근 7일 보유본의 manifest·이미지·DB 데이터를 검증하고, 손상 시 BACKUP_INTEGRITY_FAILED/health=FAIL, 누락 시 health=WARNING 및 모니터 CLI 종료 코드 3. 손상된 이전 백업이 남아 있으면 새 백업이 있어도 성공 판정과 오래된 백업 삭제를 중단한다. Windows 원자 게시 중 간헐 WinError 5 재현 후 제한 재시도·회귀 검증, 합성 게시 **180/180 PASS**. Python 최종 테스트 **49 PASS / 1 SKIP**(Windows symlink 생성 권한 제한).
+- 운영 지속 스케줄·독립 외부 스토리지·실제 7일 경과·월별 반복·알림 전달은 **NOT_RUN**. 이전 원격 파일 전송의 **BLOCKED_TOOL_SAFETY** 유지. SP-09 전체 **IN_PROGRESS**, 서비스 공개 보류.
+
 ## scheduler-win-001/002 (2026-11-30 KST)
 
 - [일회용 Windows Task Scheduler 실측](evidence/scheduler-win-001/summary.md) / [최종 원시 결과 002](evidence/scheduler-win-002/result.json): 001/002 모두 작업 등록·수동 시작·종료 코드 0, 합성 백업 파일 생성·누락 경고·임시 작업과 저장소 정리 **PASS**. 일별 합성 실행/기간·장애 회귀 및 원격 진입 경계 단위 테스트를 추가했다. **지속 운영 예약·외부 알림·실제 일주일 경과·제품 DB 백업은 NOT_RUN**.

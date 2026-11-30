@@ -1,9 +1,9 @@
 # SP-09 — 백업·복구와 삭제 재노출 방지
 
 - 기준: [09-A~F 기술 검증](../../docs/TECHNICAL_VALIDATION.md) 및 [P0 실행계획](../../docs/P0_EXECUTION_PLAN.md).
-- **IN_PROGRESS:** [격리 PostgreSQL17·합성 이미지 복원 003](evidence/local-recovery-003/result.json) **26/26**, [백업 경합·저장소 장애·보관 경계 003](evidence/boundary-local-003/summary.md) **29/29**, [Windows 일회용 예약 합성 백업](evidence/scheduler-win-001/summary.md) 실제 실행·결과·정리 **부분 PASS**. 실제 외부 저장소 전송/복원은 **BLOCKED_TOOL_SAFETY**, 지속 일별 자동 백업·월간 복구·보관 정책·운영 DB/이미지 통합은 NOT_RUN.
+- **IN_PROGRESS:** [격리 PostgreSQL17·합성 이미지 복원 003](evidence/local-recovery-003/result.json) **26/26**, [백업 경합·저장소 장애·보관 경계 003](evidence/boundary-local-003/summary.md) **29/29**, [Windows 일회용 예약 합성 백업](evidence/scheduler-win-001/summary.md) 및 [실제 합성 PG17 예약 복원](evidence/scheduler-pg-001/summary.md) **26/26 부분 PASS**. 실제 외부 저장소 전송/복원은 **BLOCKED_TOOL_SAFETY**, 지속 일별 자동 백업·월간 복구·운영 DB/이미지 통합은 NOT_RUN.
 - 소유한 임시 Docker 내부망과 **이름 지정 PG 볼륨 2개, 합성 데이터만** 사용한다. 원본 Neon, AWS, 학생 데이터와 기존 실행 중인 컨테이너·볼륨을 변경하지 않는다.
-- 실험용 복구 모델: [안전 manifest·이미지 SHA 결속·서명된 최신 상태 검증](safety_manifest.py), [실제 일회용 DB 복원 실행기](run_backup_restore.py), [경계 실행기](run_boundary_cases.py), [원자적 로컬 저장소·보관 계약](boundary_contract.py), [일별 합성 자동화](daily_automation.py), [Windows 예약 실행 리허설](verify_windows_scheduler.ps1), [원격 백업 후보(BLOCKED)](run_remote_backup.py), [복구 런북](RECOVERY_RUNBOOK.md), [실측 결과](RESULT.md).
+- 실험용 복구 모델: [안전 manifest·이미지 SHA 결속·서명된 최신 상태 검증](safety_manifest.py), [실제 일회용 DB 복원 실행기](run_backup_restore.py), [경계 실행기](run_boundary_cases.py), [원자적 로컬 저장소·보관 계약](boundary_contract.py), [일별 합성 자동화·손상 감시](daily_automation.py), [Windows 예약 합성 실험](verify_windows_scheduler.ps1), [Windows 예약 실제 합성 PG 복원](verify_pg_scheduler.ps1), [원격 백업 후보(BLOCKED)](run_remote_backup.py), [복구 런북](RECOVERY_RUNBOOK.md), [실측 결과](RESULT.md).
 
 ## 범위
 

@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -78,15 +78,47 @@ def monitor(root: Path, today: date) -> dict:
     require_store(root)
     days = inventory(root)
     retention = seven_day_retention(days, today)
+    invalid = []
+    for day_string in retention["keep"]:
+        day = date.fromisoformat(day_string)
+        if not check_backup(root / f"sp09-day-{day:%Y%m%d}", day):
+            invalid.append(day_string)
+    alerts = ([ "DAILY_BACKUP_MISSING" ] if retention["missing"] else [])
+    if retention["expire"]:
+        alerts.append("EXPIRED_BACKUP_PRESENT")
+    if invalid:
+        alerts.append("BACKUP_INTEGRITY_FAILED")
     return {
         "today": today.isoformat(),
         "present": len(days),
         "retained_days": retention["keep"],
         "expired_days": retention["expire"],
         "missing_days": retention["missing"],
-        "alerts": (["DAILY_BACKUP_MISSING"] if retention["missing"] else [])
-        + (["EXPIRED_BACKUP_PRESENT"] if retention["expire"] else []),
+        "invalid_days": invalid,
+        "verified_days": len(retention["keep"]) - len(invalid),
+        "health": "FAIL" if invalid else ("WARNING" if alerts else "PASS"),
+        "alerts": alerts,
     }
+
+
+def check_backup(path: Path, day: date) -> bool:
+    """등록된 날짜의 합성 원본에 대해 DB·행·이미지 바이트를 다시 검증."""
+    if path.is_symlink() or (path / "images").is_symlink() or any(
+        (path / relative).is_symlink() for relative in (
+            "manifest.json", "database.dump", "images/img1.bin"
+        )
+    ):
+        return False
+    try:
+        manifest, dump, images = read_backup(path)
+        expected_dump, rows, expected_images = fixture(day)
+        expected_manifest = create_manifest(expected_dump, rows, expected_images, 1)
+        if manifest != expected_manifest or dump != expected_dump:
+            return False
+        verify_manifest(manifest, dump, rows, images)
+        return images == expected_images
+    except (RecoveryBlocked, OSError, KeyError, TypeError, ValueError):
+        return False
 
 
 def run_daily(root: Path, today: date, *, fault: str | None = None) -> dict:
@@ -110,10 +142,14 @@ def run_daily(root: Path, today: date, *, fault: str | None = None) -> dict:
             action = "CREATED"
         else:
             action = "ALREADY_VERIFIED"
-        existing, content, restored_images = read_backup(destination)
-        if existing != manifest:
-            raise RecoveryBlocked("daily_manifest_not_trusted")
-        verify_manifest(existing, content, rows, restored_images)
+        if not check_backup(destination, today):
+            raise RecoveryBlocked("daily_backup_integrity_failed")
+
+        # 모든 최근 백업이 검증되어야 성공으로 보고한다.
+        existing_days = inventory_locked(root)
+        if any(not check_backup(root / f"sp09-day-{day:%Y%m%d}", day)
+               for day in existing_days if 0 <= (today - day).days < 7):
+            raise RecoveryBlocked("existing_backup_integrity_failed")
 
         # 정상 백업 및 복원 가능성 검사 이후만 만료된 소유 번들을 정리한다.
         retention = seven_day_retention(inventory_locked(root), today)
@@ -174,8 +210,8 @@ def main(argv: list[str]) -> int:
             create_store(args.store)
             result = {"status": "PASS", "mode": "init"}
         elif args.mode == "monitor":
-            result = {"status": "PASS", "mode": "monitor", **monitor(
-                args.store, args.day or datetime.now(timezone.utc).date())}
+            state = monitor(args.store, args.day or datetime.now(timezone.utc).date())
+            result = {"status": state["health"], "mode": "monitor", **state}
         else:
             result = run_daily(args.store, args.day or datetime.now(timezone.utc).date())
     except (OSError, ValueError, RecoveryBlocked) as exc:
@@ -187,7 +223,7 @@ def main(argv: list[str]) -> int:
                                encoding="utf-8")
     print(json.dumps({"status": result["status"], "alerts": result.get("alerts", []),
                       "failure_code": result.get("failure_code")}, ensure_ascii=False))
-    return 0 if result["status"] == "PASS" else 2
+    return {"PASS": 0, "WARNING": 3}.get(result["status"], 2)
 
 
 if __name__ == "__main__":

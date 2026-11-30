@@ -7,7 +7,7 @@ import sys
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from daily_automation import create_store, monitor, run_daily
+from daily_automation import create_store, main, monitor, run_daily
 from safety_manifest import RecoveryBlocked
 
 
@@ -36,6 +36,7 @@ def test_missing_day_detects_alert(tmp_path):
     for offset in [6, 5, 4, 2, 1, 0]:
         run_daily(store, today - timedelta(days=offset))
     result = monitor(store, today)
+    assert result["health"] == "WARNING"
     assert result["alerts"] == ["DAILY_BACKUP_MISSING"]
     assert result["missing_days"] == [(today - timedelta(days=3)).isoformat()]
 
@@ -67,6 +68,50 @@ def test_lock_and_corrupt_bundle_fail_closed(tmp_path):
     (store / "sp09-day-20261130" / "database.dump").write_bytes(b"corruption")
     with pytest.raises(RecoveryBlocked):
         run_daily(store, day)
+
+
+def test_corrupted_previous_day_blocks_success_and_retention_cleanup(tmp_path):
+    store = tmp_path / "owned"
+    create_store(store)
+    yesterday = date(2026, 11, 29)
+    run_daily(store, yesterday)
+    bundle = store / "sp09-day-20261129"
+    (bundle / "images" / "img1.bin").write_bytes(b"bad-image-bytes")
+    today = date(2026, 11, 30)
+    state = monitor(store, today)
+    assert state["health"] == "FAIL"
+    assert state["invalid_days"] == [yesterday.isoformat()]
+    assert "BACKUP_INTEGRITY_FAILED" in state["alerts"]
+    assert state["verified_days"] == 0
+    with pytest.raises(RecoveryBlocked, match="existing_backup_integrity_failed"):
+        run_daily(store, today)
+    assert bundle.is_dir() and (store / "sp09-day-20261130").is_dir()
+    assert main(["monitor", "--store", str(store), "--day", today.isoformat()]) == 2
+
+
+def test_monitor_rejects_symlink_backup_image(tmp_path):
+    store = tmp_path / "owned"
+    create_store(store)
+    day = date(2026, 11, 30)
+    run_daily(store, day)
+    image = store / "sp09-day-20261130" / "images" / "img1.bin"
+    image.unlink()
+    replacement = tmp_path / "outside.bin"
+    replacement.write_bytes(b"synthetic-owned-other")
+    try:
+        image.symlink_to(replacement)
+    except (OSError, NotImplementedError):
+        pytest.skip("개발 환경의 심볼릭 링크 생성 권한 없음")
+    assert monitor(store, day)["invalid_days"] == [day.isoformat()]
+
+
+def test_monitor_exit_warning_for_missing_days(tmp_path):
+    store = tmp_path / "owned"
+    create_store(store)
+    today = date(2026, 11, 30)
+    run_daily(store, today)
+    assert main(["monitor", "--store", str(store),
+                 "--day", today.isoformat()]) == 3
 
 
 def test_unowned_or_unexpected_entry_rejected(tmp_path):

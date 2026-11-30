@@ -1,6 +1,7 @@
 """SP-09 저장소 장애 격리와 실제 보관 SQL 경계 회귀."""
 
 from datetime import datetime, timezone
+import os
 from pathlib import Path
 import sys
 
@@ -8,6 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from boundary_contract import commit_backup, read_backup, retention_cleanup_sql
+import boundary_contract
 from safety_manifest import RecoveryBlocked, create_manifest, sha256, verify_manifest
 
 
@@ -61,6 +63,38 @@ def test_unavailable_write_root_and_traversal_rejected(tmp_path):
         commit_backup(tmp_path / "missing", "safe", manifest(), DUMP, ROWS, IMAGES)
     with pytest.raises(RecoveryBlocked, match="invalid_backup_name"):
         commit_backup(tmp_path, "../outside", manifest(), DUMP, ROWS, IMAGES)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows 디렉터리 검사 잠금에 한정")
+def test_windows_transient_publish_lock_retries_and_commits(tmp_path, monkeypatch):
+    actual_replace = boundary_contract.os.replace
+    called = []
+
+    def unstable_replace(source, destination):
+        called.append(destination)
+        if len(called) <= 2:
+            raise PermissionError(13, "synthetic_lock", None, 5)
+        return actual_replace(source, destination)
+
+    monkeypatch.setattr(boundary_contract.os, "replace", unstable_replace)
+    commit_backup(tmp_path, "safe", manifest(), DUMP, ROWS, IMAGES)
+    assert len(called) == 3
+    assert (tmp_path / "safe" / "manifest.json").is_file()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows 디렉터리 검사 잠금에 한정")
+def test_windows_permanent_publish_lock_fails_closed(tmp_path, monkeypatch):
+    attempts = []
+
+    def locked_replace(source, destination):
+        attempts.append(destination)
+        raise PermissionError(13, "synthetic_lock", None, 5)
+
+    monkeypatch.setattr(boundary_contract.os, "replace", locked_replace)
+    with pytest.raises(RecoveryBlocked, match="backup_storage_write_failed"):
+        commit_backup(tmp_path, "never", manifest(), DUMP, ROWS, IMAGES)
+    assert len(attempts) == 4
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_retention_clock_requires_timezone_and_resolved_report_scope():

@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import tempfile
+import time
 
 from safety_manifest import (
     IMAGE_NAME, RecoveryBlocked, verify_manifest,
@@ -82,7 +83,16 @@ def commit_backup(storage: Path, name: str, manifest: dict, dump: bytes,
             _write_file(staging / "manifest.json", json.dumps(
                 manifest, sort_keys=True,
             ).encode("utf-8"))
-            os.replace(staging, destination)
+            for retry in range(4):
+                try:
+                    os.replace(staging, destination)
+                    break
+                except PermissionError as exc:
+                    if (os.name != "nt" or getattr(exc, "winerror", None) not in (5, 32)
+                            or retry == 3):
+                        raise
+                    # Windows 파일 검사기에서 발생하는 일시적 디렉터리 잠금만 재시도.
+                    time.sleep(0.05 * (retry + 1))
     except OSError:
         raise RecoveryBlocked("backup_storage_write_failed") from None
     return destination
