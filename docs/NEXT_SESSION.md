@@ -6,16 +6,16 @@
 ## 확인된 증거
 - [SP-01](../spikes/sp-01/RESULT.md): Pages 정적 브라우저 240/240·AWS 합성 SSH 터널 90/90·Tailscale Funnel HTTPS/TLS/재시작/공개 해제 9/9 PASS. Render 자연 cold p95 **12.704초**, 01-C 제안 10초 **FAIL** 유지.
 - [funnel-https-004](../spikes/sp-01/evidence/funnel-https-004/summary.md): 개발 PC 자체의 공개 HTTPS·403/404/405 및 해제 후 접근 차단 PASS. 실제 독립 외부망, 별도 이전 장치, node FQDN/OAuth redirect URI 연속성 NOT_RUN.
-- [SP-02](../spikes/sp-02/RESULT.md): 격리 PG17 동시 등록 20개/업데이트 20개·outbox 트랜잭션 8/8 PASS; scheduler/lease/실제 발행 NOT_RUN.
-- [SP-03](../spikes/sp-03/RESULT.md): 단일 프로세스 로컬 HTTP 정적 manifest·발행 실패·경합 13/13 PASS; 실제 CDN·다중 worker 발행 NOT_RUN.
-- [SP-04](../spikes/sp-04/RESULT.md): 로컬 차단·오래된 스냅샷·안전 기록 실패 시 점검 전환 10/10 PASS; 과거 Pages 고유 배포 URL은 여전히 접근 가능해 실제 원격 삭제 게이트 NOT_RUN.
+- [SP-02](../spikes/sp-02/RESULT.md): 격리 PG17 동시 등록/업데이트 20개·outbox 원자성 8/8 PASS. [SP-03 outbox 연계](../spikes/sp-03/RESULT.md)로 단일 코디네이터 임대·재선점·재시도·HTTP ACK까지 28/28 부분 PASS. 실제 스케줄러·실환경 휴면 NOT_RUN.
+- [SP-03](../spikes/sp-03/RESULT.md): 최신 `outbox-local-007` `python -O` 통합 28/28 PASS, 별도 Python 2개 프로세스의 공유 로컬 디렉터리 발행 경합 등 회귀 26/26 PASS. 실제 CDN·복수 호스트 CAS 및 배포 지연/표본 NOT_RUN.
+- [SP-04](../spikes/sp-04/RESULT.md): 로컬 차단·복구/이전 버전 복원 방어, 진행 중 HTTP 응답과 긴급 차단 경합 회귀 11/11 PASS. 과거 Pages 고유 배포 URL 등 실제 원격 삭제 게이트 NOT_RUN.
 - [SP-05](../spikes/sp-05/RESULT.md): 합성 OAuth state/Host, Origin·CSRF·쿠키·30분 유휴 경계 15/15 PASS. 실제 Discord 앱/서버 가입·브라우저 E2E NOT_RUN.
 - [SP-06](../spikes/sp-06/RESULT.md): 외부 통신 없는 URL 구문/비교키 46/46 PASS, 실제 DNS·redirect·DB 등록 연계 NOT_RUN.
 - [SP-07](../spikes/sp-07/RESULT.md): 별도 Docker internal 네트워크 자체 public/canary 19/19 PASS, 생성 컨테이너/네트워크 정리. 실제 공인 egress·클라우드 경계 07-F NOT_RUN.
 - AWS: [aws-005](../spikes/sp-01/evidence/aws-005/summary.md)/[aws-006](../spikes/sp-01/evidence/aws-006/summary.md) — 서울 EC2 1대·암호화 gp3, 월 예상 결제 USD 0.00, 예산 경보 정상. Free Plan 2027-02-25 19:22 KST 종료, **2027-02-11 이전 완료 목표**. 월말 확정 청구/크레딧 변동 NOT_RUN.
 
 ## 다음 3개 행동
-1. SP-02/03/04 연결: 격리 PG17 outbox→정적 발행 재시도·버전 안전성, 실제 폐기 가능한 CDN 배포의 과거/preview/캐시 경로 긴급 차단 실측. 기존 증거용 Pages 배포 변경 금지.
+1. SP-02/03/04: **로컬 outbox→발행·중복/재시도·HTTP 검증은 완료된 부분 시험**. 다음은 멀티노드 DB fencing·작업 한도/알림과 폐기 가능한 전용 CDN 테스트 프로젝트의 과거/preview/캐시 긴급 차단 실측. 기존 증거용 Pages 배포 변경 금지.
 2. SP-05/06/07: 승인된 테스트 Discord 앱·서버 및 독립 네트워크·소유 fixture를 확보하면 실제 OAuth/가입·브라우저·DNS/redirect·인터넷 egress 제한을 시험. 그전에는 합성 결과만 부분 PASS.
 3. T-005: 실제 이전 예정 보유 PC의 CPU/RAM/디스크/전원/UPS/WAN·CGNAT와 외부 HTTPS/FQDN 전환·백업·단일 writer 리허설. AWS 최종 결산은 무료 Bills UI에서만 확인.
 

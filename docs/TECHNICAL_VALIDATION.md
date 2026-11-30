@@ -5,7 +5,7 @@
 - 권장 저장 위치: `docs/TECHNICAL_VALIDATION.md`
 - 기준선: 기획 인터뷰 v1.1, 개발용 상세 요구사항 명세서 v1.1, 개발 착수 전 심층 조사 보고서
 - 연계: [시스템 아키텍처 설계서](ARCHITECTURE.md)
-- 현재 상태: **SP-01~07 IN_PROGRESS**, SP-08~12 NOT_RUN. SP-01 Render 자연 cold p95 **12,703.63ms**로 01-C 제안 10초 기준 FAIL이다. SP-02 격리 PostgreSQL 8/8, SP-03 로컬 정적 발행 13/13, SP-04 로컬 안전 차단 10/10, SP-05 합성 Origin/CSRF 15/15, SP-06 오프라인 URL 정규화 46/46, SP-07 로컬 Docker canary 19/19 PASS는 각 세부 범위에 한정하며 P0 전체 판정은 미완료다.
+- 현재 상태: **SP-01~07 IN_PROGRESS**, SP-08~12 NOT_RUN. SP-01 Render 자연 cold p95 **12,703.63ms**로 01-C 제안 10초 기준 FAIL이다. SP-02 격리 PostgreSQL 8/8, SP-02/03/04 outbox→로컬 HTTP 발행/긴급 차단 통합 28/28·별도 프로세스 회귀 26/26, SP-05 합성 Origin/CSRF 15/15, SP-06 오프라인 URL 정규화 46/46, SP-07 로컬 Docker canary 19/19 PASS는 각 세부 범위에 한정하며 P0 전체 판정은 미완료다.
 
 ## 1. 검증 목적 및 진행 원칙
 
