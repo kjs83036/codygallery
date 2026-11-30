@@ -7,6 +7,7 @@
 | Render Free | 15분 무트래픽 유휴 시 spin-down, 월 750 인스턴스 시간. 결제수단 없이 포함 대역폭 소진 시 Free 서비스 중단, 빌드 파이프라인 소진 시 새 빌드 중단 | 우선 백엔드 후보 |
 | Koyeb Free | 60분 유휴, 0.1 vCPU/512MB | 제외: 사용자 확인 결과 카드 등록 필요 |
 | Neon Free | 프로젝트당 1GB, 월 100 CU-hours, 계정 화면 기준 5GB network transfer | DB 후보 |
+| AWS EC2 (D-003) | 사용자 6개월 Free Plan 잔여 89일(2026-11-30 관찰), `t3.micro`/ `t3.small` 적격 대상 후보. EC2·EBS·IPv4·전송·T3 CPU 크레딧은 기간 내 크레딧 소모 및 별도 제한 확인 필요 | 임시 백엔드 새 후보, 생성 전 게이트 |
 공식 출처:
 - https://developers.cloudflare.com/pages/platform/limits/
 - https://developers.cloudflare.com/pages/configuration/preview-deployments/
@@ -16,6 +17,9 @@
 - https://www.koyeb.com/docs/faqs/pricing
 - https://neon.com/blog/neon-free-plan-1-gb-per-project
 - https://neon.com/blog/why-we-no-longer-lock-premium-features
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-free-tier-usage.html
+- https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html
+- https://aws.amazon.com/vpc/pricing/
 비용 모델: 방문 50/200/1000회/일 × 실제 페이지 전송량 × 30일, 변경 5/20/100회/일 × 발행량, DB CU × 활성시간, 객체 및 백업 보존량. 합성 CDN 전송량 실측 및 기본·성장 시나리오 계산은 cloud-001에서 수행. cloud-002에서 Pages 과거 고유 배포 유지와 Render의 결제수단 없는 한도 초과 정책을 공식 문서와 실제 계정 상태로 교차 확인했다. 실제 이미지·캐시 적중·격리·스케줄 및 한도 도달 실증은 미완료로 01-E 부분 완료. 과금 위험 미확인 자원은 생성 보류.
 
 ## 실제 계정 관찰 (2026-11-29)
@@ -32,3 +36,8 @@ Edge 관리 콘솔에서 읽기 전용으로 확인했다. 결제 정보 및 계
 - Cloudflare Pages 공식 Limits 문서는 Free **월 500 builds**, 배포 **30일 보존**, 최근 **100개 + 현재 production** 상시 보존 규칙을 계속 명시한다.
 - Render Free 공식 문서는 **15분 무트래픽 후 spin-down**, **월 750 Free instance hours**, 결제수단이 없을 때 포함 outbound bandwidth 소진 시 해당 월 Free 서비스 중단 및 build pipeline 소진 시 새 빌드 중단을 계속 명시한다. 문서의 일반 안내는 재기동에 약 1분이 걸릴 수 있다고 설명하며, 이번 실제 서비스의 10회 측정값은 별도 실측 결과로 유지한다.
 - Neon의 2026-11 현재 공식 안내는 Free에서 프로젝트당 **월 100 CU-hours**, **1GB database storage**를 제공한다고 명시한다. 계정 화면에서 관찰한 branch/network 한도와 실제 사용량은 위 실제 계정 관찰 값을 별도 증거로 유지한다.
+
+## D-003 AWS 후보 계정 확인 (2026-11-30)
+- 실제 로그인 콘솔에서 **6개월 Free Plan, 89일 잔여**, 전 리전 EC2 Global View 집계 컴퓨팅/스토리지 0개, 서울 EC2 생성 화면 `t3.micro` Free tier eligible 및 Linux **$0.013/h**를 확인했다. AWS Global View에 보인 네트워크·보안 기본 리소스는 별도. 신규 EC2 생성은 수행하지 않았다.
+- Budgets의 기존 월 **$1** 예산은 실제 비용 **>$0.01** 알림, `Active (legacy)` 수신자를 포함하지만 **크레딧 잔액 하락 알림 및 실제 발송 여부를 대체하지 않는다**. 적격 인스턴스라고 해서 EBS·퍼블릭 IPv4·CPU 초과 크레딧·데이터 전송이 공짜인 것은 아니다.
+- 가격 예비 계산/콘솔 근거 및 로컬 앱 테스트는 [aws-preflight-001](evidence/aws-preflight-001/summary.md)에 분리 보존한다. 비용이나 배포를 완료 판정하지 않는다.

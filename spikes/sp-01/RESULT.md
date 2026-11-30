@@ -62,3 +62,8 @@
 - **Render 자연 cold 10회 판정:** 10개 원시 CSV의 nearest-rank p50 **12,344.77ms**, 평균 **12,286.48ms**, p95 **12,703.63ms**, 최소 **11,345.21ms**, 최대 **12,703.63ms**다. `ceil(0.95×10)=10`번째 정렬값을 p95로 사용했다. **10/10 모두 10초를 초과했으므로 01-C의 실험 제안 `cold p95 ≤ 10초`는 FAIL**이다.
 - **cloud-014 (2026-11-30):** cloud-002의 Neon scale-to-zero 2회에 동일 `/readyz/` 표본 3회를 추가해 총 **5/5 HTTP 200**을 확보했다. 총 응답 nearest-rank p50 **3,221.84ms**, 평균 **2,983.54ms**, p95 **3,258.74ms**이며 DB `Server-Timing` p50 **2,970.53ms**, p95 **3,019.37ms**다. 추가 표본은 Neon System operations의 Suspend/Start compute와 상관했고 Render 15분 휴면 전에 측정해 Render cold와 분리했다. 상세: `evidence/cloud-014/`.
 - **SP-01은 계속 IN_PROGRESS**: Render 자연 cold 10회와 Neon scale-to-zero 반복 5회는 완료됐지만 실제 DB 불가 상태와 01-E 잔여 검증이 남았다. 실제 Discord OAuth/가입 실패는 SP-05, 안전 제어·긴급 제거·과거 배포 URL 차단은 SP-04의 전용 검증으로 유지한다. 상세 관찰: `evidence/cloud-002/summary.md` ~ `evidence/cloud-014/summary.md`.
+
+## aws-preflight-001 — D-003 AWS 후보 사전 점검 (2026-11-30)
+- [실제 AWS 계정·비용/예산 점검, 로컬 이미지 재검증 증거](evidence/aws-preflight-001/summary.md). AWS Free Plan 89일, 글로벌 EC2 컴퓨팅/스토리지 0, 서울 EC2 시작 화면 `t3.micro` 무료 대상·Linux $0.013/h를 확인했다. 현재 예산 월 $1/실제 비용 >$0.01 알림은 있으나 **크레딧 소진 알림 실제 전달은 미검증**.
+- 전용 Python 환경 pytest **6/6 PASS**, Docker 재빌드 **PASS**, 루프백 `/healthz/`·`/probe/`·`/readyz/` **각 200**, `appuser` 실행·컨테이너 정리 PASS. AWS 실제 배포·성능/Neon DB 연동 **NOT_RUN**.
+- D-003 T-004 **IN_PROGRESS**: EC2 신규 자원은 크레딧을 소모하므로 생성 게이트·권한 확인 전 **BLOCKED**로 유지. Render 01-C FAIL·Neon 실제 DB 장애 및 기존 P0 안전 게이트는 그대로 유지한다.
