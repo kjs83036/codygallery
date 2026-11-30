@@ -1,5 +1,11 @@
 # SP-09 실험 결과 — IN_PROGRESS
 
+## local-recovery-004 — 분리 서명 원장 및 체크포인트 (2026-11-30 KST)
+
+- [원시 복원 결과 004](evidence/local-recovery-004/result.json) / [상세 요약](evidence/local-recovery-004/summary.md): 합성 PostgreSQL17 백업·신규 DB 복원·최신 안전 기록 검증 **29/29 PASS**, 임시 Docker 자원 정리 확인. [연속 서명 원장](trusted_checkpoint.py)과 별도 HMAC checkpoint를 이용해 정상 시계열·과거 복귀·누락·변조·다른 키·최소 안전 sequence/공개 세대 하한을 검증했다. SP-09 Python 단위 **64 PASS / 1 SKIP**(기존 Windows symlink 권한 제한); 별도 Python 프로세스에서 서명 checkpoint 재검증 PASS.
+- [Windows 예약 재검증 003](evidence/scheduler-pg-003/result.json): checkpoint 통합으로 검증 수가 26→29로 증가한 예약 실행기를 갱신, **29/29 PASS**, Task Scheduler 종료 코드 0·임시 작업/디렉터리 및 Docker 자원 정리 PASS. 예약 작업은 일회용으로 실행 후 제거했으며 실제 지속 월간 복구 예약은 NOT_RUN.
+- **운영 대비 한계:** 원장과 checkpoint는 같은 PC의 분리 폴더이고 비밀키는 실행마다 폐기, floor는 합성 실행기에서 제공한다. 영구 보호된 외부 신뢰 anchor·운영 키 백업/회전·실제 스토리지 ACL, **백업 데이터 암호화 및 독립 호스트 저장**은 **NOT_RUN**. 두 저장소와 외부 floor를 함께 롤백하면 막을 수 없는 모형이다. 이전 오프호스트 전송 요청은 **BLOCKED_TOOL_SAFETY** 유지. SP-09 전체 **IN_PROGRESS** 및 공개 보류.
+
 ## scheduler-pg-001/002 및 백업 건강 상태 회귀 (2026-11-30 KST)
 
 - [실제 Windows 예약 작업 합성 PG17 실행](evidence/scheduler-pg-001/summary.md) / [최종 원시 결과 002](evidence/scheduler-pg-002/result.json): Windows 일회용 작업 **2회**에서 실제 pg_dump·별도 pg_restore·최신 안전 기록 재적용 **각 26/26 PASS**, 작업 결과 0, 임시 작업·Docker 리소스·결과 폴더 정리 확인.

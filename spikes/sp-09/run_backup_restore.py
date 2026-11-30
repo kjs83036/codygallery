@@ -22,6 +22,7 @@ from safety_manifest import (
     seven_day_retention, sha256, sign_safety_record, verify_manifest,
     verify_safety_record,
 )
+from trusted_checkpoint import bootstrap, load
 
 
 DB_IMAGE = "postgres:17-alpine"
@@ -225,9 +226,11 @@ def run(output: Path) -> dict:
             root = Path(scratch)
             # 백업/최신 안전 기록은 Docker 볼륨 및 서로 다른 하위 위치에 둔다.
             backup = root / "backup"
-            safety = root / "latest-safety"
+            safety = root / "latest-safety-ledger"
+            checkpoint = root / "trusted-checkpoint"
             backup.mkdir()
             safety.mkdir()
+            checkpoint.mkdir()
             backup_images = backup / "images"
             backup_images.mkdir()
             started = time.monotonic()
@@ -259,8 +262,9 @@ def run(output: Path) -> dict:
             # 서명된 기록을 남기고, 과거 백업에는 포함시키지 않는다.
             events = safety_events()
             record = sign_safety_record(events, SAFETY_SEQUENCE, signing_key)
-            (safety / "head.json").write_bytes(
-                json.dumps(record, sort_keys=True).encode(),
+            bootstrap(
+                safety, checkpoint, signing_key, events,
+                SAFETY_SEQUENCE, PREVIOUS_PUBLIC_GENERATION,
             )
             psql(source, password, reconcile_sql(events),
                  phase="apply_post_backup_safety_changes")
@@ -277,7 +281,24 @@ def run(output: Path) -> dict:
             check("backup_manifest_db_and_images_consistent", True)
             check("backup_held_outside_docker_volumes",
                   backup.is_dir() and safety.is_dir()
-                  and backup.parent == safety.parent and backup != safety)
+                  and checkpoint.is_dir()
+                  and backup.parent == safety.parent
+                  and backup != safety and backup != checkpoint
+                  and safety != checkpoint)
+            checkpoint_record, checkpoint_generation = load(
+                safety, checkpoint, signing_key,
+                minimum_sequence=SAFETY_SEQUENCE,
+                minimum_public_generation=PREVIOUS_PUBLIC_GENERATION,
+            )
+            check("independent_checkpoint_matches_signed_record",
+                  checkpoint_record == record
+                  and checkpoint_generation == PREVIOUS_PUBLIC_GENERATION)
+            check("higher_trusted_floor_rejects_checkpoint_rollback", check_rejected(
+                lambda: load(
+                    safety, checkpoint, signing_key,
+                    minimum_sequence=SAFETY_SEQUENCE + 1,
+                    minimum_public_generation=PREVIOUS_PUBLIC_GENERATION,
+                ), "checkpoint_rollback_detected"))
 
             # 손상/미확정 기록은 실제 복원 전에 검출하고 절대 공개하지 않는다.
             check("corrupted_pg_dump_blocks_recovery", check_rejected(
@@ -344,8 +365,14 @@ def run(output: Path) -> dict:
             ))
 
             # 최신 기록 서명과 high-water mark를 검증한 뒤 실제 복원 DB를 변경.
-            verified = json.loads((safety / "head.json").read_bytes())
+            verified, recovered_generation = load(
+                safety, checkpoint, signing_key,
+                minimum_sequence=SAFETY_SEQUENCE,
+                minimum_public_generation=PREVIOUS_PUBLIC_GENERATION,
+            )
             verify_safety_record(verified, signing_key, SAFETY_SEQUENCE)
+            check("restoration_uses_trusted_public_generation_floor",
+                  recovered_generation == PREVIOUS_PUBLIC_GENERATION)
             psql(restore, password, reconcile_sql(verified["events"]),
                  phase="reconcile_restored_db")
             restored_rows = read_json(restore, password, GET_ROWS)
@@ -364,7 +391,7 @@ def run(output: Path) -> dict:
                 restored_rows, owners, blocks, BACKUP_GENERATION,
                 verified, signing_key,
                 required_safety_sequence=SAFETY_SEQUENCE,
-                last_public_generation=PREVIOUS_PUBLIC_GENERATION,
+                last_public_generation=recovered_generation,
                 images=read_images,
             )
             check("only_safe_work_and_image_publishable",

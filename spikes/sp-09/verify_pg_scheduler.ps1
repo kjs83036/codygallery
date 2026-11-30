@@ -56,7 +56,7 @@ try {
     $report.scenario_passed = @($payload.checks | Where-Object { $_.pass }).Count
     $report.pg_docker_cleanup = [bool]$payload.cleanup_confirmed
     $report.actual_postgres_dump_restore = $payload.status -eq 'PASS' -and
-        $report.scenario_total -eq 26 -and $report.scenario_passed -eq 26 -and
+        $report.scenario_total -eq 29 -and $report.scenario_passed -eq 29 -and
         $report.pg_docker_cleanup
     if (-not $report.actual_postgres_dump_restore -or $report.task_last_result -ne 0) {
         throw 'pg_scheduler_scenario_failed'

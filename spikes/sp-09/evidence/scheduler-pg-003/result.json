@@ -1,0 +1,15 @@
+﻿{
+    "scope":  "one-shot Windows Task Scheduler; owned Docker PG17 and synthetic images",
+    "status":  "PASS",
+    "task_registered":  true,
+    "task_triggered":  true,
+    "task_last_result":  0,
+    "actual_postgres_dump_restore":  true,
+    "scenario_passed":  29,
+    "scenario_total":  29,
+    "pg_docker_cleanup":  true,
+    "task_removed":  true,
+    "scratch_removed":  true,
+    "persistent_daily_schedule":  false,
+    "external_backup_storage":  false
+}
