@@ -1,0 +1,23 @@
+# SP-10 GitHub 승인형 Pages CI 권한 경계 001
+
+- 수행일: 2026-12-01 KST
+- 대상: GitHub `kjs83036/codygallery` 및 SP-10 전용 Pages 실험 프로젝트 `codygallery-sp10-20261130a`.
+- 사전 상태: GitHub Environment 0개, Actions Repository Secret 0개. `main`은 2개 required GitHub Actions check와 PR 승인 1건, 관리자 포함 보호 규칙 적용.
+
+## 실제 변경 및 검증
+
+1. GitHub REST `PUT /repos/kjs83036/codygallery/environments/sp10-pages-probe`로 Environment 생성.
+2. 동일 Environment에 `deployment_branch_policy.protected_branches=true`, `custom_branch_policies=false`, `required_reviewers`로 `kjs83036`를 설정하고 GET으로 재조회. 둘 다 실제 설정값 일치 확인.
+3. `GET /repos/kjs83036/codygallery/environments/sp10-pages-probe/secrets`는 `total_count=0`; 토큰/계정 비밀을 저장하거나 출력하지 않음.
+4. [수동 배포 워크플로](../../../../.github/workflows/sp10-pages-gated-deploy.yml)와 [CI 검증 코드](../../verify_pages_ci.py) 추가. `main` 정확 SHA, 성공한 `push` CI run, 필수 2 job, run attempt, 명시적 ZIP 이름, 후보 바이트와 고정 합성 catalog/HTML/manifest의 일치 확인 후 승인 환경 사용.
+5. 기존 SP-10 기존 검증과 신규 [보안 회귀](../../tests/test_verify_pages_ci.py) 로컬 테스트 실행. 테스트의 성공은 실제 배포나 Cloudflare 계정 권한 변경을 뜻하지 않음.
+
+## 판정
+
+- **PASS:** GitHub 계정의 Environment 생성·승인/브랜치 제한 GET 재확인.
+- **PASS (로컬):** 검증 로직, 잘못된 CI run·branch·SHA·작업 결과·manifest·파일 변조 차단.
+- **NOT_RUN:** GitHub에 새로운 워크플로를 반영한 실제 run, Cloudflare CI deployment, provider 원격 byte probe.
+- **BLOCKED_AUTH:** Cloudflare 전용 Pages Write 토큰과 환경 Secret 구성, 소유자/로컬 Pages Write 권한 축소. 공식 API에서는 Pages Write가 계정 단위라 다른 프로젝트의 권한까지 분리되는지 추가 검증과 계정 소유권 결정 필요.
+- **FAIL 유지:** [기존 직접 배포 우회](../provider-bypass-001/summary.md). D-009 PROPOSED, SP-10 IN_PROGRESS.
+
+[권한 분리 설계와 필요 조건](../../CI_PAGES_ACCESS.md).

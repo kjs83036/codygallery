@@ -35,6 +35,13 @@
 - 최초 001은 체크 전 Docker 명령 오류로 **FAIL 0/0**이며 원본 결과를 보존했다. 오류 보고를 보강한 뒤 002에서 재현 목표를 완료했다.
 - **PARTIAL PASS:** 합성 실제 PostgreSQL schema rollback은 검증했지만 제품 Django migration·운영 DB·동시 쓰기/대용량 lock·backup 기반 복원은 NOT_RUN이다.
 
+## pages-ci-boundary-001 — 승인형 GitHub 배포 경로·권한 경계 준비 (2026-12-01 KST)
+
+- [설계·검증 기록](CI_PAGES_ACCESS.md): GitHub Environment `sp10-pages-probe` 생성 후 API 재조회. `main`과 같은 보호 브랜치만 배포 가능하며 계정 소유자 승인 필요. Environment Secret은 **0개**, 실제 Cloudflare CI 배포는 NOT_RUN.
+- [합성 배포 워크플로](../../.github/workflows/sp10-pages-gated-deploy.yml): 수동 실행·보호된 `main`·성공한 CI push run/HEAD/필수 job 확인·소스 바이트와 artifact digest 검사 후에만 Environment를 사용하는 공급자 배포 작업으로 넘어간다. 대상은 전용 `codygallery-sp10-20261130a`로 고정했다.
+- [검증 코드](verify_pages_ci.py)와 [보안 회귀](tests/test_verify_pages_ci.py) 추가. 로컬 SP-10 **65 PASS** (계속 추가될 테스트는 최신 실행 결과를 따른다).
+- **남은 차단:** Cloudflare 계정 전용 토큰 발급과 기존 사람/로컬 Pages Write 회수는 미완료. 공식 권한 모델에서 Pages Write는 계정 단위로 프로젝트에 대한 단일 프로젝트 전용 강제가 확인되지 않아, 계정 소유권/역할 분리 검토 없이 `CI 전용만 가능` 판정을 내릴 수 없다. 기존 [provider-bypass-001](evidence/provider-bypass-001/summary.md)의 FAIL 유지.
+
 ## 게이트
 
 - **PARTIAL PASS:** 10-A는 실제 GitHub CI와 정확한 HEAD/합성 산출물 SHA 결속, `merge_group`, Django 배포 설정 검사까지 확인했고 10-C는 로컬 안전 rollback과 실제 격리 Cloudflare production rollback까지 통과했다. 실제 provider rollback은 동일 안전 후보끼리만 검증했다.
