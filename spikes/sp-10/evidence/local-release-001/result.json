@@ -1,0 +1,76 @@
+{
+  "started_at_utc": "2026-11-30T13:44:24.550396+00:00",
+  "status": "FAIL",
+  "scope": "synthetic local HTTP release, mock CI receipt, no actual deployment",
+  "ci_receipt_is_provider_verified": false,
+  "actual_remote_deploy": false,
+  "real_schema_migration": false,
+  "real_external_safety_anchor": false,
+  "checks": [
+    {
+      "case": "real_local_http_smoke_before_activation",
+      "pass": true
+    },
+    {
+      "case": "active_manifest_http_digest_matches",
+      "pass": true
+    },
+    {
+      "case": "active_catalog_matches_fixture",
+      "pass": true
+    },
+    {
+      "case": "old_direct_snapshot_url_inaccessible",
+      "pass": true
+    },
+    {
+      "case": "emergency_safety_change_fails_closed",
+      "pass": true
+    },
+    {
+      "case": "old_release_rejected_after_safety_upgrade",
+      "pass": true
+    },
+    {
+      "case": "failed_ci_blocks_activation",
+      "pass": true
+    },
+    {
+      "case": "wrong_tested_commit_blocks_activation",
+      "pass": true
+    },
+    {
+      "case": "new_stage_http_smoke",
+      "pass": true
+    },
+    {
+      "case": "safe_new_generation_served",
+      "pass": true
+    },
+    {
+      "case": "stale_rollback_not_activated",
+      "pass": false
+    },
+    {
+      "case": "incompatible_schema_rollback_denied",
+      "pass": true
+    },
+    {
+      "case": "active_pointer_unchanged_after_failed_rollbacks",
+      "pass": true
+    },
+    {
+      "case": "maintenance_returns_503",
+      "pass": true
+    },
+    {
+      "case": "only_verified_generation_recovers_from_maintenance",
+      "pass": true
+    }
+  ],
+  "synthetic_active_artifact_sha256": "58e40a776919b921460a61eeefce90371e46f3e7f1a0d97d2bbb44a7366eec91",
+  "synthetic_tested_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "real_local_git_head": "5bc864e17818d514970a21a15f1da0029064fd02",
+  "temp_fixture_cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T13:44:26.295638+00:00"
+}

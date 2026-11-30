@@ -30,7 +30,7 @@ P0은 제품을 완성하는 단계가 아니라, 아키텍처를 뒤집을 수 
 | SP-07 | P1 외부 요청 격리 | P0 필수 | SEC-03/04, WRK-04, TBD-05 | IN_PROGRESS (로컬 격리 canary 19/19) |
 | SP-08 | 업로드·렌더링·기본 UX 기술 | P0 후보 실험, P1 전 필수 | IMG-01/02, SEC-02/05/08, UI-02/03/04/06, TBD-08 | NOT_RUN |
 | SP-09 | DB·이미지 백업 및 삭제 보존 복구 | P0 필수 | OPS-02/03/04/06, AUTH-06, PUB-04, NFR-04, TBD-07/09 | IN_PROGRESS (대용량 합성 PG17 스트림 복원 2회 각 13/13, 복구키 재래핑 19/19, 역할 격리 8/8, AEAD 14/14, checkpoint/경계/예약 29/29; 실제 오프호스트 BLOCKED) |
-| SP-10 | CI·배포·롤백·운영 감지 | P0 후보 실험, P1 전 필수 | D80, SEC-06/07, OPS-01/06/08, PUB-04, TBD-09 | NOT_RUN |
+| SP-10 | CI·배포·롤백·운영 감지 | P0 후보 실험, P1 전 필수 | D80, SEC-06/07, OPS-01/06/08, PUB-04, TBD-09 | IN_PROGRESS (합성 로컬 CI/롤백 HTTP smoke 15/15, 단위 42/42; 실제 GitHub CI·배포/알림 별도 게이트) |
 | SP-11 | 비차단 클릭·정렬·수집 한계 | P2 전 필수 | STA-01~06, GAL-04~06, TBD-03/07/09 | NOT_RUN |
 | SP-12 | 자동 캡처 격리·자원 비용 | P2 전 필수 | IMG-01/03~05, SEC-04, TBD-05/08 | NOT_RUN |
 
@@ -291,7 +291,7 @@ spikes/
 | 10-C | 테스트 배포 후 공개면·동적 보호 요청·링크·삭제 smoke, 이전 코드로 롤백 및 호환되지 않는 스키마 후보 | 실제 경로 smoke 성공, 최신 안전 상태 유지, 호환성 불가 롤백 차단 및 점검 대응(SP-04/09) |
 | 10-D | 발행 실패/신규 신고/무료 한도 접근/백엔드 정지 합성 이벤트, Discord 알림 실패 및 반복 | 이벤트 누락 없이 기록, 중복 알림 제한, 전체 앱 OFF는 외부 감지 경로 검증 |
 
-**증거:** CI run ID, tested/deployed commit 및 digest, 실제 테스트 주소 응답, smoke·rollback 로그, 알림 증거(마스킹), 설정 검토. **실패 시:** 파이프라인 또는 공급자 변경, 안전한 롤백이 불가능하면 점검 후 전진 수정·복구 방법 검증. 실제 제품 P1 CI와 배포 결과는 별도 릴리스 체크리스트에 기록한다. **후속 ADR/문서:** 배포 구조 및 롤백, DEPLOYMENT, OPERATIONS. 결과 NOT_RUN.
+**증거:** CI run ID, tested/deployed commit 및 digest, 실제 테스트 주소 응답, smoke·rollback 로그, 알림 증거(마스킹), 설정 검토. **실패 시:** 파이프라인 또는 공급자 변경, 안전한 롤백이 불가능하면 점검 후 전진 수정·복구 방법 검증. 실제 제품 P1 CI와 배포 결과는 별도 릴리스 체크리스트에 기록한다. **후속 ADR/문서:** 배포 구조 및 롤백, DEPLOYMENT, OPERATIONS. **IN_PROGRESS:** [SP-10 로컬 릴리스·롤백 15/15](../spikes/sp-10/RESULT.md), SHA-40/파일 SHA-256·필수 CI 검사 3개·스키마 호환·최신 차단 상태 게이트, HTTP 200→503→200, 직접 과거 URL 404. 전체 관련 SP-03/04/09/10 회귀 **223 PASS / 1 SKIP**(기존 Windows symlink 권한 제한). GitHub Actions 후보 생성은 실제 원격 실행 검증 전까지 NOT_RUN, 배포·비밀·알림·제품 CI는 NOT_RUN. [D-009](DECISIONS.md) PROPOSED.
 
 ## 5. P2 전에 수행할 확장 실험 (P1 공개 요건을 대체하지 않음)
 

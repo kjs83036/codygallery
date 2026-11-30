@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "commit": "5bc864e17818d514970a21a15f1da0029064fd02",
+  "artifact_sha256": "5fbfaf91d057b480da2acf715b09f5321fc34674d1f5351a69b854ace8621a4a",
+  "safety_sequence": 11,
+  "schema_min": 2,
+  "schema_max": 3
+}

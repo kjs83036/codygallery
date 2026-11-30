@@ -1,0 +1,72 @@
+name: SP10 합성 안전 CI
+
+on:
+  push:
+    branches:
+      - main
+      - feat/sp-01-cloud-spike
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sp10-synthetic-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  required-tests:
+    name: 필수 합성 테스트
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 단위 의존성 준비
+        run: |
+          python -m pip install --disable-pip-version-check pytest==9.2.0
+          python -m pip install --disable-pip-version-check -r spikes/sp-09/requirements-crypto.txt
+          python -m pip check
+      - name: SP03/04/09/10 필수 회귀
+        run: |
+          python -m pytest spikes/sp-03/tests spikes/sp-04/tests spikes/sp-09/tests spikes/sp-10/tests -q
+          python -m compileall -q spikes/sp-03 spikes/sp-04 spikes/sp-09 spikes/sp-10
+      - name: 격리 HTTP 릴리스·실패/롤백 리허설
+        run: |
+          python spikes/sp-10/run_rehearsal.py --output sp10-ci-rehearsal/result.json
+      - name: 합성 검사 증거
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sp10-local-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: sp10-ci-rehearsal/result.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  candidate-only:
+    name: 합성 후보 생성 (배포하지 않음)
+    needs: required-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 실제 HEAD와 후보의 SHA 결속
+        run: |
+          python spikes/sp-10/ci_candidate.py --output sp10-ci-candidate
+      - name: 합성 후보 보관 (운영 배포·공개 금지)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sp10-synthetic-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: sp10-ci-candidate/
+          if-no-files-found: error
+          retention-days: 7
