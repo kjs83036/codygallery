@@ -1,0 +1,11 @@
+# SP-04 — 긴급 제거·캐시·우회 경로 안전성
+
+- 기준: [`TECHNICAL_VALIDATION.md` 04-A~F](../../docs/TECHNICAL_VALIDATION.md), [`P0_EXECUTION_PLAN.md`](../../docs/P0_EXECUTION_PLAN.md).
+- **IN_PROGRESS:** `local-block-001`은 SP-03 합성 발행기 위에 **별도의 안전 기록**을 올려 로컬 게이트의 점검 전환을 검증한다. 실제 Cloudflare Pages 고유 배포 URL·CDN·이미지/객체 저장소 purge·운영자 인증·알림은 **NOT_RUN**.
+- 긴급 차단 목록에 있는 URL이 현재 catalog에 있거나 안전 기록이 없거나 손상되면 신규 로컬 HTTP 조회에 `503 maintenance`를 반환한다. 발행기가 중단돼도 점검 상태를 유지하고 안전한 신규 스냅샷 후 정상화한다.
+
+## 로컬 실행
+
+Python 3.12 / pytest에서 `python -m pytest spikes/sp-04/tests -q --junitxml=spikes/sp-04/evidence/local-block-001/test-results.xml` 실행. 다른 파일이나 공급자 배포를 삭제하지 않으며 `127.0.0.1` 임시 로컬 서버만 사용한다. 제어 경로의 신규 조회와 이미 시작된 브라우저 요청/캐시를 구분한다.
+
+**주의:** 안전 기록 실패 시 해당 **단일 프로세스**는 비공개로 전환하지만 다중 노드 장애·기존 immutable Pages 배포 URL을 막지는 못한다. 운영 서비스에 채택하기 전에 별도 불변 안전 기록, 실제 CDN/이전 배포/객체 경로 inventory, 복구·알림 및 사용자 정책 TBD-02/09/10을 확인해야 한다. [결과](RESULT.md).
