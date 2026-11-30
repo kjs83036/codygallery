@@ -110,3 +110,8 @@
 ## local-migrate-002 — 현 개발 PC 사전 점검·DB 컨테이너 교체 재시작 (2026-11-30)
 - 명시적 PostgreSQL 17 이름 지정 볼륨 2개를 사용해 합성 백업·복원 3/3 및 SHA 일치 PASS, **대상 DB 컨테이너 삭제 후 동일 볼륨에서 재생성**해 동일 데이터 3/3 및 SHA 일치 PASS. 원본 DB 중지 이후 복원 DB에 연결된 Django 세 경로 HTTP 200 확인. 네트워크 비공개·호스트 포트 미공개, 새 볼륨과 네트워크 정리 PASS. 이전 리허설에서 남은 익명 볼륨 2개도 생성 시각·미사용 상태 확인 후 정리.
 - 현재 개발 PC는 Windows 10 Pro, 16논리 코어·메모리 약 31.9GiB, 디스크 여유 약 129.6GiB, 유선 링크 1Gbps이며 Tailscale/Cloudflare 관련 원격 443/TCP 3/3 연결 PASS. 실제 **이전 예정 PC**와 WAN/CGNAT, Tailscale Funnel 인증·고정 HTTPS·Discord OAuth 실증은 NOT_RUN. [세부 증거](evidence/local-migrate-002/summary.md). G-003/T-005 **IN_PROGRESS**, T-006 **PLANNED**.
+
+## funnel-local-002 — Funnel 계정 연결 전 합성 HTTPS 진입점의 루프백 검증 (2026-11-30)
+- 공식 패키지 `Tailscale 1.104.7` Windows 설치 PASS, 서비스 `Running/Automatic`; tailnet 인증 `NeedsLogin`. 외부 Funnel·공개 HTTPS는 **BLOCKED_USER_AUTH**.
+- 합성 Django만 처리하는 `127.0.0.1` 토큰/Host/경로 제한 프록시에서 익명 403, 틀린 경로 404, 잘못된 Host 421, 미허용 메서드 405, 정상 요청 200 등 **12/12 PASS**. 환경에 실제 DB URL이 있으면 서버를 실행하지 않으며 브라우저 공개·실제 서비스 코드는 변경하지 않았다.
+- 별도 `--mode serve` 루프백 프로세스 HTTP 200 확인, 종료 후 포트 잔존 0; 기존 pytest **8/8 PASS**. 실제 TLS, OAuth Origin·CSRF·쿠키·Tailscale 정책 및 전환 후 주소 안정성은 미실행. [증거](evidence/funnel-local-002/summary.md). G-003/T-005 **IN_PROGRESS**, D-004 PROPOSED 유지.

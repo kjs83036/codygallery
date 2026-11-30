@@ -64,9 +64,11 @@ Render는 기존 SP-01 실측의 비교·복귀 후보로 보존한다. Render 0
 
 ### T-005 외부 HTTPS 경로 검증 순서 (D-004)
 
-1. 무료·도메인 무구매 후보는 **Tailscale Funnel `*.ts.net`**을 먼저 검토한다. Tailscale Personal의 계정/서비스 조건, 이름 변경과 데이터 전송 제한 확인 후 격리 합성 `127.0.0.1` Django에만 연결하여 외부 TLS·호스트 고정·재시작 복귀·공개 설정 해제 후 차단을 시험한다. 현 개발 PC에는 Tailscale CLI가 없어 설치·인증·외부 실증은 **NOT_RUN**.
+1. 무료·도메인 무구매 후보는 **Tailscale Funnel `*.ts.net`**을 먼저 검토한다. Tailscale Personal의 계정/서비스 조건, 이름 변경과 데이터 전송 제한 확인 후 격리 합성 `127.0.0.1` Django에만 연결하여 외부 TLS·호스트 고정·재시작 복귀·공개 설정 해제 후 차단을 시험한다. 현 개발 PC에는 **Tailscale 1.104.7 설치 PASS**, 계정 `NeedsLogin`으로 **외부 HTTPS는 BLOCKED_USER_AUTH**다. [루프백 접근 경계](../spikes/sp-01/evidence/funnel-local-002/summary.md).
 2. HTTPS 고정 주소를 확보해도 **실제 Discord 인증·회원 데이터는 사용하지 않는다**. SP-05에서 쿠키 `Secure`·`SameSite`·Domain/Path·CSRF trusted origins·OAuth redirect URI 일치, 프록시 `X-Forwarded-Proto` 신뢰 범위와 Host 검증을 별도 실험한다. 신규 HTTPS 공개 전에 /healthz 같은 합성 경로 외 등록·관리 경로를 노출하지 않는다.
 3. 대안은 소유 도메인 + Cloudflare Named Tunnel(연간 도메인 비용), 무료 DDNS + 직접 HTTPS(공인 IP/포트개방/CGNAT 확인 필요), Workers 기본 도메인 + 프록시(인증·비공개 오리진 연결 설계 필요) 순으로 비교한다. [근거와 재평가 조건](DECISIONS.md)은 D-004에 유지한다.
 4. AWS→로컬 이전 때 공개 HTTPS 호스트가 달라지는 경우 Discord 앱 redirect URI·CSRF origin·쿠키·백업/롤백을 함께 변경해야 한다. **오리진·단일 writer 전환 전에** 합성 환경에서 콜백 연속성을 검증한다. 실제 보유 PC의 CPU/RAM/디스크/UPS/회선 정보 확인 전 T-005 완료 불가.
 
 2026-11-30 T-005 중간 증거: [local-migrate-002](../spikes/sp-01/evidence/local-migrate-002/summary.md)에서 현재 개발 PC의 OS/메모리/디스크·전원·유선 링크를 관찰하고 Tailscale/Cloudflare 관련 원격 TCP 443 연결 3/3 PASS. 그러나 공유기 WAN/CGNAT와 실제 이전 예정 컴퓨터의 하드웨어는 미확인. 명시적 PostgreSQL 17 볼륨으로 합성 DB 대상 컨테이너를 삭제·재생성하고 데이터 SHA 일치·Django 3경로 HTTP 200 확인. 소유 볼륨/네트워크 정리 PASS. **Funnel은 beta·대역폭 제한, 장치별 `*.ts.net` DNS이므로 호스트 이름 연속성은 단순 보장되지 않는다.** 실제 로그인·관리 정책 변경·서비스 공개는 별도 시험 게이트에서 수행해야 한다.
+
+2026-11-30 T-005 HTTPS 준비 [funnel-local-002](../spikes/sp-01/evidence/funnel-local-002/summary.md): Tailscale 설치 완료, `NeedsLogin` 확인. 합성 Django 전용 루프백 프록시의 토큰/Host/메서드/경로 거부 및 HTTP 정상 응답 **12/12 PASS**, 실제 DB 환경변수 차단, serve 모드 HTTP 200·정리 PASS. Tailscale 앱에서 사용자가 가입 약관 확인·본인 계정 로그인 후 정확한 노드 FQDN/기존 Funnel 상태를 먼저 확인한다. **외부 TLS 연결·Funnel 재시작/해제·오리진/CSRF/OAuth 검증은 NOT_RUN**. CLI를 `--bg`로 실행하면 재부팅 후에도 공개가 유지될 수 있으므로 첫 합성 실험은 명시적 종료·공개 해제·리슨 확인 게이트를 적용한다.

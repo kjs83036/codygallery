@@ -13,3 +13,10 @@
 ## 자연 휴면 계측 보강
 
 cloud-002에서 Render 공급자 로그 시계와 클라이언트 UTC의 직접 상관이 불충분한 것을 확인했다. 이후 Django 응답은 `X-Spike-Server-UTC`에 앱이 처리한 UTC를 포함하고 `measure_http.py`는 이를 `server_utc` 열로 저장한다. **계측 도입 이후의 신규 정식 자연 cold 표본**은 공급자 휴면 증거, 클라이언트 `started_at_utc`, 앱 `server_utc`를 같은 실행에서 함께 기록한 경우만 인정한다. 계측 도입 전 표본은 소급 예외를 원칙적으로 금지하되, client 시작시각과 공급자 자연 종료·재기동 로그가 있고, 같은 서비스에서 계측 도입 전후의 HTTP `Date` 지연과 도입 후 앱 UTC가 일관된 서버 시계 오프셋을 입증하며 보정된 재기동 시각이 해당 요청 구간 내부에 들어가는 경우에 한해 예외 인정할 수 있다. cloud-002 후보 #2만 이 전환 예외를 충족했고, 시작시각이 없는 후보 #1은 제외한다.
+
+## 고정 HTTPS 후보의 합성 API 사전 검증 (funnel-local-002)
+
+- `scripts/funnel_preflight.py --mode smoke --output evidence/<new-run>/result.json`은 Django 합성 WSGI와 토큰 접근 프록시를 **127.0.0.1 전용**으로 실행하며 네트워크 공개 없이 종료 후 정리한다.
+- 별도 `--mode serve`는 로그인·계정 정책 사전 확인 이후 합성 Funnel 실험에서만 사용한다. 일회용 `SP01_FUNNEL_TOKEN`(32자 이상) 환경변수와 실제 확정된 `--public-host <node>.<tailnet>.ts.net`을 요구하며, `--duration`으로 최대 1800초로 제한한다. 인증 토큰과 실제 개인 계정 FQDN은 Git/실험 출력에 보관하지 않는다.
+- 서비스는 허용된 GET `/healthz/`·`/probe/`만 프록시하고, 무토큰 403·미허용 경로 404·다른 Host 421을 반환한다. `DATABASE_URL` 또는 `SP01_ENV`가 있으면 실행을 거부한다. Django 원본 구현에 Discord OAuth·CSRF·실제 등록/관리 기능이 없으므로 이 사전 검증은 제품 보안 시험의 대체물이 아니다.
+- 최신 12/12 PASS와 Tailscale 1.104.7 설치·인증 필요 상태는 [증거](evidence/funnel-local-002/summary.md) 및 [T-005 실행 계획](../../docs/AWS_TO_LOCAL_PLAN.md)에 기록한다.
