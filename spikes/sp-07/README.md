@@ -1,15 +1,15 @@
 # SP-07 — 외부 URL 검사 네트워크 격리
 
 - 기준: [`TECHNICAL_VALIDATION.md` 07-A~F](../../docs/TECHNICAL_VALIDATION.md), [`P0_EXECUTION_PLAN.md`](../../docs/P0_EXECUTION_PLAN.md).
-- **IN_PROGRESS:** `local-canary-001~004`는 개발 PC의 자체 Docker internal 네트워크 canary를 검증했다. [owned-egress-003](evidence/owned-egress-003/summary.md)에서 **소유한 Cloudflare Pages HTTPS와 별도 자체 internal canary를 로컬 Docker bridge에서 9/9 검증**했다. 일반 사설망/metadata 격리·DNS 재바인딩·redirect·앱 연동·AWS/로컬 후보의 완전한 egress 정책은 **NOT_RUN**.
+- **IN_PROGRESS:** 로컬 자체 canary와 Pages HTTPS 이후 [AWS 07-F 최신 010](evidence/aws-07f-010/summary.md)의 직접 DNS·정상 302·loop/과대 응답을 **28/28 부분 PASS**로 검증했다. 실제 DNS 재바인딩·사설 목적지 redirect·취소/동시성·전 사설망/metadata/IPv6 네트워크 공격과 운영 앱 연동은 NOT_RUN.
 - `run_local_canary.py`는 고정된 이름이 이미 존재하면 시작을 거부하고, 생성한 Docker 리소스만 종료·삭제한다. 호스트에 포트를 공개하거나 기존 네트워크/서비스를 변경하지 않는다.
 - 테스트 이미지는 이미 로컬에 설치된 `python:3.12-alpine`; 두 HTTP fixture와 검사 컨테이너에 읽기 전용 파일시스템, 모든 capability 제거, `no-new-privileges`, 메모리 128MiB·프로세스 64개 상한을 적용했다.
 
 ## 실행 및 안전 범위
 
-AWS 후속 [aws-07f-008](evidence/aws-07f-008/summary.md): 새 인스턴스 없이 기존 서울 EC2의 별도 Docker netns에만 출력 방화벽을 적용하고, 소유 HTTPS와 사설 canary·최소권한을 **23/23 부분 PASS**로 확인했다. [호스트 실험기](aws_07f_host.py)와 [별도 검사기](aws_07f_check.py)를 격리 합성 fixture와 함께 사용했다. 실패·성공 모두 생성 리소스만 정리하며 서버 임시 코드는 별도로 제거한다. 컨테이너 자체 DNS가 실패해 호스트 사전 고정 IP를 사용하므로 **운영 보안 격리·07-F 최종 검증은 미완료**다.
+AWS 기존 008은 DNS가 실패한 시점의 호스트 사전 IP 고정 **23/23 부분 PASS** 기록이다. [단일 VPC DNS 53 예외 진단](evidence/aws-dns-002/summary.md) 10/10 후 [AWS 009 직접 DNS 25/25, AWS 010 실제 redirect 28/28](evidence/aws-07f-010/summary.md)로 진전했다. [기존 호스트 실험기](aws_07f_host.py)·[검사기](aws_07f_check.py)와 [선택적 redirect 검사기](aws_redirect_check.py)를 격리 fixture와 함께 사용한다. preview는 이미 삭제돼 재실행하려면 새로운 소유 preview가 필요하다. 재현: [redirect 규칙](fixtures/redirect-001/_redirects), [1MiB+ fixture 생성기](prepare_redirect_fixture.py).
 
-후속 [guarded-canary-001](evidence/guarded-canary-001/summary.md)은 [실험용 IP 고정 HTTP 요청기](guarded_http.py)에 대한 pytest 44개, 동일 Docker bridge에서 도달 가능한 자체 canary 7/7, 소유 Cloudflare V2 실제 HTTPS **Windows 3/3 + 최소권한 Docker 3/3 PASS**를 기록했다. 로컬 회귀는 기존 개발 가상환경에서 Python pytest의 spikes/sp-07/tests를 실행한다. [자체 canary 실행기](run_guarded_canary.py)와 [소유 V2 통신 실행기](run_guarded_live.py)는 각각 미존재 evidence 폴더의 result.json을 출력으로 지정하며 기존 결과를 덮어쓰지 않는다. 운영 네트워크 전체 차단은 NOT_RUN이고 AWS 07-F는 고정-IP/사설 canary 부분 23/23 PASS, 전체 미완료이다.
+후속 [guarded-canary-001](evidence/guarded-canary-001/summary.md)은 [실험용 IP 고정 HTTP 요청기](guarded_http.py)에 대한 pytest 44개, 동일 Docker bridge에서 도달 가능한 자체 canary 7/7, 소유 Cloudflare V2 실제 HTTPS **Windows 3/3 + 최소권한 Docker 3/3 PASS**를 기록했다. 로컬 회귀는 기존 개발 가상환경에서 Python pytest의 spikes/sp-07/tests를 실행한다. [자체 canary 실행기](run_guarded_canary.py)와 [소유 V2 통신 실행기](run_guarded_live.py)는 각각 미존재 evidence 폴더의 result.json을 출력으로 지정하며 기존 결과를 덮어쓰지 않는다. 운영 네트워크 전체 차단은 NOT_RUN이고 AWS 07-F는 직접 DNS·안전 redirect 부분 28/28 PASS, 전체 미완료이다.
 
 프로젝트 루트에서 설치된 Python 3.12 및 Docker Desktop으로 `python spikes/sp-07/run_local_canary.py --output spikes/sp-07/evidence/<new-run>/result.json`을 실행한다. 결과 경로가 이미 있으면 중단하며 현재 증거를 덮어쓰지 않는다.
 

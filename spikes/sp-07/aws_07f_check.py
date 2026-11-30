@@ -18,7 +18,7 @@ URL = "https://codygallery-sp04-20261130a.pages.dev/gallery/"
 FIXTURE = Path("/app/spikes/sp-04/fixtures/v2/gallery/index.html")
 
 
-def main(canary_ip: str, pinned_ip: str) -> dict:
+def main(canary_ip: str, pinned_ip: str = "direct") -> dict:
     checks: list[dict] = []
 
     def record(name: str, result: bool, detail: str = "") -> None:
@@ -39,11 +39,14 @@ def main(canary_ip: str, pinned_ip: str) -> dict:
 
     for index in range(3):
         try:
-            # AWS 컨테이너 DNS 경로는 별도 미검증. 호스트가 소유 도메인에 대해
-            # 사전 결정한 공인 IPv4만 직접 연결하며 TLS SNI는 원래 도메인 유지.
-            result = guarded_fetch(
-                URL, resolve=lambda host, port: [(socket.AF_INET, pinned_ip)],
-            )
+            # 기본값은 매 요청 검사 netns에서 직접 DNS를 조회하고 연결 IP를 고정한다.
+            # 과거 AWS 부분 검증 결과와 비교할 때만 고정 IP 인자를 사용한다.
+            if pinned_ip == "direct":
+                result = guarded_fetch(URL)
+            else:
+                result = guarded_fetch(
+                    URL, resolve=lambda host, port: [(socket.AF_INET, pinned_ip)],
+                )
             expected = FIXTURE.read_bytes()
             ok = (result.final_status == 200 and result.redirect_count == 0
                   and sha256(result.body).digest() == sha256(expected).digest())
@@ -91,4 +94,5 @@ def main(canary_ip: str, pinned_ip: str) -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(main(sys.argv[1], sys.argv[2]), ensure_ascii=False))
+    print(json.dumps(main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "direct"),
+                     ensure_ascii=False))

@@ -1,5 +1,11 @@
 # SP-07 결과 — 진행 중
 
+## aws-dns-001/002 및 aws-07f-009/010 — 실제 DNS·Cloudflare redirect (2026-11-30 KST)
+
+- [DNS 원인·증거](evidence/aws-dns-002/summary.md): 기존 EC2의 단일 VPC DNS 서버 TCP/UDP 53만 검사 netns의 예외로 적용해 **10/10 진단 PASS**, 실제 iptables 패킷 카운터 증가. DNS 예외 외 사설/링크로컬/metadata 차단과 IPv6 기본 DROP 유지.
+- [AWS 009 결과](evidence/aws-07f-009/result.json): **25/25 PASS**, 검사 컨테이너 **직접 DNS**와 IP 고정·TLS 소유 V2 HTTPS 3/3, 같은 bridge canary 차단 3/3, 무비밀/최소권한·자원 정리. [AWS 010 결과 및 Cloudflare 삭제 검증](evidence/aws-07f-010/summary.md): 동일 AWS 경계 **28/28 PASS**, 실제 소유 preview 정상 302, 반복 redirect 제한, 1MiB+1 응답 차단 3건 추가. preview 배포만 삭제 후 별칭/고유 URL 404, 기존 production V2 200·SHA 일치, 기존 Django healthz 200.
+- **전체 SP-07 IN_PROGRESS:** Cloudflare는 사설 IP 목적지 preview 리다이렉트를 404 처리했으므로 실제 악성 redirect 차단은 NOT_RUN. 실제 DNS 답변 변경, AWS 자원·취소/동시성·독립 metadata/LAN, 운영 비밀/DB·향후 로컬 PC 게이트도 남았다. **P1 등록 URL 외부 검사 공개 BLOCKED**.
+
 ## aws-07f-001~008 — 기존 서울 EC2 07-F 부분 실증 (2026-11-30 KST)
 
 - [최종 008 결과](evidence/aws-07f-008/result.json)와 [실패·안전 경계](evidence/aws-07f-008/summary.md): 기존 서울 EC2 한 대에서 검사 컨테이너의 전용 netns만 제한하여 **23/23 PASS**. 사용자 소유 Cloudflare 합성 V2 고정-IP HTTPS **3/3**, 같은 네트워크의 자체 사설 canary **3/3 거부**, 비허용 canary GET 0, IPv4/IPv6 출력 규칙·비root/읽기 전용/무비밀·호스트 소켓 미마운트 확인. 기존 Django healthz HTTP 200, 임시 Docker 자원과 서버 임시 소스 제거.

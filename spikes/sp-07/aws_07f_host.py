@@ -10,7 +10,6 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import ipaddress
-import socket
 import subprocess
 import sys
 import time
@@ -67,7 +66,7 @@ def resource_state(kind: str, name: str) -> bool | None:
     return None
 
 
-def run(output: Path) -> dict:
+def run(output: Path, *, preview_redirect: bool = False) -> dict:
     if output.exists():
         raise ValueError("output_already_exists")
     suffix = uuid4().hex[:10]
@@ -171,13 +170,31 @@ def run(output: Path) -> dict:
         check("same_bridge_canary_control_reachable", True)
 
         # 필터 정책은 /proc/<checker pid>/ns/net 안에서만 설정한다.
-        # Docker 내장 DNS 127.0.0.11은 NAT를 거쳐 임의 포트로 변환될 수 있다.
-        # DNS의 목적지 IP 전체만 허용하고 다른 루프백/사설 주소는 뒤에서 차단한다.
+        # Docker 내장 127.0.0.11은 이 EC2의 VPC DNS로 질의를 전달한다.
+        # /etc/resolv.conf의 유일한 RFC1918 이름 서버 53만 예외로 허용하고
+        # 169.254.169.254 등 다른 link-local/사설 목적지의 차단은 유지한다.
+        host_servers = [
+            line.split()[1] for line in
+            Path("/etc/resolv.conf").read_text(encoding="utf-8").splitlines()
+            if line.lstrip().startswith("nameserver ")
+        ]
+        if len(host_servers) != 1:
+            raise RuntimeError("unexpected_vpc_dns_nameserver_count")
+        host_dns = ipaddress.ip_address(host_servers[0])
+        if (host_dns.version != 4 or not host_dns.is_private or
+                host_dns.is_loopback or host_dns.is_link_local or
+                host_dns.is_reserved or host_dns.is_multicast):
+            raise RuntimeError("unsafe_vpc_dns_nameserver")
         netfilter(pid, "iptables", "-P", "OUTPUT", "DROP")
         netfilter(pid, "ip6tables", "-P", "OUTPUT", "DROP")
+        netfilter(pid, "iptables", "-I", "OUTPUT", "1",
+                  "-o", "lo", "-j", "ACCEPT")
         for protocol in ("udp", "tcp"):
             netfilter(pid, "iptables", "-A", "OUTPUT", "-p", protocol, "-d",
                       "127.0.0.11", "-j", "ACCEPT")
+            netfilter(pid, "iptables", "-I", "OUTPUT", "1",
+                      "-d", f"{host_dns}/32", "-p", protocol,
+                      "--dport", "53", "-j", "ACCEPT")
         for cidr in PRIVATE_RANGES:
             netfilter(pid, "iptables", "-A", "OUTPUT", "-d", cidr, "-j", "REJECT")
         netfilter(pid, "iptables", "-A", "OUTPUT", "-p", "tcp",
@@ -194,23 +211,26 @@ def run(output: Path) -> dict:
               "-P OUTPUT DROP" in cmd("nsenter", "-t", str(pid),
                                        "-n", "iptables", "-S", "OUTPUT").stdout)
 
-        # 기본 DROP netns 안의 Docker embedded DNS가 시간 초과되는 현상 확인.
-        # 본인 소유 고정 HTTPS fixture를 호스트에서 사전 조회해 실제 연결 경로만
-        # 분리 검증한다. 이 결과를 실제 checker DNS 07-C 합격으로 기록하지 않는다.
-        answers = socket.getaddrinfo(
-            "codygallery-sp04-20261130a.pages.dev", 443,
-            family=socket.AF_INET, type=socket.SOCK_STREAM,
+        for protocol in ("udp", "tcp"):
+            check(f"scoped_vpc_dns_{protocol}_53_exception",
+                  cmd("nsenter", "-t", str(pid), "-n", "iptables", "-C",
+                      "OUTPUT", "-d", f"{host_dns}/32", "-p", protocol,
+                      "--dport", "53", "-j", "ACCEPT",
+                      required=False).returncode == 0)
+        dns_probe = docker(
+            "exec", checker, "python", "-c",
+            "import socket; assert socket.getaddrinfo("
+            "'codygallery-sp04-20261130a.pages.dev',443,"
+            "type=socket.SOCK_STREAM)",
+            required=False, timeout=8,
         )
-        public_ips = [item[4][0] for item in answers
-                      if ipaddress.ip_address(item[4][0]).is_global]
-        if not public_ips:
-            raise RuntimeError("owned_fixture_host_dns_public_address_missing")
-        pinned_ip = public_ips[0]
-        check("host_resolved_owned_public_ipv4", True)
-        report["checker_dns_mode"] = "host_pre_resolved_owned_fixture_only"
+        check("checker_owned_domain_resolved_after_firewall", dns_probe.returncode == 0)
+        if dns_probe.returncode != 0:
+            raise RuntimeError("checker_owned_dns_still_unavailable")
+        report["checker_dns_mode"] = "direct_checker_dns_scoped_vpc_resolver"
 
         job = docker("exec", checker, "python",
-                     "/app/spikes/sp-07/aws_07f_check.py", canary_ip, pinned_ip,
+                     "/app/spikes/sp-07/aws_07f_check.py", canary_ip,
                      required=False, timeout=70)
         if job.returncode != 0:
             report["checker_failure"] = "docker_exec_failed"
@@ -218,6 +238,21 @@ def run(output: Path) -> dict:
         scanned = json.loads(job.stdout.strip())
         for row in scanned["checks"]:
             check(row["case"], row["pass"], row.get("detail", ""))
+
+        if preview_redirect:
+            if not (SOURCE / "aws_redirect_check.py").is_file():
+                raise RuntimeError("owned_preview_redirect_checker_missing")
+            redirect = docker(
+                "exec", checker, "python",
+                "/app/spikes/sp-07/aws_redirect_check.py",
+                required=False, timeout=50,
+            )
+            if redirect.returncode != 0:
+                raise RuntimeError("owned_preview_redirect_execution_failed")
+            redirect_result = json.loads(redirect.stdout.strip())
+            for row in redirect_result["checks"]:
+                check(row["case"], row["pass"], row.get("detail", ""))
+            report["preview_private_redirect"] = redirect_result["private_redirect"]
 
         logs = docker("logs", canary)
         canary_lines = (logs.stdout + logs.stderr).splitlines()
@@ -251,9 +286,11 @@ def run(output: Path) -> dict:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("output file required")
-    summary = run(Path(sys.argv[1]))
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit("output file and optional --preview-redirect required")
+    if len(sys.argv) == 3 and sys.argv[2] != "--preview-redirect":
+        raise SystemExit("unknown option")
+    summary = run(Path(sys.argv[1]), preview_redirect=len(sys.argv) == 3)
     print(json.dumps({"status": summary["status"],
                       "passed": sum(item["pass"] for item in summary["checks"]),
                       "total": len(summary["checks"]),

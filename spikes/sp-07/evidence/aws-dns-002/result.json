@@ -1,0 +1,60 @@
+{
+  "started_at_utc": "2026-11-30T10:49:15.577591+00:00",
+  "scope": "existing AWS EC2; one disposable network and netns; owned DNS only",
+  "checks": [
+    {
+      "case": "netns_distinct_from_host",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "baseline_ipv4_dns",
+      "pass": true,
+      "detail": "success"
+    },
+    {
+      "case": "drop_with_local_docker_resolver_only_expected_block",
+      "pass": true,
+      "detail": "timeout_5s"
+    },
+    {
+      "case": "drop_plus_loopback_interface_expected_block",
+      "pass": true,
+      "detail": "nonzero_exit"
+    },
+    {
+      "case": "drop_plus_temporary_all_dns_port_53",
+      "pass": true,
+      "detail": "success"
+    },
+    {
+      "case": "linklocal_amazon_dns_only_expected_block",
+      "pass": true,
+      "detail": "nonzero_exit"
+    },
+    {
+      "case": "drop_plus_single_vpc_dns_53_only",
+      "pass": true,
+      "detail": "success"
+    },
+    {
+      "case": "specific_vpc_dns_egress_counter_increased",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "metadata_not_whitelisted",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "existing_app_still_running",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "status": "PASS",
+  "host_dns_class": "single_rfc1918_vpc_dns",
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T10:49:24.008800+00:00"
+}

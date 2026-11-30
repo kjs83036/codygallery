@@ -1,0 +1,5 @@
+/safe302 /safe-ok.json 302
+/private-hop http://10.13.37.2/ 302
+/loop1 /loop2 302
+/loop2 /loop1 302
+/big /large.txt 302
