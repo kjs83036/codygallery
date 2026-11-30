@@ -1,0 +1,7 @@
+provider,source,event,observed_local_time,observed_utc_or_duration,result,notes
+Render,Application Logs,gunicorn shutdown,2026-11-30 10:05:44 KST,2026-11-30 01:05:44 UTC,observed,natural idle shutdown before instrumented cold sample 05
+Render,Application Logs,master shutdown complete,2026-11-30 10:05:44 KST,2026-11-30 01:05:44 UTC,observed,service fully stopped before request
+Render,Application Logs,gunicorn start,2026-11-30 10:06:04 KST,2026-11-30 01:06:04 UTC,observed,correlates with instrumented cold sample 05
+Render,HTTP measurement,client request,2026-11-30 10:05:56 KST,2026-11-30T01:05:56.586428+00:00 / 12359.1019 ms,ok,HTTP 200 and X-Spike marker valid
+Render,HTTP measurement,app server UTC,2026-11-30 10:06:11 KST,2026-11-30T01:06:11.059080+00:00,observed,same response X-Spike-Server-UTC; client-end delta 2.113550 s
+
