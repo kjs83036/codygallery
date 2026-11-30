@@ -22,6 +22,20 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 MARKER = b"SP04-DELETE-CANDIDATE-SYNTHETIC"
 DESTINATION = b"https://example.invalid/a"
 PATHS = ("/gallery/", "/catalog.json", "/images/card.svg", "/sitemap.xml")
+FIXTURE_FILES = {
+    "/gallery/": "gallery/index.html",
+    "/catalog.json": "catalog.json",
+    "/images/card.svg": "images/card.svg",
+    "/sitemap.xml": "sitemap.xml",
+}
+FIXTURE_ROOT = Path(__file__).resolve().parent / "fixtures"
+EXPECTED_BODIES = {
+    version: {
+        path: (FIXTURE_ROOT / version / relative).read_bytes()
+        for path, relative in FIXTURE_FILES.items()
+    }
+    for version in ("v1", "v2")
+}
 PHASES = {
     "v1_published": {"canonical": "exposed", "old_deploy": "exposed"},
     "v2_published": {"canonical": "safe", "old_deploy": "exposed", "new_deploy": "safe"},
@@ -85,11 +99,13 @@ def check_response(role: str, expectation: str, path: str, response: dict) -> tu
     if status != 200:
         return False, "expected_http_200"
     if expectation == "exposed":
-        needle = DESTINATION if path == "/sitemap.xml" else MARKER
-        return (needle in body), "old_fixture_found" if needle in body else "old_fixture_missing"
+        expected = EXPECTED_BODIES["v1"][path]
+        return (body == expected), "old_fixture_exact" if body == expected else "old_fixture_mismatch"
     if expectation == "safe":
         clean = MARKER not in body and DESTINATION not in body
-        return clean, "removed_content_absent" if clean else "deleted_content_reexposed"
+        exact = body == EXPECTED_BODIES["v2"][path]
+        return clean and exact, ("safe_fixture_exact" if clean and exact
+                                 else "deleted_content_reexposed" if not clean else "safe_fixture_mismatch")
     raise ValueError("invalid_expectation")
 
 

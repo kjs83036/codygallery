@@ -2,7 +2,7 @@
 
 ## 현재 상태와 권한 게이트
 
-2026-11-30 현재 [기존 공개 URL 읽기 전용 진단](evidence/remote-history-002/summary.md)은 완료했다. **별도 신규 프로젝트·배포·삭제는 아직 NOT_RUN**. 현재 Windows에는 기존 Wrangler 인증이 없었고, Edge Cloudflare 계정 작업용 연결도 확인되지 않아 `BLOCKED_AUTH`로 분류한다. 이미 사용 중인 `codygallery-sp01` 프로젝트와 그 배포를 삭제·차단·변경하거나 공개 테스트 자료로 사용하지 않는다.
+2026-11-30 Wrangler 인증 후 [cdn-live-001 실측](evidence/cdn-live-001/summary.md)에서 **별도 신규 프로젝트·V1/preview/V2 배포·과거 고유 배포/preview 삭제 및 HTTP·Edge 검증을 완료했다**. 이전 [기존 공개 URL 읽기 전용 진단](evidence/remote-history-002/summary.md)의 당시 `BLOCKED_AUTH`는 해소됐다. 기존 `codygallery-sp01` 프로젝트와 그 배포는 변경하지 않는다.
 
 별도 승인된 무료 계정 로그인/관리 권한이 준비된 후 **새 `codygallery-sp04-<영소문자숫자 6~24자>` 프로젝트만** 사용한다. 기존 계정 프로젝트 목록 조회 결과와 신규 프로젝트 이름 충돌·요금/카드 요구 여부부터 확인한다. 카드 등록·유료 전환·프로젝트 소유권이 불확실한 변경은 중단한다.
 
@@ -14,6 +14,14 @@
 4. [`cdn_gate_probe.py`](cdn_gate_probe.py)의 `old_deleted` 게이트를 최소 5회 실행한다. `canonical`/`new_deploy`의 HTML·catalog·image·sitemap은 삭제 후보가 없어야 하고, `old_deploy`와 `preview_alias`에서는 이전 배포가 **HTTP 404/410**이어야 한다. 200 상태의 HTML fallback, redirect, 503 및 네트워크 오류를 자동 성공으로 간주하지 않는다. Cloudflare가 다른 삭제 응답을 반환하면 원시 증거로 기록하고 별도 판정한다.
 5. 각 단계의 `t0`, 차단 확인 `t_block`, 마지막 노출 `t_last_seen`, 전체 확인 `t_verified`, 안전 재발행 `t_resume`을 기록한다. 사용자 합의 전 잠정 max 60초 기준을 사후 완화하지 않는다. 캐시 hit/miss, 일반·고유·미리보기, 신규·웜 브라우저, 독립 네트워크를 각각 실측한다.
 6. 같은 격리 프로젝트의 안전한 V2 동작을 확인하고, **프로젝트 정리/삭제는 식별자·영향 검토를 거쳐 별도 승인 경계에 따라 수행**한다. 정리 후 도메인 재접속 상태와 잔존 자원 목록도 증거로 남긴다.
+
+### cdn-live-001에서 확인한 실행상 주의점
+
+- 새 Pages 프로젝트의 첫 배포 직후 고유 배포·preview 별칭에서 DNS가 성공해도 TLS handshake가 일시적으로 실패했다. 최초 실패 표본을 보존하고 TLS 정상화 뒤 V1 노출을 재검증했다.
+- Wrangler 비대화형 `pages deployment delete`는 확인 질문에 자동 `no`를 선택한 상태에서도 exit code 0을 반환할 수 있다. **성공 메시지와 삭제 이후 배포 목록·원격 HTTP를 함께 확인**한다.
+- 활성 preview alias가 있는 V1 삭제는 일반 명령에서 `8000035`로 거부됐다. 해당 실험 프로젝트의 식별자를 재확인한 뒤 `--force`로 삭제에 성공했고 alias도 404가 됐다. `--force`는 범용 자동화 기본값이 아니다.
+- 원격 응답을 V1/V2 fixture의 정확한 바이트와 비교해야 한다. 단순 HTTP 200 또는 marker 부재는 HTML fallback을 놓칠 수 있다. [Edge 브라우저 검사기](browser_gate_probe.py)는 `old_deleted` 시점의 신규 컨텍스트·재방문 5회씩을 추가 확인한다.
+- 특정 격리 URL의 404는 전체 CDN PoP의 캐시 완전 삭제, 운영 정책 승인 또는 max 60초 달성을 의미하지 않는다. 소유·경로 인벤토리, 별도 네트워크/PoP, 정확한 삭제 `t0`, 경합·장애·알림 증거가 더 필요하다.
 
 ## 자동 검사의 보호 범위
 

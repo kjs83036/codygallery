@@ -64,12 +64,27 @@ def test_removed_requires_gone_not_just_safe_content():
 def test_safe_rejects_deleted_marker_and_original_url():
     assert not probe.check_response("canonical", "safe", "/gallery/", response(200, probe.MARKER))[0]
     assert not probe.check_response("canonical", "safe", "/catalog.json", response(200, probe.DESTINATION))[0]
-    assert probe.check_response("canonical", "safe", "/gallery/", response(200, b"safe"))[0]
+    assert probe.check_response("canonical", "safe", "/gallery/",
+                                response(200, probe.EXPECTED_BODIES["v2"]["/gallery/"]))[0]
+
+
+def test_safe_rejects_unrelated_html_200_fallback():
+    assert not probe.check_response("canonical", "safe", "/images/card.svg",
+                                    response(200, b"<html>safe page</html>"))[0]
+    assert not probe.check_response("canonical", "safe", "/catalog.json",
+                                    response(200, b"<html>safe page</html>"))[0]
 
 
 def test_exposed_validates_sitemap_separately():
-    assert probe.check_response("old_deploy", "exposed", "/sitemap.xml", response(200, probe.DESTINATION))[0]
+    assert probe.check_response("old_deploy", "exposed", "/sitemap.xml",
+                                response(200, probe.EXPECTED_BODIES["v1"]["/sitemap.xml"]))[0]
     assert not probe.check_response("old_deploy", "exposed", "/sitemap.xml", response(200, probe.MARKER))[0]
+
+
+def test_exposed_rejects_wrong_asset_fallback_with_marker():
+    assert not probe.check_response(
+        "old_deploy", "exposed", "/images/card.svg",
+        response(200, probe.EXPECTED_BODIES["v1"]["/gallery/"]))[0]
 
 
 def test_rejects_oversize_body():

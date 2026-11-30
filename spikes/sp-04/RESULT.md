@@ -1,5 +1,13 @@
 # SP-04 결과 — 진행 중
 
+## cdn-live-001 — 격리된 실제 Cloudflare Pages 배포 삭제 (2026-11-30 KST)
+
+- Wrangler 4.169.1 인증·Pages 관리 권한을 확인하고 기존 `codygallery-sp01`은 보존한 채 신규 무료 `codygallery-sp04-20261130a`만 생성했다. [원시 증거 및 실행 기록](evidence/cdn-live-001/summary.md).
+- V1 운영/preview 별도 배포와 V2 운영 교체 후, 실제 V1 노출 **60/60**, V2 상태 **80/80 PASS**. V1과 V2의 원격 성공 응답 SHA를 실제 fixture와 비교해 **140/140 일치**. 새 배포 초기에 TLS handshake로 첫 20/60 **FAIL**한 표본도 기록하고, 정상화 뒤 재측정했다.
+- V1 운영 고유 배포 삭제 성공. 미리보기 V1은 활성 alias 때문에 일반 삭제 `8000035`가 발생해 해당 격리 배포에만 `--force`를 적용해 삭제. 이후 오래된 고유 URL과 preview 별칭은 HTTP **404**, 기본/최신 V2는 HTTP **200**: 4개 주소×4개 경로×5회 **80/80**, 본문 정확성 강화 후 재측정 **80/80 PASS**.
+- 격리 Edge 브라우저 새 컨텍스트 및 같은 컨텍스트 새로고침 4개 주소×2조건×5회 **40/40 PASS**. HTML fallback을 안전한 응답으로 오인하지 않도록 CDN 검사기를 실제 V1/V2 fixture 본문 정확 일치로 강화했다. SP-04 관련 회귀 단위 **28/28 PASS**.
+- `cf-cache-status`가 비어 있어 실제 CDN cache hit/miss와 타 PoP 검증은 **NOT_RUN**. 삭제 명령의 정확한 시간 기준 `t0` 미기록으로 max 60초 기준도 판정하지 않는다. 독립 외부망, 전체 원본 경로, 원격 발행 경합·장애/알림·정책(04-B/D/E/F), 운영 삭제 및 프로젝트 정리는 미검증. **SP-04 전체 IN_PROGRESS, 실제 공개 게이트 BLOCKED** 유지.
+
 ## local-block-001 (2026-11-30 KST)
 
 - 초기 로컬 합성 [`test-results.xml`](evidence/local-block-001/test-results.xml) **10/10 PASS**. 후속 SP-03 통합 시 **11/11 PASS**로 회귀를 확장했다.
