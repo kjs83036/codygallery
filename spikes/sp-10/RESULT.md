@@ -41,6 +41,12 @@
 - 최초 001은 체크 전 Docker 명령 오류로 **FAIL 0/0**이며 원본 결과를 보존했다. 오류 보고를 보강한 뒤 002에서 재현 목표를 완료했다.
 - **PARTIAL PASS:** 합성 실제 PostgreSQL schema rollback은 검증했지만 제품 Django migration·운영 DB·동시 쓰기/대용량 lock·backup 기반 복원은 NOT_RUN이다.
 
+## django-migration-001~003 — Django ORM migration 전진·후퇴·실패 원상복구 (2026-12-01 KST)
+
+- [최종 리허설 003](evidence/django-migration-003/summary.md): 새 합성 Django 작품 모델의 `0001_initial → 0002_status → 0001_initial → 0002_status`를 실제 일회용 PostgreSQL 17에서 실행했다. 열·기본값·migration 기록·기존 3행 digest 보존·실패한 DDL/데이터 트랜잭션 원상복구·구버전 앱 배포 차단, `127.0.0.1` 바인딩 및 영구 볼륨 부재를 **17/17 PASS**로 확인했다. 컨테이너 정리 PASS.
+- 001은 모델/migration의 자동 생성 필드 선언 불일치로 `makemigrations --check`가 중단된 실패 실행(exit 1, 원시 JSON `IN_PROGRESS`), 002는 **16/16 PASS**. 초기 실패 증거는 보존했다.
+- **PARTIAL PASS:** Django ORM의 실제 schema 이동은 사전 합성 모델로 검증했으나 정식 제품 모델·운영 DB에는 적용하지 않았다. 동시 쓰기·대용량 lock 및 백업 기반 실제 제품 복원은 NOT_RUN.
+
 ## pages-ci-boundary-001 — 승인형 GitHub 배포 경로·권한 경계 준비 (2026-12-01 KST)
 
 - [설계·검증 기록](CI_PAGES_ACCESS.md): GitHub Environment `sp10-pages-probe` 생성 후 API 재조회. `main`과 같은 보호 브랜치만 배포 가능하며 계정 소유자 승인 필요. 비밀이 아닌 계정 ID Secret 1개 등록·조회 PASS, 배포용 Pages Write 토큰은 없고 실제 Cloudflare CI 배포는 NOT_RUN.

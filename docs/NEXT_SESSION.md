@@ -9,6 +9,7 @@
 - [SP-10 외부 감지](../spikes/sp-10/evidence/ops-monitor-003/summary.md): 전용 canonical 200/정확 바이트와 unavailable deployment 404를 구분하고 네 합성 사건의 첫 알림·중복 억제·delivery 실패 재시도·복구 후 재발 **13/13 PASS**. 실제 전체 앱 OFF와 Discord 실전 전달은 NOT_RUN.
 - [SP-10 provider 우회](../spikes/sp-10/evidence/provider-bypass-001/summary.md): **FAIL**. `main` required checks가 있어도 Wrangler Pages Write로 commit에 없는 로컬 바이트를 기존 `main` SHA Source로 production 배포 가능했고 최종 원격 **10/10**이 합성 payload와 일치했다. CI 전용 Pages Write 권한 경계가 필요하다.
 - [SP-10 schema](../spikes/sp-10/evidence/schema-migration-002/summary.md): 일회용 PG17 v2→v3→v2 실제 migration/rollback, 실패 migration 원상복구, 데이터 digest 보존, schema v3 구버전 앱 rollback 차단 **13/13 PASS**. 001 FAIL 0/0도 보존.
+- [SP-10 Django ORM](../spikes/sp-10/evidence/django-migration-003/summary.md): 격리 PG17에서 실제 Django migration 0001→0002→0001→0002, 데이터 보존·DDL 실패 원상복구·구버전 배포 차단과 loopback/영구 볼륨 부재 **17/17 PASS**. 최초 001 중단 및 002 16/16 기록 보존. 제품 모델 미구현이므로 제품 DB migration은 NOT_RUN.
 - [main 보호 규칙](../spikes/sp-10/evidence/branch-protection-001/summary.md): 사용자 재인증 후 규칙 생성 완료. 일반 branch API에서 `protected=true`; `필수 합성 테스트`, `합성 후보 생성 (배포하지 않음)` 두 required GitHub Actions check가 `enforcement_level=everyone`으로 적용됨을 확인했다.
 - [SP-10 CI 전용 Pages 준비](../spikes/sp-10/CI_PAGES_ACCESS.md): 2026-12-01 GitHub Environment `sp10-pages-probe` 보호 브랜치/필수 승인 규칙 검증, 비밀이 아닌 계정 ID Secret 1개 조회. 새 커밋 `f3ffb37` 합성 CI 두 job success, Ubuntu **245 PASS/2 SKIP**, 실제 ZIP 후보 바이트 재검증 PASS. Cloudflare API 토큰 0개·Wrangler OAuth Pages Write 보유·동일 계정에 실험 Pages 4개 및 프로젝트 단위 토큰 scope 부재 확인. [Draft PR #1](https://github.com/kjs83036/codygallery/pull/1) 생성, 실제 CI 배포 및 기존 인간/로컬 쓰기 권한 축소는 미완료.
 - [SP-10 로컬 Django 전체 OFF](../spikes/sp-10/evidence/local-app-off-002/summary.md): 임시 로컬 합성 Django 프로세스의 실제 종료→연결 오류→재기동 200→재종료와 알림 중복/재발 **2회 각 10/10 PASS**. GitHub run #46449317565의 Ubuntu 단계도 success이고 다운로드한 증거에서 10/10 및 기존 릴리스 15/15 PASS 재확인. 클라우드 실제 전체 OFF, 독립 감지와 Discord 전달은 여전히 NOT_RUN.
@@ -20,7 +21,7 @@
 - AWS 서울 EC2 1대·암호화 gp3는 유지. Free Plan 만료 2027-02-25 19:22 KST, 로컬 이전 목표 2027-02-11 이전. 월말 확정 비용·정식 운영 HTTPS/인증·DB 전체 장애는 미완료.
 
 ## 다음 3개 행동
-1. **SP-10:** Cloudflare 계정 전체 Pages Write만 허용되는 현재 모델에서 기존 소유자/로컬 배포 경로와 CI 배포 경로를 실질적으로 분리할 방법을 확정한다. 계정 경계 변경과 전용 토큰 발급은 아직 미승인. GitHub Draft PR #1은 P0 전체 변경(429개 파일)을 포함하며, 현재 리뷰 승인 필요·협업자 1명으로 정상 병합 차단; 보호 규칙 약화나 협업자 초대 없이 유지한다. 기존 provider 우회 FAIL 유지, 합성 PG17 rollback 13/13 PASS.
+1. **SP-10:** Cloudflare 계정 전체 Pages Write만 허용되는 현재 모델에서 기존 소유자/로컬 배포 경로와 CI 배포 경로를 실질적으로 분리할 방법을 확정한다. 계정 경계 변경과 전용 토큰 발급은 아직 미승인. GitHub Draft PR #1은 P0 전체 변경(429개 이상 파일)을 포함하며, 현재 리뷰 승인 필요·협업자 1명으로 정상 병합 차단; 보호 규칙 약화나 협업자 초대 없이 유지한다. 기존 provider 우회 FAIL 유지. 합성 PG17 schema 13/13 및 Django ORM migration 17/17 PASS, 제품 모델 구현 후 실제 제품 migration 별도 검증.
 2. **SP-10 10-D:** 외부 감지·합성 중복/재시도 13/13과 로컬 실제 Django OFF·복구 10/10 두 번 완료. 소유 테스트 Discord 앱/채널이 준비되면 실제 알림 전달·수신·실패·중복과 격리된 클라우드 전체 앱 OFF 감지를 검증한다. 실제 학생 데이터·운영 Discord 비밀은 사용하지 않는다.
 3. **SP-09/SP-07/SP-05 후속:** 독립 오프호스트 백업은 기존 BLOCKED를 유지하고 우회하지 않는다. 그다음 SP-07 공인 DNS/타 VPC·metadata 경계, SP-05 소유 테스트 Discord 앱이 확보될 때 실제 OAuth를 진행한다.
 

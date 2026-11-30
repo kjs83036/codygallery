@@ -19,6 +19,7 @@
 - 10-B: Django `check --deploy`를 실제 CI에서 실행하고 운영형 합성 보안 설정을 회귀로 고정했다. 실제 커스텀 도메인의 HSTS 하위 도메인/preload, 공급자 비밀 저장소·Dependabot·제품 환경 검증은 미실행이다.
 - 10-C: [실제 격리 Cloudflare rollback](evidence/cloud-release-001/summary.md)에서 같은 최신 안전 후보 두 production deployment의 rollback과 사후 30/30 바이트 일치를 확인했다. 두 고유 URL은 rollback 후에도 공개되므로 SP-04 제거 게이트가 계속 필요하고, 오래된 안전 sequence/비호환 schema를 가진 실제 provider rollback 거부·실제 DB migration/rollback은 미실행이다.
 - 10-C DB schema: [schema-migration-002](evidence/schema-migration-002/summary.md)에서 일회용 PG17의 실제 v2↔v3 migration/rollback, 실패 transaction 원상복구, schema v3의 구버전 앱 rollback 차단 **13/13 PASS**. 제품 Django migration·운영 DB는 별도다.
+- 10-C Django ORM: [django-migration-003](evidence/django-migration-003/summary.md)에서 검증 전용 Django 모델의 실제 PostgreSQL 17 migration 전진·후퇴·실패 원상복구와 릴리스 차단 **17/17 PASS**. 최종 제품 모델·운영 DB 검증은 여전히 NOT_RUN이다.
 - 10-D: SP-10 전용 Pages의 정상 canonical과 unavailable deployment alias를 외부 probe가 구분했고 네 합성 사건의 알림 중복·재시도 후보 **13/13 PASS**. 실제 전체 앱 OFF, durable 원장/스케줄러, Discord 실제 전달·수신·실패·중복은 미실행이다.
 - 10-D 로컬 실제 종료: [local-app-off-002](evidence/local-app-off-002/summary.md)에서 격리 합성 Django 프로세스를 실제 종료·재시작해 장애/복구 및 중복·재발 알림 **2회 각 10/10 PASS**. GitHub 필수 CI에도 포함했다. 클라우드 전체 앱 OFF와 Discord 실전 전달은 NOT_RUN이다.
 

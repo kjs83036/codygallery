@@ -52,6 +52,10 @@ jobs:
       - name: 격리 Django 전체 앱 OFF·복구 리허설
         run: |
           python spikes/sp-10/run_local_app_off_rehearsal.py --output sp10-ci-app-off
+      - name: 격리 PostgreSQL 17 Django migration·rollback 검증
+        run: |
+          docker pull --quiet postgres:17-alpine
+          python spikes/sp-10/run_django_migration_rehearsal.py --output sp10-ci-django-migration/result.json
       - name: 합성 검사 증거
         if: always()
         uses: actions/upload-artifact@v4
@@ -60,6 +64,7 @@ jobs:
           path: |
             sp10-ci-rehearsal/result.json
             sp10-ci-app-off/result.json
+            sp10-ci-django-migration/result.json
           if-no-files-found: ignore
           retention-days: 7
 
