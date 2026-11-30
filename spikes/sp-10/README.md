@@ -11,7 +11,7 @@
 
 ## 운영 전 미충족
 
-- 10-A: GitHub에서 CI 결과를 독립 조회·run/커밋/빌드 digest를 입증하고 보호 브랜치 필수 검사/배포 차단을 실제 적용해야 한다. 공급자 자동 배포와 CI 우회 여부도 검증 필요.
+- 10-A: [GitHub 원격 CI 실행·후보 ZIP 재검증](evidence/github-actions-001/summary.md)에서 run/커밋/합성 산출물 digest 일치를 확인했다. 단, 운영 배포 시스템의 보호 브랜치 필수 검사 강제/배포 차단, 공급자 자동 배포의 CI 우회 여부는 별도 검증이 필요하다.
 - 10-B: 실제 Django check --deploy, HTTPS/보안 설정·비밀 관리·Dependabot 도입 및 운영 환경 검증 미실행.
 - 10-C: 실제 폐기 가능한 Cloudflare/AWS 후보 환경에서 최신 안전 상태를 유지하는 배포·이전 배포/고유 URL·schema rollback·점검 복귀 실증 미실행. 로컬 합성 503은 실제 CDN의 과거 URL 차단 증거가 아니다.
 - 10-D: 외부에서 앱 OFF를 발견하는 모니터, Discord 알림 전달/중복·실패, 무료 한도 알림·사고 대응은 미실행.

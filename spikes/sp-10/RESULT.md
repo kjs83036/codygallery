@@ -7,10 +7,10 @@
 - [합성 배포 게이트 단위](tests/test_release_gate.py): CI 필수 검사 성공/실패/누락, 정확한 tested SHA/산출물 SHA, 불변 스냅샷 변조, 차단 URL/HTML·카탈로그 불일치, 안전 세대·스키마 롤백, 손상 활성 포인터·보수적 재초기화 **36 PASS**. [CI 후보 생성 회귀](tests/test_ci_candidate.py) 3 PASS, [workflow 정책 회귀](tests/test_ci_workflow_policy.py) 3 PASS. SP-10 관련 **42 PASS**.
 - [로컬 결과 요약](evidence/local-release-002/summary.md): SP-03/04/09/10 전체 **223 PASS / 1 SKIP**(기존 Windows symlink 권한 제한). 컨테이너·실서비스 리소스는 변경하지 않았다.
 - [로컬 CI 후보](evidence/local-ci-candidate-001/candidate.json): 실제 로컬 Git HEAD에 결속한 합성 아티팩트를 생성했다. 영수증 및 GitHub 서버측의 해당 커밋 테스트 결과를 증명하지 않으며 공개를 승인하지 않는다.
-- [GitHub 합성 CI](../../.github/workflows/sp10-synthetic-ci.yml)는 **읽기 전용, 자동 실제 배포 없음**. GitHub 실행 성공/실패 및 artifact 목록은 원격 푸시 후 별도로 확인해야 한다.
+- [실제 GitHub Actions 실행 #46432904950](evidence/github-actions-001/summary.md): **run completed/success**, SHA bdcdb03, 필수 테스트·합성 후보 작업 둘 다 성공. GitHub Ubuntu 단위 **222 PASS/2 SKIP**, 로컬 HTTP 리허설 **15/15 PASS**. 합성 candidate 아티팩트를 실제 내려받아 commit·파일 바이트/manifest SHA-256이 CI 작업 로그와 일치함을 확인했다. **실제 서비스 배포는 하지 않았다.**
 
 ## 게이트
 
-- **PARTIAL:** P0 합성 10-A·10-C의 로컬 불변성·롤백 안전성 및 일회용 HTTP smoke.
-- **NOT_RUN:** 운영 릴리스 CI 영수증의 독립 진위 검증/branch protection, 실제 Cloudflare/AWS 배포·DB migration·rollback, Django 설정/HTTPS/비밀·Dependabot, 외부 모니터/Discord 경보/중복 제한, 실제 제품 E2E.
+- **PARTIAL PASS:** P0 합성 10-A는 실제 GitHub CI 필수 테스트와 정확한 HEAD/합성 산출물 SHA 결속까지 확인, 10-C는 로컬 릴리스·롤백 안전성 및 일회용 HTTP smoke만 통과.
+- **NOT_RUN:** 운영 배포 시스템이 GitHub 성공 run을 강제하는 경로·branch protection, 실제 Cloudflare/AWS 배포·DB migration·rollback, Django 설정/HTTPS/비밀·Dependabot, 외부 모니터/Discord 경보/중복 제한, 실제 제품 E2E.
 - **BLOCKED:** SP-09 오프호스트 데이터 복구·실제 안전 원장 분리는 미완료; 해당 항목을 우회해 공개할 수 없다. 최종 P1 공개 게이트는 계속 보류한다.
