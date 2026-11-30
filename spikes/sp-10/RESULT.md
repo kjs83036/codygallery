@@ -64,6 +64,12 @@
 - [실제 main push CI #46461847934](https://github.com/kjs83036/codygallery/actions/runs/46461847934)의 필수 두 작업 모두 success. [배포 workflow #46462087236](https://github.com/kjs83036/codygallery/actions/runs/46462087236)의 `preflight` success, `deploy`는 **사용자 Environment 승인을 기다리는 waiting**. [증거](evidence/main-ci-deploy-001/summary.md).
 - 로컬 SP-03/04/09/10 **248 PASS / 1 SKIP**, SP-01 **9 PASS**, SP-10 compileall PASS. **Cloudflare 실제 CI 배포 및 배포 후 원격 바이트 확인 BLOCKED_USER_APPROVAL/NOT_RUN**.
 
+## django-host-ready-001 — main CI 호스트 DB 초기 연결 실패 조사 (2026-12-01 KST)
+
+- [실패와 수정·로컬 근거](evidence/django-host-ready-001/summary.md): PR #2 병합 후 `main` CI #46463830094에서 실제 PG17 Django migration 단계 `OperationalError`로 **FAIL**, 후보 생성 skipped, 컨테이너 정리 PASS. 원격 원시 아티팩트를 조회했고 최초 실패를 보존했다.
+- `docker exec pg_isready` 이후 별도의 **호스트 127.0.0.1 PostgreSQL 인증 연결 확인**을 최대 60회 재시도하는 게이트를 추가했다. 일회용 PG17 실제 migration·rollback **18/18 PASS**, 단위 회귀 3 PASS, 전체 SP-03/04/08/09/10 **262 PASS / 1 SKIP / 27 subtests PASS**.
+- **판정:** 이전 CI 실패는 계속 FAIL이며, 해당 수정 반영 후 새 보호 `main` CI 검증은 별도 수행해야 한다. 운영 DB·제품 스키마 이전은 NOT_RUN.
+
 ## 게이트
 
 - **PARTIAL PASS:** 10-A는 실제 GitHub CI와 정확한 HEAD/합성 산출물 SHA 결속, `merge_group`, Django 배포 설정 검사까지 확인했고 10-C는 로컬 안전 rollback과 실제 격리 Cloudflare production rollback까지 통과했다. 실제 provider rollback은 동일 안전 후보끼리만 검증했다.

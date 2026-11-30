@@ -56,6 +56,23 @@ def migrated(connection, name: str) -> bool:
         return cursor.fetchone()[0] == 1
 
 
+def wait_for_host_postgres(*, port: int, password: str, attempts: int = 60) -> int:
+    """컨테이너 내부 준비와 별도로 호스트 포트의 실제 인증 연결을 확인한다."""
+    from psycopg import OperationalError, connect
+
+    for attempt in range(1, attempts + 1):
+        try:
+            with connect(
+                host="127.0.0.1", port=port, dbname=DB_NAME,
+                user=DB_USER, password=password, sslmode="disable", connect_timeout=2,
+            ):
+                return attempt
+        except OperationalError:
+            if attempt < attempts:
+                time.sleep(0.25)
+    raise RuntimeError("postgres_host_auth_not_ready")
+
+
 def migration_checks(report: dict, *, port: int, password: str) -> None:
     from django.conf import settings
 
@@ -230,6 +247,10 @@ def run(output: Path) -> dict:
             time.sleep(0.25)
         else:
             raise RuntimeError("postgres_not_ready")
+        report["host_connection_attempts"] = wait_for_host_postgres(
+            port=port, password=password,
+        )
+        add_check(report, "postgres_host_auth_ready", True)
         migration_checks(report, port=port, password=password)
         report["status"] = "PASS" if all(item["pass"] for item in report["checks"]) else "FAIL"
     except Exception as exc:
