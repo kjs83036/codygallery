@@ -10,6 +10,7 @@
 - **2026-11-30 실제 배포:** EC2 1대·암호화 gp3 8GiB와 IPv4 1개 생성. 기존 AL2023 `curl-minimal` 패키지 충돌을 수정한 부트스트랩으로 합성 Docker 실행, SSH 터널 API **90/90 PASS**, 재부팅 후 Docker 자동 복귀 확인. 퍼블릭 API/Neon 연동·장시간 유휴와 실제 청구는 미검증. [증거](../spikes/sp-01/evidence/aws-001/summary.md)
 - **2026-11-30 비용 후속:** Free Plan `FREE/ACTIVE`·잔액 USD 121.15·정확한 만료 2027-02-25 19:22 KST 조회. 기존 월 USD 1 비용 예산의 크레딧 포함 설정을 해제하여 월 USD 0.017 발생, 경보 `ALARM`, Gmail 실수신 확인. 개별 EC2/EBS/IPv4 청구와 크레딧 시계열 감소는 아직 미검증. [증거](../spikes/sp-01/evidence/aws-002/summary.md)
 - **2026-11-30 후속 AWS-003:** 기존 EC2에서 30.22분 관찰 유휴 후 최초 응답 200, 신규 격리 Neon PostgreSQL17 `verify-full` TLS 60/60, 임시 제한 API HTTPS 세 실행 **180/180**과 무인증/잘못된 URL 차단 및 터널 정리 PASS. 성공 응답 최장 21.1초 한 건을 보존. **서비스별 청구 반영·정식 HTTPS 도메인·OAuth Origin은 미완료**. [증거](../spikes/sp-01/evidence/aws-003/summary.md)
+- **2026-11-30 후속 AWS-004:** 격리 Neon 자동 휴면 중 첫 TLS 연결+조회 **1.087초**, 자기 PostgreSQL 세션 종료 후 **첫 재연결 0.490초** 및 10회 안정 연결 PASS. 기존 DB/데이터 무변경. AWS EC2 `running`, Free Plan 잔액 USD 121.15/예산 USD 0.017 유지; Cost Explorer `Estimated=true`여서 **실제 요금·크레딧 감소 확인은 계속 필요**. [증거](../spikes/sp-01/evidence/aws-004/summary.md)
 
 ## 1. 배포 대상과 결정 경계
 
@@ -51,8 +52,8 @@ Render는 기존 SP-01 실측의 비교·복귀 후보로 보존한다. Render 0
 
 | 순서 | 실행 | 선행 게이트 |
 |---|---|---|
-| 지금 | T-004 AWS EC2 합성 Docker 배포·SSH 터널 90회·재부팅 복구 실측 완료. SP-01 01-D 안전한 DB 장애 범위·01-A/E 비용 검증 병행 | 기존 Neon 무변경 |
-| 다음 | AWS 개별 청구/잔액 차감 데이터가 공급자에 반영되면 재조회. 분리 Neon TLS·관찰 유휴·임시 HTTPS 시험은 aws-003 PASS; 정식 HTTPS 도메인/Origin과 로컬 장비 조사 이어 수행 | [aws-002](../spikes/sp-01/evidence/aws-002/summary.md) · [aws-003](../spikes/sp-01/evidence/aws-003/summary.md), 안정 공개/인증 게이트 선행 |
+| 지금 | T-004 AWS EC2 합성 Docker 90회·재부팅 복구, 분리 Neon TLS/세션 단절·재연결 및 임시 HTTPS 검증 완료. 01-A/E 개별 청구는 공급자 반영 대기 | 기존 Neon 무변경 |
+| 다음 | AWS 개별 청구/잔액 차감이 반영되면 재조회. DB 전체 장애·복원은 전용 안전 시나리오 준비 후, 정식 HTTPS 도메인/Origin과 로컬 장비 조사를 이어 수행 | [aws-003](../spikes/sp-01/evidence/aws-003/summary.md) · [aws-004](../spikes/sp-01/evidence/aws-004/summary.md), 안정 공개/인증 게이트 선행 |
 | P0 중 | SP-02/03/04/05/06/07/08/09/10의 해당 검증, T-005의 합성 이전 리허설 | 공개 안전 게이트 |
 | 만료 전 | 실제 로컬 이전, T-006 검증 및 AWS 정리 | 공개/복구/인증/네트워크 PASS |
 | 이후 | P1 공개 및 P2/P3 운영 개선 | 단계별 인수 테스트 |

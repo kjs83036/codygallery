@@ -1,0 +1,14 @@
+phase,attempt,started_at_utc,duration_ms,outcome
+first_after_suspended,1,2026-11-30T05:16:19.094361+00:00,1087.146,PASS
+self_session_termination,1,2026-11-30T05:16:20.181546+00:00,559.451,EXPECTED_DISCONNECT
+reconnect_after_termination,1,2026-11-30T05:16:20.741027+00:00,489.931,PASS
+steady_fresh_connection,1,2026-11-30T05:16:21.230990+00:00,490.245,PASS
+steady_fresh_connection,2,2026-11-30T05:16:21.721267+00:00,497.925,PASS
+steady_fresh_connection,3,2026-11-30T05:16:22.219225+00:00,493.389,PASS
+steady_fresh_connection,4,2026-11-30T05:16:22.712644+00:00,485.456,PASS
+steady_fresh_connection,5,2026-11-30T05:16:23.198130+00:00,493.059,PASS
+steady_fresh_connection,6,2026-11-30T05:16:23.691222+00:00,482.003,PASS
+steady_fresh_connection,7,2026-11-30T05:16:24.173257+00:00,487.006,PASS
+steady_fresh_connection,8,2026-11-30T05:16:24.660293+00:00,485.565,PASS
+steady_fresh_connection,9,2026-11-30T05:16:25.145892+00:00,487.552,PASS
+steady_fresh_connection,10,2026-11-30T05:16:25.633477+00:00,486.289,PASS

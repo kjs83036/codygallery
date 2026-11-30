@@ -84,4 +84,10 @@
 - **30.22분 관찰 유휴 후** 기존 AWS SSH 터널 `/healthz/` 첫 요청 **29.798ms, 200 PASS**; 이후 warm **30/30**, p95 **156.286ms**. AWS 재기동/cold로 해석하지 않음.
 - 기존 Neon과 분리한 새 Singapore PostgreSQL 17 `sp01_tls_probe`에 EC2 Django 컨테이너에서 `verify-full` 클라이언트 TLS·`SELECT 1` **60/60 PASS**. 연결 생성+조회 p95 **637.024ms**(30회), 연결 재사용 조회 p95 **135.140ms**(30회).
 - 제한된 합성 API 전용 임시 Cloudflare Quick Tunnel의 **외부 HTTPS 세 실행 합계 180/180 정상**: 첫 실행 `/healthz/` p95 **83.138ms**, `/probe/` p95 **75.935ms**. 본문 검증 강화 v2·독립 재현 v3 모두 60/60이며, **v2 `/probe/` 성공 응답 1개에서 21.100초 지연**을 관찰·보존했다. 무토큰 403/미허용 URL 404, TLS 인증서 검증, 실험 후 터널·프록시 종료 PASS. 안정적인 운영용 HTTPS 도메인/Discord 연동과 구분한다.
-- 비용은 AWS Budgets의 월 USD 0.017 경보와 별개로 Cost Explorer의 신규 EC2/EBS/IPv4 **서비스별 실사용 요금이 아직 반영되지 않아 IN_PROGRESS**. 전체 **01-F/T-004 IN_PROGRESS**. [원본 CSV 3개·방법·실패/복구·정리 증거](evidence/aws-003/summary.md).
+- 비용은 AWS Budgets의 월 USD 0.017 경보와 별개로 Cost Explorer의 신규 EC2/EBS/IPv4 **서비스별 실사용 요금이 아직 반영되지 않아 IN_PROGRESS**. 전체 **01-F/T-004 IN_PROGRESS**. [원본 CSV 5개·방법·실패/복구·정리 증거](evidence/aws-003/summary.md).
+
+## aws-004 — 격리 Neon 자연 절전 복귀·세션 장애 및 AWS 비용 재조회 (2026-11-30)
+- Neon 실험 전용 `codygallery-sp01-aws-tls-isolated` Singapore PG17의 Primary 컴퓨트 `SUSPENDED`를 콘솔에서 사전 확인. `verify-full`로 최초 TLS 연결+`SELECT 1` **1,087.146ms PASS**, 이후 컴퓨트 `ACTIVE` 확인. 해당 Free 컴퓨트는 5분 유휴 시 자동 중지; 설정 변경 없음.
+- 연결 본인 `pg_terminate_backend(pg_backend_pid())`로 실제 세션 종료 및 `OperationalError` **EXPECTED_DISCONNECT** (559.451ms). 신규 연결 첫 시도 **489.931ms PASS**, backend PID 변경·동일 DB 확인, 이어 10회 신규 TLS 연결 **10/10 PASS**(중앙값 487.279ms, 최대 497.925ms). **기존 Neon DB/다른 세션·스키마/데이터 미변경**. [원시 13개·경계](evidence/aws-004/summary.md).
+- AWS CLI에서는 서울 `t3.micro` **1대 running**, Free Plan `FREE/ACTIVE`/예상 잔여 **USD 121.15**·만료 **2027-02-25 19:22 KST** 유지. Budgets 월 실제 **USD 0.017**(크레딧 제외), Cost Explorer EC2 Compute **USD 0** 등 `Estimated=true`: 신규 EC2/EBS/IPv4 **최종 청구 분리는 아직 미확인**.
+- `01-D`의 실제 **세션 단절·재연결과 자연 절전 복귀 부분 PASS**. DB 전체 장애/트랜잭션 내구성·로컬 복원 NOT_RUN, 비용/서비스 공개 게이트도 미완료. **SP-01·T-004 IN_PROGRESS**, Render 01-C 자연 cold p95 12.704초 FAIL 보존.
