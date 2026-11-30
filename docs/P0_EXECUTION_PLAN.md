@@ -108,7 +108,7 @@ flowchart TD
 | SP-06 | 높음 | 중 | 3~6h | P0 | IN_PROGRESS (오프라인 URL 46/46) |
 | SP-07 | 최우선 | 상 | 6~16h | P0 | IN_PROGRESS (AWS 직접 DNS·안전 redirect 28/28, 제어 DNS rebind·취소 26/26 일부, 로컬 자원 10/10·IPv4/IPv6·합성 DB 내부망 26/26·절대 HTTPS 302/사설 DNS 목적지 12/12; AWS 동일 자원 BLOCKED·공인 DNS/타 VPC 미검증) |
 | SP-08 | 보통 | 중 | 2~5h(축소) | P0/P1 | NOT_RUN |
-| SP-09 | 높음 | 상 | 5~10h | P0 | IN_PROGRESS (서명 원장·별도 checkpoint 기반 합성 PG17 복원 29/29, 경합/경계 29/29, Windows 일회용 합성 백업 2회 및 실제 합성 PG 예약 복원 검증, 파일 손상 감시 보강; 실제 오프호스트 전송/복원 BLOCKED_TOOL_SAFETY, 외부 키/암호화·지속 자동화·알림·실 보관/복구 NOT_RUN) |
+| SP-09 | 높음 | 상 | 5~10h | P0 | IN_PROGRESS (AEAD 암호화 합성 PG17 백업/복원 14/14, 서명 checkpoint 복원 29/29, 경합/경계 29/29 및 Windows 일회용 예약 복원 PASS; 실제 오프호스트 전송/복원 BLOCKED_TOOL_SAFETY, 영구 키·실서비스 저장소 ACL·대용량 암호화·지속 자동화·알림/실 복구 NOT_RUN) |
 | SP-10 | 높음 | 중 | 3~6h(축소) | P0/P1 | NOT_RUN |
 | SP-11 | 보통 | 중 | 4~8h | P2 전 | NOT_RUN |
 | SP-12 | 보통 | 상 | 6~12h | P2 전 | NOT_RUN |

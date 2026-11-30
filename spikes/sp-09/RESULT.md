@@ -1,5 +1,11 @@
 # SP-09 실험 결과 — IN_PROGRESS
 
+## sealed-local-001 — AES-256-GCM 합성 백업·복원 (2026-11-30 KST)
+
+- [원시 암호화 복원 결과](evidence/sealed-local-001/result.json) / [상세 검증](evidence/sealed-local-001/summary.md): 합성 PostgreSQL17 DB 덤프+이미지+manifest를 [AES-256-GCM으로 암호화](sealed_backup.py)하여 임시 백업 폴더에 **암호문만** 보관하고, 다른 신규 PG17에 복원한 다음 최신 서명 원장·체크포인트를 적용해 안전 후보 생성 **14/14 PASS**. 4,123바이트 덤프→9,935바이트 V1 암호화 묶음, 백업+암호화 0.266초/복호화+복원+안전 재적용 1.188초(합성 기준). 키 ID·nonce·메타데이터 AAD와 cryptography 50.0.2의 AEAD 적용.
+- [AEAD 단위 회귀](tests/test_sealed_backup.py) **21/21 PASS**, 전체 SP-09 **85 PASS / 1 SKIP**(기존 Windows symlink 제한). 바뀐 암호문·nonce·metadata, 틀린 키, 이전 키 분실, 외부 manifest 해시 불일치를 fail-close 검증. 키는 메모리 임시 수명으로 실운영 키 복구/영구 암호화 저장소·대규모 스트리밍·일일 자동화/월간 복원 **NOT_RUN**. 기존 원격 전송 **BLOCKED_TOOL_SAFETY**, 공개 보류.
+- [암호화 통합 재검증 002](evidence/sealed-local-002/result.json): 새 암호키·일회용 PG17 환경에서 **14/14 PASS**, 기존 001과 다른 암호문 SHA·동일 안전 후보(작품 1개·이미지 1개), 임시 Docker 자원 정리 확인.
+
 ## local-recovery-004 — 분리 서명 원장 및 체크포인트 (2026-11-30 KST)
 
 - [원시 복원 결과 004](evidence/local-recovery-004/result.json) / [상세 요약](evidence/local-recovery-004/summary.md): 합성 PostgreSQL17 백업·신규 DB 복원·최신 안전 기록 검증 **29/29 PASS**, 임시 Docker 자원 정리 확인. [연속 서명 원장](trusted_checkpoint.py)과 별도 HMAC checkpoint를 이용해 정상 시계열·과거 복귀·누락·변조·다른 키·최소 안전 sequence/공개 세대 하한을 검증했다. SP-09 Python 단위 **64 PASS / 1 SKIP**(기존 Windows symlink 권한 제한); 별도 Python 프로세스에서 서명 checkpoint 재검증 PASS.
