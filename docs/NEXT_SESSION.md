@@ -1,9 +1,10 @@
 # 다음 세션 인계 — 코디갤러리
 - 기준: 2026-11-30 KST. 시작 시 `AGENTS.md`와 `git status --short --branch`, `git rev-parse HEAD`, 최근 로그를 확인한다.
-- 브랜치 스냅샷: feat/sp-01-cloud-spike. 이번 AWS DNS 검증 착수 전 확인된 커밋 694e01c; 이후 HEAD는 실제 Git에서 조회한다.
+- 브랜치 스냅샷: feat/sp-01-cloud-spike. 이번 재바인딩 검증 착수 전 확인된 커밋 cc09294; 이후 HEAD는 실제 Git에서 조회한다.
 - 목표: `G-002/T-002~004` 및 `G-003/T-005` **IN_PROGRESS**, `T-001` DONE, `T-006` PLANNED. `D-003` AWS→로컬 경로 ACCEPTED, `D-004` 무도메인 HTTPS 후보 PROPOSED.
 
 ## 확인된 증거
+- [SP-07 제어 DNS 재바인딩·취소](../spikes/sp-07/evidence/aws-rebind-001/summary.md): 기존 서울 EC2 자체 UDP DNS의 **공인→사설 답변 변경**을 실제 소유 HTTPS 302 후 재조회해 **26/26 PASS**. canary 비허용 GET 0, 자체 작업 강제 종료 시 컨테이너/PID 소멸, 기존 앱 healthz 200. 실험용 Cloudflare preview 삭제 뒤 별칭·고유 URL 404, 기존 V2 200/SHA 일치. [로컬 Linux 시간·본문·동시성](../spikes/sp-07/evidence/limits-local-002/summary.md) 최종 **10/10 PASS**. **AWS 동일 제한 실행은 도구 보안 통제로 BLOCKED**이며 원격 임시 소스 정리됨.
 - [SP-07 AWS 최신](../spikes/sp-07/evidence/aws-07f-010/summary.md): 초기 008의 23/23 호스트 IP 사전 고정 후 [VPC DNS 53만 허용한 10/10 진단](../spikes/sp-07/evidence/aws-dns-002/summary.md)으로 검사 컨테이너 직접 DNS 복구. AWS 009 **25/25**, 안전한 실제 302/loop/과대 응답 AWS 010 **28/28 부분 PASS**. 이번 preview만 삭제해 별칭/고유 URL 404, production V2 200/SHA 동일. 기존 Django healthz 200·임시 서버/Docker 정리.
 - [SP-01](../spikes/sp-01/RESULT.md): Pages 정적 브라우저 240/240·AWS 합성 SSH 터널 90/90·Tailscale Funnel HTTPS/TLS/재시작/공개 해제 9/9 PASS. Render 자연 cold p95 **12.704초**, 01-C 제안 10초 **FAIL** 유지.
 - [funnel-https-004](../spikes/sp-01/evidence/funnel-https-004/summary.md): 개발 PC 자체의 공개 HTTPS·403/404/405 및 해제 후 접근 차단 PASS. 실제 독립 외부망, 별도 이전 장치, node FQDN/OAuth redirect URI 연속성 NOT_RUN.
@@ -12,11 +13,11 @@
 - [SP-04](../spikes/sp-04/RESULT.md): 로컬 안전 차단/경합 11/11, CDN 검사기 회귀 28/28 PASS. 기존 Pages 과거 URL 30/30 HTTP 200 및 이미지 200 HTML fallback 위험 확인. Wrangler 인증 후 **새 `codygallery-sp04-20261130a` 격리 프로젝트 V1 60/60, V2 상태 80/80, 구배포+preview 삭제 80/80, 강화 재확인 80/80, Edge 새 컨텍스트/재방문 40/40 PASS**. 응답 fixture SHA 140/140 일치; 첫 TLS 실패 20/60 기록. [실환경 원시 증거](../spikes/sp-04/evidence/cdn-live-001/summary.md). 독립 PoP 캐시 hit/miss·정확한 삭제 60초·원격 경합·정책은 NOT_RUN.
 - [SP-05](../spikes/sp-05/RESULT.md): 합성 Django 15/15 및 [로컬 TLS·Edge 브라우저](../spikes/sp-05/evidence/browser-https-002/summary.md) OAuth state/Origin·CSRF·세션/30분 유휴·로그아웃 **18/18 PASS**. 테스트 인증서는 자체 서명·일회용. 실제 Discord 앱/서버 가입·Funnel 콜백 NOT_RUN.
 - [SP-06](../spikes/sp-06/RESULT.md): URL 구문/비교키 46/46, [일회용 PG17 동시 등록·차단·정규화 충돌](../spikes/sp-06/evidence/isolated-registration-001/summary.md) **12/12 PASS**, 자원 정리. 실제 DNS·redirect·운영 DB/API 연계 NOT_RUN.
-- [SP-07](../spikes/sp-07/RESULT.md): 로컬 internal canary 19/19, 소유 Pages HTTPS/canary 9/9, DNS/redirect 상한 pytest 44/44, [AWS 직접 DNS 및 실제 안전 redirect 28/28 부분 PASS](../spikes/sp-07/evidence/aws-07f-010/summary.md). 첫 DNS 실패와 수정 원시 증거 보존. 사설 목적지 실제 redirect는 Pages가 404 처리, DNS rebind·운영 경계 전범위 07-F NOT_RUN.
+- [SP-07](../spikes/sp-07/RESULT.md): 로컬 internal canary 19/19, 소유 Pages HTTPS/canary 9/9, IP 경계 회귀 44/44에서 이번 DNS 회귀 5건 추가, AWS 직접 DNS·안전 redirect [28/28 부분 PASS](../spikes/sp-07/evidence/aws-07f-010/summary.md), [제어 DNS rebind·취소 26/26 부분 PASS](../spikes/sp-07/evidence/aws-rebind-001/summary.md). 실제 공인 권한 DNS/타 VPC/metadata·전체 07-F와 프로덕션 연계는 NOT_RUN.
 - AWS: [aws-005](../spikes/sp-01/evidence/aws-005/summary.md)/[aws-006](../spikes/sp-01/evidence/aws-006/summary.md) — 서울 EC2 1대·암호화 gp3, 월 예상 결제 USD 0.00, 예산 경보 정상. Free Plan 2027-02-25 19:22 KST 종료, **2027-02-11 이전 완료 목표**. 월말 확정 청구/크레딧 변동 NOT_RUN.
 
 ## 다음 3개 행동
-1. SP-07 07-C/E/F·06-D: AWS에서 자체 DNS가 복구되었으므로 실제 소유 DNS의 공인→사설 전환, 사설 목적지 HTTP redirect의 실 네트워크 차단, 10초/동시 2개/취소 후 종료, 독립 metadata/VPC·미래 로컬 PC를 검증. [AWS 010](../spikes/sp-07/evidence/aws-07f-010/summary.md) 28/28을 전체 07-F 합격으로 취급하거나 사용자 URL 검사 기능을 공개하지 않는다.
+1. SP-07 07-C/E/F·06-D: [AWS controlled-DNS 재바인딩 26/26](../spikes/sp-07/evidence/aws-rebind-001/summary.md) 이후에도 **공인 권한 DNS A/AAAA·캐시, 사설 호스트 절대 redirect, 다른 VPC/metadata/IPv6 경계·운영 권한**이 미완료. [Linux 10초/1MiB/동시 2건 10/10](../spikes/sp-07/evidence/limits-local-002/summary.md)을 AWS 동일 제한 환경에서 재검증하려 했으나 **도구 보안 통제로 BLOCKED**. 이 제한을 우회하지 말고 허용된 실행 경계에서만 다시 수행한다. P1 실제 URL 접속 검사 공개 금지.
 2. SP-05: 소유권이 확인된 Discord 테스트 앱·서버·가입/비가입 계정을 확보하면 실제 OAuth/가입·탈퇴/장애 및 콜백/Funnel을 검증. 미확보면 **BLOCKED_TEST_APP**이며 운영 계정/학생 데이터/실제 비밀 사용 금지. SP-04는 [cdn-live-001](../spikes/sp-04/evidence/cdn-live-001/summary.md)의 타 PoP·정확한 제거 시간·경합/정책 후속.
 3. T-005: 실제 이전 예정 보유 PC의 CPU/RAM/디스크/전원/UPS/WAN·CGNAT·HTTPS/FQDN·백업/단일 writer 리허설. AWS 최종 비용은 무료 Bills UI로 검증. **기존 `codygallery-sp01`과 실험 V2 보존**.
 

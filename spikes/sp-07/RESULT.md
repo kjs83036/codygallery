@@ -1,5 +1,11 @@
 # SP-07 결과 — 진행 중
 
+## aws-rebind-001 및 limits-local-001/002 — 제어 DNS 재바인딩·자원 제한 (2026-11-30 KST)
+
+- [AWS 원시 결과](evidence/aws-rebind-001/result.json) · [실증 상세](evidence/aws-rebind-001/summary.md): 기존 서울 EC2의 별도 제어 UDP DNS 서버가 실제 소유 Cloudflare HTTPS 302 전·후 **공인 IP → 자체 사설 canary IP**로 응답을 바꿨다. 검사기는 두 번째 TCP 연결 전에 거부했고 canary 비허용 GET 0건, DNS 응답 순서 정확히 2건 확인. **AWS 26/26 PASS**, 별도 작업 강제 종료 시 컨테이너·프로세스 제거 검증, 임시 네트워크 정리. preview alias/고유 URL 삭제 후 각각 404, 기존 V2 200·SHA 일치, 기존 Django healthz 200.
+- [Linux Docker 로컬 제한 검증](evidence/limits-local-002/summary.md): 초기 기본 root 실행 9/10 FAIL을 비root UID로 수정한 후 최종 **10/10 PASS**. 실제 느린 HTTP 마감, 1MiB 초과 선언/스트림, 실제 시계 10초, 동시 2건·초과 거부·슬롯 회복 확인.
+- **AWS 동일 제한 실험 BLOCKED:** 도구의 보안 통제가 일회용 AWS Docker 실행을 차단했다. 원격 실행은 NOT_RUN이고 자체 업로드 소스는 정리했다. 제어 UDP DNS는 공인 인터넷의 권한 DNS 변경이 아니며, 별도 VPC/LAN/metadata/IPv6 경계·운영 비밀·프로덕션 통합과 절대경로 사설 redirect는 미완료. **SP-07 전체 IN_PROGRESS / P1 사용자 URL 검사 공개 BLOCKED** 유지.
+
 ## aws-dns-001/002 및 aws-07f-009/010 — 실제 DNS·Cloudflare redirect (2026-11-30 KST)
 
 - [DNS 원인·증거](evidence/aws-dns-002/summary.md): 기존 EC2의 단일 VPC DNS 서버 TCP/UDP 53만 검사 netns의 예외로 적용해 **10/10 진단 PASS**, 실제 iptables 패킷 카운터 증가. DNS 예외 외 사설/링크로컬/metadata 차단과 IPv6 기본 DROP 유지.

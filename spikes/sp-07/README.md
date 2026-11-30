@@ -1,11 +1,13 @@
 # SP-07 — 외부 URL 검사 네트워크 격리
 
 - 기준: [`TECHNICAL_VALIDATION.md` 07-A~F](../../docs/TECHNICAL_VALIDATION.md), [`P0_EXECUTION_PLAN.md`](../../docs/P0_EXECUTION_PLAN.md).
-- **IN_PROGRESS:** 로컬 자체 canary와 Pages HTTPS 이후 [AWS 07-F 최신 010](evidence/aws-07f-010/summary.md)의 직접 DNS·정상 302·loop/과대 응답을 **28/28 부분 PASS**로 검증했다. 실제 DNS 재바인딩·사설 목적지 redirect·취소/동시성·전 사설망/metadata/IPv6 네트워크 공격과 운영 앱 연동은 NOT_RUN.
+- **IN_PROGRESS:** [AWS 07-F 직접 DNS와 실제 안전 redirect 28/28](evidence/aws-07f-010/summary.md) 이후 [제어 DNS를 이용한 실제 HTTPS 302→사설 IP 재바인딩 26/26](evidence/aws-rebind-001/summary.md), 작업 강제 중단, [격리 Linux 로컬 자원 제한 10/10](evidence/limits-local-002/summary.md)을 부분 PASS했다. 실제 공인 권한 DNS 재바인딩, 다른 VPC/LAN/metadata/IPv6 공격·운영 앱 연동·AWS 제한 실험은 NOT_RUN/BLOCKED.
 - `run_local_canary.py`는 고정된 이름이 이미 존재하면 시작을 거부하고, 생성한 Docker 리소스만 종료·삭제한다. 호스트에 포트를 공개하거나 기존 네트워크/서비스를 변경하지 않는다.
 - 테스트 이미지는 이미 로컬에 설치된 `python:3.12-alpine`; 두 HTTP fixture와 검사 컨테이너에 읽기 전용 파일시스템, 모든 capability 제거, `no-new-privileges`, 메모리 128MiB·프로세스 64개 상한을 적용했다.
 
 ## 실행 및 안전 범위
+
+새 [AWS 제어 DNS 재바인딩 실험](evidence/aws-rebind-001/summary.md)은 [자체 UDP DNS 서버](owned_rebind_dns.py), [검사기](aws_rebind_check.py) 및 [호스트 독립 실행기](aws_rebind_host.py)를 사용한다. 소유 Pages preview에서 실제 302를 받은 뒤 첫 공인 답변이 다음 hop에서 사설 canary로 전환되면 검사기가 차단하는지 확인했다. 실험 preview는 이미 삭제되었으며 다시 실행하려면 새로운 소유 preview의 범위·별칭을 확인해야 한다. [Linux 네트워크 없는 자원 제한 실험기](aws_limits_probe.py)는 AWS와 독립적으로 재현되며 AWS 실행 자체는 현재 BLOCKED이다. 이 코드들은 운영 URL 검사기에 연결하지 않는다.
 
 AWS 기존 008은 DNS가 실패한 시점의 호스트 사전 IP 고정 **23/23 부분 PASS** 기록이다. [단일 VPC DNS 53 예외 진단](evidence/aws-dns-002/summary.md) 10/10 후 [AWS 009 직접 DNS 25/25, AWS 010 실제 redirect 28/28](evidence/aws-07f-010/summary.md)로 진전했다. [기존 호스트 실험기](aws_07f_host.py)·[검사기](aws_07f_check.py)와 [선택적 redirect 검사기](aws_redirect_check.py)를 격리 fixture와 함께 사용한다. preview는 이미 삭제돼 재실행하려면 새로운 소유 preview가 필요하다. 재현: [redirect 규칙](fixtures/redirect-001/_redirects), [1MiB+ fixture 생성기](prepare_redirect_fixture.py).
 
