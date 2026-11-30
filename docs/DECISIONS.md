@@ -48,3 +48,11 @@ cloud-001 후속: Render를 실제 Suspend하여 `/healthz/` 503인 상태에서
 2026-11-30 [funnel-https-002](../spikes/sp-01/evidence/funnel-https-002/summary.md): 사용자가 기기 연결을 완료해 Tailscale `Running`·online·`*.ts.net` 장치 DNS를 확인했다. 기존 Serve/Funnel 설정 없이 합성 localhost 앱 정상, 실제 Funnel 활성화 시도 1회 시간 초과(FAIL) 및 원인 분류를 위한 재시도 1회에서 **첫 Funnel 사용을 위한 tailnet 웹 승인 요구(BLOCKED_USER_APPROVAL)** 확인. 두 번 모두 종료 후 공개 설정 `{}`·리스너 0. 공식 문서상 Windows Administrator 콘솔과 HTTPS/노드 정책 승인 필요. 기본 `funnel` 노드 권한이 tailnet 구성원 전체로 확대될 수 있어 실제 정책 변경은 사용자 승인 확인 전 보류한다. 실제 TLS/고정 URL·OAuth 실증은 NOT_RUN, D-004 PROPOSED 유지.
 
 2026-11-30 [funnel-https-004](../spikes/sp-01/evidence/funnel-https-004/summary.md): 사용자가 Tailscale 정책 JSON editor에서 `nodeAttrs`의 `funnel` 권한을 일반 구성원에게 허용하고 DNS의 HTTPS Certificates를 활성화함을 확인. 첫 003 재시도는 HTTPS 미활성 상태에서 BLOCKED였으나 설정 후 004는 **합성 앱 공개 HTTPS TLS/Host 검증, 토큰 200·거부 403/404/405·같은 주소 재시작 복귀 9/9 PASS**. 명시적 공개 해제 뒤 Funnel/Serve `{}`·리스너 0, 같은 Windows 클라이언트 재접속 `ConnectionRefusedError` PASS. 실제 별도 외부 네트워크/장치, 이전 대상 PC, Discord OAuth/Origin/CSRF·운영 인증 및 고정 URL의 **노드 간 연속성은 NOT_RUN**. 계정 정책·HTTPS 기능 자체는 활성 상태 유지, DNS와 노드 FQDN이 인증서 CT 로그에 공개될 수 있음. 무도메인 HTTPS **기술 후보 적합성 강화**, 정식 채택은 **D-004 PROPOSED** 유지.
+
+## D-005 백업 DB 스냅샷과 이미지 버전 결속 (PROPOSED)
+
+2026-11-30, 관련 G-002/T-003 및 G-003/T-005. 백업 중 이미지가 바뀌면 `pg_dump`의 일관된 DB 시점과 이미지 파일의 시점이 달라질 수 있다. **DB/이미지 각각의 해시만 manifest에 저장해도 혼합된 이미지 쌍을 정상으로 오인**할 위험이 있다.
+
+- **비교:** (A) DB 덤프와 현재 이미지들을 각각 해시 후 보관(시점 혼합 위험), (B) 쓰기를 완전히 중단해 복사(공개/관리 정지 영향), (C) DB 행에 이미지 SHA 또는 불변 버전을 고정한 뒤 같은 버전 파일을 복사(후보). 일관된 시점과 서비스 중 쓰기 유지 가능성을 함께 검증하기 위해 (C)를 합성 실험에서 선택했다.
+- **실측:** [SP-09 경계 003](../spikes/sp-09/evidence/boundary-local-003/summary.md)은 export된 PostgreSQL snapshot 중 별도 writer 커밋 뒤 라이브 이미지 혼합을 거부하고, 불변 v1 이미지와 과거 DB를 신규 PG에 복원했다. 원자적 로컬 백업 디렉터리 게시·쓰기 장애·읽기 전용 mount·만료 경계 **29/29 PASS**, 원래 복원 **26/26 PASS**. 서명된 최신 안전 sequence를 재적용하기 전 공개 거부도 확인했다.
+- **남은 위험·재검토:** 이미지를 실제로 저장할 외부 제공자, 버전 불변성·DB 이미지 SHA 갱신의 원자성, 백업 저장소 권한/신뢰된 manifest, 안전 기록의 영구 최신 sequence와 서명 키 보존, 공개 CDN 캐시/이미지 삭제, 개인정보 수명 정책과 실제 스케줄러가 정해지면 재검증한다. 현재 실험 구현은 운영 스토리지 선택이나 실제 배포 승인으로 해석하지 않는다. **PROPOSED 유지**.

@@ -38,15 +38,25 @@ def _valid_images(images: dict[str, bytes]) -> None:
         raise RecoveryBlocked("invalid_image_set")
 
 
+def verify_image_bindings(rows: list[dict], images: dict[str, bytes]) -> None:
+    """DB 스냅샷에 고정된 이미지 SHA와 백업된 바이트의 동일성을 확인한다."""
+    if not rows or any(not isinstance(row, dict) or row.get("image") not in images
+                       for row in rows):
+        raise RecoveryBlocked("image_reference_missing")
+    for row in rows:
+        digest = row.get("image_sha256")
+        if not isinstance(digest, str) or not HEX_DIGEST.fullmatch(digest):
+            raise RecoveryBlocked("image_digest_missing")
+        if not hmac.compare_digest(digest, sha256(images[row["image"]])):
+            raise RecoveryBlocked("image_reference_digest_mismatch")
+
+
 def create_manifest(dump: bytes, rows: list[dict], images: dict[str, bytes],
                     generation: int) -> dict:
     if not dump or not isinstance(generation, int) or generation < 1:
         raise RecoveryBlocked("invalid_backup_input")
     _valid_images(images)
-    if not rows or not all(
-        isinstance(row, dict) and row.get("image") in images for row in rows
-    ):
-        raise RecoveryBlocked("image_reference_missing")
+    verify_image_bindings(rows, images)
     return {
         "format": FORMAT_VERSION,
         "generation": generation,
@@ -93,9 +103,7 @@ def verify_manifest(manifest: dict, dump: bytes, rows: list[dict],
                 not hmac.compare_digest(str(entry.get("sha256")),
                                         sha256(images[entry["name"]]))):
             raise RecoveryBlocked("image_checksum_mismatch")
-    if not rows or any(not isinstance(row, dict) or row.get("image") not in images
-                       for row in rows):
-        raise RecoveryBlocked("image_reference_missing")
+    verify_image_bindings(rows, images)
 
 
 def validate_events(events: object) -> None:

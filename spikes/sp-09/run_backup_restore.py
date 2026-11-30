@@ -44,21 +44,24 @@ WORKS_SQL = (
     "CREATE TABLE owners(id INTEGER PRIMARY KEY);"
     "CREATE TABLE works("
     "id INTEGER PRIMARY KEY,owner_id INTEGER NOT NULL REFERENCES owners(id) ON DELETE CASCADE,"
-    "url_digest TEXT NOT NULL,image TEXT NOT NULL,state TEXT NOT NULL"
+    "url_digest TEXT NOT NULL,image TEXT NOT NULL,image_sha256 TEXT NOT NULL,"
+    "state TEXT NOT NULL"
     " CHECK (state IN ('visible','hidden')));"
     "CREATE TABLE url_blocks(url_digest TEXT PRIMARY KEY);"
     "INSERT INTO owners VALUES (1),(2);"
     + "".join(
-        "INSERT INTO works(id,owner_id,url_digest,image,state)"
+        "INSERT INTO works(id,owner_id,url_digest,image,image_sha256,state)"
         f" VALUES ({index},{2 if index == 4 else 1},"
-        f"'{sha256(URLS[index].encode())}','img{index}.bin','visible');"
+        f"'{sha256(URLS[index].encode())}','img{index}.bin',"
+        f"'{sha256(SYNTHETIC_IMAGES[f'img{index}.bin'])}','visible');"
         for index in range(1, 6)
     )
 )
 GET_ROWS = (
     "SELECT COALESCE(json_agg(json_build_object("
     "'id',id,'owner_id',owner_id,'state',state,"
-    "'url_digest',url_digest,'image',image) ORDER BY id),'[]'::json) FROM works;"
+    "'url_digest',url_digest,'image',image,'image_sha256',image_sha256) "
+    "ORDER BY id),'[]'::json) FROM works;"
 )
 GET_OWNERS = "SELECT COALESCE(json_agg(id ORDER BY id),'[]'::json) FROM owners;"
 GET_BLOCKS = (

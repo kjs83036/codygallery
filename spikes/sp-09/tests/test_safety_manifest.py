@@ -20,9 +20,11 @@ BLOCK = sha256(b"https://owned.invalid/blocked")
 IMAGES = {"img1.bin": b"synthetic image 1", "img2.bin": b"synthetic image 2"}
 ROWS = [
     {"id": 1, "owner_id": 1, "state": "visible",
-     "url_digest": sha256(b"https://owned.invalid/ok"), "image": "img1.bin"},
+     "url_digest": sha256(b"https://owned.invalid/ok"), "image": "img1.bin",
+     "image_sha256": sha256(IMAGES["img1.bin"])},
     {"id": 2, "owner_id": 1, "state": "visible",
-     "url_digest": BLOCK, "image": "img2.bin"},
+     "url_digest": BLOCK, "image": "img2.bin",
+     "image_sha256": sha256(IMAGES["img2.bin"])},
 ]
 EVENTS = [
     {"kind": "hide_work", "work_id": 2},
@@ -69,6 +71,16 @@ def test_missing_referenced_image_or_unsafe_path_blocks_creation():
         create_manifest(b"data", ROWS, {"img1.bin": b"only one"}, 10)
     with pytest.raises(RecoveryBlocked, match="invalid_image_set"):
         create_manifest(b"data", ROWS, {"../bad.bin": b"image"}, 10)
+
+
+def test_live_image_race_and_absent_digest_block_backup():
+    changed = {**IMAGES, "img1.bin": b"newer image bytes"}
+    with pytest.raises(RecoveryBlocked, match="image_reference_digest_mismatch"):
+        create_manifest(b"pg_dump bytes", ROWS, changed, 10)
+    without_digest = [{key: val for key, val in ROWS[0].items()
+                       if key != "image_sha256"}, ROWS[1]]
+    with pytest.raises(RecoveryBlocked, match="image_digest_missing"):
+        create_manifest(b"pg_dump bytes", without_digest, IMAGES, 10)
 
 
 def test_signed_latest_record_matches_expected_head():
