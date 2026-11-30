@@ -7,7 +7,7 @@
 | Render Free | 15분 무트래픽 유휴 시 spin-down, 월 750 인스턴스 시간. 결제수단 없이 포함 대역폭 소진 시 Free 서비스 중단, 빌드 파이프라인 소진 시 새 빌드 중단 | 우선 백엔드 후보 |
 | Koyeb Free | 60분 유휴, 0.1 vCPU/512MB | 제외: 사용자 확인 결과 카드 등록 필요 |
 | Neon Free | 프로젝트당 1GB, 월 100 CU-hours, 계정 화면 기준 5GB network transfer | DB 후보 |
-| AWS EC2 (D-003) | 사용자 6개월 Free Plan 잔여 89일(2026-11-30 관찰), `t3.micro`/ `t3.small` 적격 대상 후보. EC2·EBS·IPv4·전송·T3 CPU 크레딧은 기간 내 크레딧 소모 및 별도 제한 확인 필요 | 임시 백엔드 새 후보, 생성 전 게이트 |
+| AWS EC2 (D-003) | 사용자 6개월 Free Plan 잔여 89일(2026-11-30 관찰), `t3.micro`/ `t3.small` 적격 대상 후보. EC2·EBS·IPv4·전송·T3 CPU 크레딧은 기간 내 크레딧 소모 및 별도 제한 확인 필요 | 승인된 `t3.micro` 합성 앱 1대 배포·재부팅 복귀 PASS; 실제 청구/전체 한도 미완료 |
 공식 출처:
 - https://developers.cloudflare.com/pages/platform/limits/
 - https://developers.cloudflare.com/pages/configuration/preview-deployments/
@@ -41,3 +41,5 @@ Edge 관리 콘솔에서 읽기 전용으로 확인했다. 결제 정보 및 계
 - 실제 로그인 콘솔에서 **6개월 Free Plan, 89일 잔여**, 전 리전 EC2 Global View 집계 컴퓨팅/스토리지 0개, 서울 EC2 생성 화면 `t3.micro` Free tier eligible 및 Linux **$0.013/h**를 확인했다. AWS Global View에 보인 네트워크·보안 기본 리소스는 별도. 신규 EC2 생성은 수행하지 않았다.
 - Budgets의 기존 월 **$1** 예산은 실제 비용 **>$0.01** 알림, `Active (legacy)` 수신자를 포함하지만 **크레딧 잔액 하락 알림 및 실제 발송 여부를 대체하지 않는다**. 적격 인스턴스라고 해서 EBS·퍼블릭 IPv4·CPU 초과 크레딧·데이터 전송이 공짜인 것은 아니다.
 - 가격 예비 계산/콘솔 근거 및 로컬 앱 테스트는 [aws-preflight-001](evidence/aws-preflight-001/summary.md)에 분리 보존한다. 비용이나 배포를 완료 판정하지 않는다.
+
+2026-11-30 사용자 승인 후 [aws-001 실제 EC2 배포·계측](evidence/aws-001/summary.md)을 수행했다. 현재 1대의 CPU standard/암호화 gp3/인바운드 제한을 실측했지만 신규 사용량의 Billing·크레딧 차감·알림 실수신은 공급자 반영 후 재조회가 필요하다. 기존 예비 계산은 실제 청구 금액이 아니다.

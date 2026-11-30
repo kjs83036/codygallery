@@ -8,7 +8,7 @@
 >
 > 로컬 합성 실험과 Cloudflare Pages·Render Free·Neon Free 클라우드 실측을 수행했습니다. Render 자연 cold 10회에서 제안 기준 10초를 초과했으며 SP-01에는 실제 DB 장애 및 운영비·한도 검증이 남았습니다. 실제 제품 구현과 정식 서비스 공개는 진행되지 않았습니다.
 >
-> **운영 전환 계획(D-003):** 로그인된 AWS 6개월 Free Plan을 이용해 EC2 Django 후보를 추가 검증하고, 무료 플랜 종료 전에 사용자가 보유한 로컬 컴퓨터로 이전하기로 했습니다. Cloudflare Pages 공개면은 유지하며 AWS EC2 생성·제품 배포 및 로컬 이전은 아직 수행하지 않았습니다.
+> **운영 전환 계획(D-003):** 사용자 승인 후 AWS 서울 EC2 1대에 **합성 Django Docker 앱**을 배포하고 SSH 터널 API 90회 및 재부팅 복귀를 검증했습니다. Cloudflare Pages 공개면은 유지하며 **실제 제품 배포·Neon 연동·로컬 서버 이전은 아직 미실행**입니다. 근거: [aws-001](spikes/sp-01/evidence/aws-001/summary.md).
 
 ## 주요 기능
 

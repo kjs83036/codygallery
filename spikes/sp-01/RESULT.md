@@ -67,3 +67,9 @@
 - [실제 AWS 계정·비용/예산 점검, 로컬 이미지 재검증 증거](evidence/aws-preflight-001/summary.md). AWS Free Plan 89일, 글로벌 EC2 컴퓨팅/스토리지 0, 서울 EC2 시작 화면 `t3.micro` 무료 대상·Linux $0.013/h를 확인했다. 현재 예산 월 $1/실제 비용 >$0.01 알림은 있으나 **크레딧 소진 알림 실제 전달은 미검증**.
 - 전용 Python 환경 pytest **6/6 PASS**, Docker 재빌드 **PASS**, 루프백 `/healthz/`·`/probe/`·`/readyz/` **각 200**, `appuser` 실행·컨테이너 정리 PASS. AWS 실제 배포·성능/Neon DB 연동 **NOT_RUN**.
 - D-003 T-004 **IN_PROGRESS**: EC2 신규 자원은 크레딧을 소모하므로 생성 게이트·권한 확인 전 **BLOCKED**로 유지. Render 01-C FAIL·Neon 실제 DB 장애 및 기존 P0 안전 게이트는 그대로 유지한다.
+
+## aws-001 — 승인된 EC2 배포·API 및 재부팅 실측 (2026-11-30)
+- 사용자 승인 후 서울 리전에 `t3.micro` 1대와 **암호화 gp3 8GiB**, 퍼블릭 IPv4 1개를 실제 생성. IMDSv2 required, CPU credits standard, 인바운드는 운영 PC 단일 /32의 SSH만. 공개 API 인바운드는 없음.
+- 최초 user-data의 AL2023 `curl-minimal` 패키지 충돌은 **FAIL**로 남긴다. 최소 수정 커밋 `97dd00f`의 파일 해시를 검증하고 기존 EC2에서 재실행해 `AWS_SP01_BOOTSTRAP_PASS`, Docker 비관리자·읽기 전용 컨테이너 기동 **PASS**.
+- **실제 AWS 인스턴스 SSH 터널 90/90 응답 PASS**: health 30회 p95 **128.04ms**, probe 30회 p95 **152.71ms**, ready(SQLite) 30회 p95 **157.66ms**. 이 수치는 SSH 터널을 포함한 warm 요청이며 Neon DB/외부 HTTPS/Render 자연 cold와 동등 비교가 아니다.
+- EC2 OS 재부팅 후 Docker 서비스·동일 컨테이너 재시작·health 200 **PASS**. 01-F는 장시간 유휴·AWS↔Neon·실제 비용과 HTTPS 비교가 남아 **IN_PROGRESS**. [원본·실패/복구·제한](evidence/aws-001/summary.md).

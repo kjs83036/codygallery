@@ -20,3 +20,5 @@ cloud-001 후속: Render를 실제 Suspend하여 `/healthz/` 503인 상태에서
 - **대안:** Render Free 계속 사용(휴면 지연), AWS 기간 중 임시 백엔드 사용 후 로컬 이전(채택), 즉시 로컬 이전(현재 인프라/HTTPS/보안 준비 미검증). 비용·가용성·보안 증거가 부족하면 AWS EC2 사용을 보류하고 대안 재검토.
 - **미확정:** EC2 인스턴스/리전/관리 HTTPS 도메인, AWS→Neon RTT, DB/이미지 저장소, 로컬 서버의 공인 접근 방식과 이전 시점, Free Plan 실제 만료 시각. 크레딧 자체 만료일은 Free Plan 기간과 별개이며 잔여 크레딧이 있어도 무료 플랜 종료 가능.
 - **검증 및 경계:** [AWS→로컬 이전 실행계획](AWS_TO_LOCAL_PLAN.md)의 T-004~006으로 관리. 신규 유료 자원·플랜 전환·청구 위험 작업을 계획만으로 허가하지 않음. 기존 Neon 데이터·Cloudflare 이전 배포, 외부 URL 격리·긴급 제거·개인정보 삭제 기준 유지. 실제 서비스 공급자 최종 선정과 P1 공개는 P0/P1 필수 게이트 통과 후 별도 판정.
+
+2026-11-30 AWS-001 후속: 사용자가 서울 EC2 `t3.micro` 1대/gp3 8GiB/필요 시 IPv4 크레딧 사용을 명시 승인했다. 인바운드는 단일 운영 PC /32의 SSH만, IMDSv2 required, CPU standard, 암호화 gp3로 생성했다. 최초 cloud-init 패키지 충돌은 수정 후 동일 서버에서 수동 재실행했으며, 합성 Django Docker·SSH 터널 warm API 90/90 및 OS 재부팅 자동 복귀 PASS. 이로써 앞의 **배포 NOT_RUN 관찰은 당시 시점의 기록**이고 현재 T-004는 **IN_PROGRESS**다. 장시간 유휴/공개 HTTPS/Neon 실연동/실제 청구는 여전히 미검증이다. [aws-001 증거](../spikes/sp-01/evidence/aws-001/summary.md).
