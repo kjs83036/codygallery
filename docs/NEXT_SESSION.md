@@ -1,6 +1,6 @@
 # 다음 세션 인계 — 코디갤러리
 - 기준: 2026-11-30 KST. 시작 시 `AGENTS.md`, `git status --short --branch`, `git rev-parse HEAD`, 최근 커밋을 확인한다.
-- 브랜치 스냅샷: `feat/sp-01-cloud-spike`. SP-10 실제 CI·Cloudflare 배포에 사용한 검증 커밋은 **d01a4aa**, [GitHub run #46438842655](../spikes/sp-10/evidence/github-actions-002/summary.md)다. 인계 문서 커밋 후 HEAD는 달라질 수 있다.
+- 브랜치 스냅샷: `feat/sp-01-cloud-spike`. SP-10 최근 실제 GitHub CI 검증 커밋은 **f3ffb37**, [GitHub run #46446763637](../spikes/sp-10/evidence/pages-ci-boundary-001/summary.md)이다. 이전 Cloudflare rollback은 **d01a4aa**에서 실행했다. 인계 문서 커밋 뒤 HEAD는 달라지므로 매번 직접 확인한다.
 - 목표: `G-002/T-002~004`, `G-003/T-005` IN_PROGRESS, `T-001` DONE, `T-006` PLANNED. D-003 ACCEPTED, D-004~D-009 PROPOSED.
 
 ## 확인된 증거
@@ -10,7 +10,7 @@
 - [SP-10 provider 우회](../spikes/sp-10/evidence/provider-bypass-001/summary.md): **FAIL**. `main` required checks가 있어도 Wrangler Pages Write로 commit에 없는 로컬 바이트를 기존 `main` SHA Source로 production 배포 가능했고 최종 원격 **10/10**이 합성 payload와 일치했다. CI 전용 Pages Write 권한 경계가 필요하다.
 - [SP-10 schema](../spikes/sp-10/evidence/schema-migration-002/summary.md): 일회용 PG17 v2→v3→v2 실제 migration/rollback, 실패 migration 원상복구, 데이터 digest 보존, schema v3 구버전 앱 rollback 차단 **13/13 PASS**. 001 FAIL 0/0도 보존.
 - [main 보호 규칙](../spikes/sp-10/evidence/branch-protection-001/summary.md): 사용자 재인증 후 규칙 생성 완료. 일반 branch API에서 `protected=true`; `필수 합성 테스트`, `합성 후보 생성 (배포하지 않음)` 두 required GitHub Actions check가 `enforcement_level=everyone`으로 적용됨을 확인했다.
-- [SP-10 CI 전용 Pages 준비](../spikes/sp-10/CI_PAGES_ACCESS.md): 2026-12-01 GitHub Environment `sp10-pages-probe` 생성·보호 브랜치/필수 승인 규칙을 REST 조회로 확인. 수동 합성 배포 워크플로 및 run/아티팩트 검증 코드 작성. Environment Secret 0개, 실제 CF Pages 토큰/CI 배포와 인간/로컬 쓰기 권한 축소 미완료.
+- [SP-10 CI 전용 Pages 준비](../spikes/sp-10/CI_PAGES_ACCESS.md): 2026-12-01 GitHub Environment `sp10-pages-probe` 생성·보호 브랜치/필수 승인 규칙을 REST 조회로 확인. 새 커밋 `f3ffb37` 합성 CI 두 job success, Ubuntu **245 PASS/2 SKIP**, 실제 ZIP 후보 바이트 재검증 PASS. Environment Secret 0개, 실제 CF Pages 토큰/승인형 배포와 인간/로컬 쓰기 권한 축소 미완료.
 - [SP-09](../spikes/sp-09/RESULT.md): 합성 PG17 청크 AES-256-GCM 복원 2회 각 13/13, 재래핑 19/19, 역할 분리 8/8, AEAD 14/14, checkpoint/경계/예약 복원 29/29. 외부 독립 저장소·영구 키/anchor·물리 장치 복원·자동화는 미완료, 원격 전송 BLOCKED_TOOL_SAFETY.
 - [SP-07](../spikes/sp-07/RESULT.md): 실제 HTTPS redirect/사설 DNS 목적지 12/12, 제어 DNS rebind·취소 26/26, 로컬 IPv4/IPv6·합성 DB 26/26, AWS 안전 redirect 28/28 부분 PASS. AWS 동일 시간/본문/동시성 제한은 도구 통제로 BLOCKED.
 - [SP-04](../spikes/sp-04/RESULT.md): 전용 Pages V1/V2·이전 deployment/preview 제거·강화·Edge 실측 PASS. 과거 고유 URL 지속 접근 위험과 초기 TLS 실패 보존; 타 PoP·정확한 제거 시간·원격 경합은 미완료.

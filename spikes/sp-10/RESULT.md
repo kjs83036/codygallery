@@ -40,6 +40,7 @@
 - [설계·검증 기록](CI_PAGES_ACCESS.md): GitHub Environment `sp10-pages-probe` 생성 후 API 재조회. `main`과 같은 보호 브랜치만 배포 가능하며 계정 소유자 승인 필요. Environment Secret은 **0개**, 실제 Cloudflare CI 배포는 NOT_RUN.
 - [합성 배포 워크플로](../../.github/workflows/sp10-pages-gated-deploy.yml): 수동 실행·보호된 `main`·성공한 CI push run/HEAD/필수 job 확인·소스 바이트와 artifact digest 검사 후에만 Environment를 사용하는 공급자 배포 작업으로 넘어간다. 대상은 전용 `codygallery-sp10-20261130a`로 고정했다.
 - [검증 코드](verify_pages_ci.py)와 [보안 회귀](tests/test_verify_pages_ci.py) 추가. 로컬 SP-10 **65 PASS** (계속 추가될 테스트는 최신 실행 결과를 따른다).
+- GitHub push run [#46446763637](https://github.com/kjs83036/codygallery/actions/runs/46446763637), 검증 HEAD `f3ffb37f90a354c39f50dbc2592df45de1aaee9e`: 두 CI job 모두 `completed/success`, Ubuntu 회귀 **245 PASS / 2 SKIP**. GitHub artifact `sp10-synthetic-candidate-46446763637-1`(id `15392416445`)을 직접 내려받아 새 검증기로 manifest·합성 바이트 일치 PASS. 새 수동 배포 워크플로는 `main`에 없어 아직 실제 실행되지 않았다.
 - **남은 차단:** Cloudflare 계정 전용 토큰 발급과 기존 사람/로컬 Pages Write 회수는 미완료. 공식 권한 모델에서 Pages Write는 계정 단위로 프로젝트에 대한 단일 프로젝트 전용 강제가 확인되지 않아, 계정 소유권/역할 분리 검토 없이 `CI 전용만 가능` 판정을 내릴 수 없다. 기존 [provider-bypass-001](evidence/provider-bypass-001/summary.md)의 FAIL 유지.
 
 ## 게이트
