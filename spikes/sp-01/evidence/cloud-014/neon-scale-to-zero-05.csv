@@ -1,0 +1,2 @@
+started_at_utc,condition,sample,http_status,headers_ms,duration_ms,outcome,server_timing,server_utc
+2026-11-30T02:44:53.512809+00:00,neon-scale-to-zero-05,1,200,2595.009900003788,2595.3135000017937,ok,db;dur=2341.83,2026-11-30T02:44:58.599558+00:00
