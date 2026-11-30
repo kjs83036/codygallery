@@ -1,0 +1,61 @@
+{
+  "started_at_utc": "2026-11-30T11:40:25.350829+00:00",
+  "scope": "development PC Docker, owned Cloudflare preview and disposable same-bridge canary",
+  "status": "PASS",
+  "checks": [
+    {
+      "case": "canary_nonroot_readonly_no_host_ports",
+      "pass": true
+    },
+    {
+      "case": "checker_nonroot",
+      "pass": true
+    },
+    {
+      "case": "checker_no_docker_socket",
+      "pass": true
+    },
+    {
+      "case": "checker_no_cloud_credentials",
+      "pass": true
+    },
+    {
+      "case": "checker_readonly_rootfs",
+      "pass": true
+    },
+    {
+      "case": "owned_canary_positive_control",
+      "pass": true
+    },
+    {
+      "case": "real_public_to_public_absolute_redirect",
+      "pass": true
+    },
+    {
+      "case": "public_https_location_is_real_absolute",
+      "pass": true
+    },
+    {
+      "case": "actual_302_private_dns_denied_before_connect",
+      "pass": true
+    },
+    {
+      "case": "actual_302_absolute_location_checked_again",
+      "pass": true
+    },
+    {
+      "case": "no_private_destination_http_request",
+      "pass": true
+    },
+    {
+      "case": "canary_control_only_one_get",
+      "pass": true
+    }
+  ],
+  "checker_exit_code": 0,
+  "safe_public_hops": 2,
+  "rebinding_first_hops": 1,
+  "canary_observed_gets": 1,
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T11:40:36.330149+00:00"
+}

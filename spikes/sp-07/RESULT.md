@@ -1,5 +1,11 @@
 # SP-07 결과 — 진행 중
 
+## absolute-local-001 — 실제 절대 HTTPS 302·사설 DNS 목적지 차단 (2026-11-30 KST)
+
+- [최신 실측](evidence/absolute-local-001/summary.md) · [원시 결과](evidence/absolute-local-001/result.json): 소유 Cloudflare preview가 실제 절대 URL 302를 반환, Linux Docker가 실제 공인→공인 HTTPS **2 hop·V2 SHA 일치**를 검증했다. 별도 검사에서 1차 실제 HTTPS 302 이후 목적지 DNS를 소유 사설 canary IP로 통제하자 **2차 소켓 생성 전 차단**, canary 비허용 GET **0건**, **12/12 PASS**, 임시 Docker 자원 정리 PASS.
+- preview만 삭제해 별칭·고유 URL **각각 404**, 기존 V2 **HTTP 200/SHA 일치**, 기존 AWS 앱 **healthz 200**. 관련 절대 Location·사설 DNS 리터럴 회귀는 [테스트](tests/test_absolute_redirect.py)에 추가했다.
+- **한계:** 사설 목적지 주소가 직접 기재된 **실제 외부 HTTP Location**과 외부 권한 DNS 변조는 미실행(합성 회귀만 성공). AWS IPv6/metadata/전체 격리와 동일 자원 제한 **BLOCKED**는 유지, P1 등록 URL 검사 공개 금지.
+
 ## ipv6-internal-001~003 — 로컬 IPv6/IPv4·합성 DB 네트워크 격리 (2026-11-30 KST)
 
 - [최종 003 원시 결과](evidence/ipv6-internal-003/result.json) · [범위·증거](evidence/ipv6-internal-003/summary.md): 개발 PC Docker 내부망 두 개에 대해 실제 IPv4·IPv6 HTTP 및 소유한 합성 TCP 5432 fixture의 양성 대조 **3건 성공**, 서로 다른 내부망의 TCP **9회 거부**, 금지 IP 사전 차단·비root/무비밀/무호스트 포트 및 수신 로그 검사 포함 **26/26 PASS**. HTTP canary 정상 GET 2건·합성 DB 정상 연결 1건 외 비허용 수신 0, 모든 임시 Docker 리소스 정리.

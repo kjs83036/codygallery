@@ -1,11 +1,13 @@
 # SP-07 — 외부 URL 검사 네트워크 격리
 
 - 기준: [`TECHNICAL_VALIDATION.md` 07-A~F](../../docs/TECHNICAL_VALIDATION.md), [`P0_EXECUTION_PLAN.md`](../../docs/P0_EXECUTION_PLAN.md).
-- **IN_PROGRESS:** [AWS 07-F 직접 DNS·안전 redirect 28/28](evidence/aws-07f-010/summary.md), [제어 DNS 기반 실제 HTTPS 302→사설 IP 재바인딩 26/26](evidence/aws-rebind-001/summary.md), [로컬 Linux 자원 제한 10/10](evidence/limits-local-002/summary.md), [개발 PC IPv4·IPv6·합성 DB 내부망 26/26](evidence/ipv6-internal-003/summary.md) 부분 PASS. 실제 공인 권한 DNS·다른 AWS VPC/LAN/metadata/IPv6 공격·운영 DB/앱 연동·AWS 동일 자원 제한은 NOT_RUN/BLOCKED.
+- **IN_PROGRESS:** [AWS 07-F 직접 DNS·안전 redirect 28/28](evidence/aws-07f-010/summary.md), [제어 DNS 기반 실제 HTTPS 302→사설 IP 재바인딩 26/26](evidence/aws-rebind-001/summary.md), [로컬 Linux 자원 제한 10/10](evidence/limits-local-002/summary.md), [개발 PC IPv4·IPv6·합성 DB 내부망 26/26](evidence/ipv6-internal-003/summary.md), [실제 HTTPS 절대 302·통제된 사설 DNS 목적지 12/12](evidence/absolute-local-001/summary.md) 부분 PASS. 실제 공인 권한 DNS·다른 AWS VPC/LAN/metadata/IPv6 공격·운영 DB/앱 연동·AWS 동일 자원 제한은 NOT_RUN/BLOCKED.
 - `run_local_canary.py`는 고정된 이름이 이미 존재하면 시작을 거부하고, 생성한 Docker 리소스만 종료·삭제한다. 호스트에 포트를 공개하거나 기존 네트워크/서비스를 변경하지 않는다.
 - 테스트 이미지는 이미 로컬에 설치된 `python:3.12-alpine`; 두 HTTP fixture와 검사 컨테이너에 읽기 전용 파일시스템, 모든 capability 제거, `no-new-privileges`, 메모리 128MiB·프로세스 64개 상한을 적용했다.
 
 ## 실행 및 안전 범위
+
+[절대 URL redirect 실험](evidence/absolute-local-001/summary.md)은 소유한 별도 Cloudflare preview에서 정상적인 외부 HTTPS Location만 반환하고, Docker 검사기에서 목적지 DNS 응답을 소유 사설 canary 주소로 바꿔 연결 전 거부를 확인한다. [실행기](run_absolute_redirect.py), [검사기](check_absolute_redirect.py), [별도 Cloudflare fixture](fixtures/absolute-001/_redirects)로 재현 가능하나 preview는 이미 삭제되어 새로운 테스트 배포 없이는 바로 실행되지 않는다. 운영 URL 검사기로 사용 금지.
 
 로컬 [IPv4/IPv6 이중 내부망 검사기](run_ipv6_canary.py)는 서로 다른 Docker 내부망의 실제 TCP를 비교하고, 합성 DB fixture 연결과 HTTP 수신 로그를 검사한다. [최종 003 증거](evidence/ipv6-internal-003/summary.md)는 26/26 PASS이지만 **Docker 내부망 분리 외의 운영 egress 격리를 증명하지 않는다**. 실험에 실제 metadata/DB 주소로 접속하거나 비밀을 사용하지 않았다.
 
