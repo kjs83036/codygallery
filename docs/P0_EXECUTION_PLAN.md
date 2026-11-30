@@ -4,7 +4,7 @@
 - 기준일: 2026-11-29
 - 저장 위치: `docs/P0_EXECUTION_PLAN.md`
 - 기준선: 기획 인터뷰 v1.1, 요구사항 v1.1, 심층 리서치, ARCHITECTURE.md v0.1, TECHNICAL_VALIDATION.md v0.1
-- 현재 상태(2026-11-30): P0-00 DONE, SP-01 IN_PROGRESS, SP-02~12 NOT_RUN. 합성 앱의 로컬·Cloudflare Pages·Render Free·Neon Free 검증 결과는 [`spikes/sp-01/RESULT.md`](../spikes/sp-01/RESULT.md), 최신 실행 위치는 [`NEXT_SESSION.md`](NEXT_SESSION.md)에 기록한다.
+- 현재 상태(2026-11-30): P0-00 DONE, **SP-01~07 IN_PROGRESS**, SP-08~12 NOT_RUN. SP-01의 Cloudflare Pages·Render Free·Neon Free·AWS/Tailscale 실측은 [`SP-01 RESULT`](../spikes/sp-01/RESULT.md), SP-02~07의 일부 로컬 합성 검증은 각 [`spikes/`](../spikes/) 결과를 따른다. 최신 우선순위는 [`NEXT_SESSION.md`](NEXT_SESSION.md).
 - 이 파일은 실행 전략을 재구성한 Markdown이며 기존 기술 검증 계획서의 케이스·합격 기준을 대체하지 않는다. 최초 작성 시점의 공급자 정책과 실행 가정은 이후 [`spikes/sp-01/POLICIES.md`](../spikes/sp-01/POLICIES.md)에서 별도 검증했다.
 
 ## 1. 검토 결과 및 결정 경계
@@ -101,12 +101,12 @@ flowchart TD
 |---|---|---|---|---|---|
 | P0-00 | 최우선 | 하 | 2~4h | P0 | DONE |
 | SP-01 | 최우선 | 중 | 4~8h | P0 | IN_PROGRESS |
-| SP-02 | 높음 | 중 | 4~8h | P0 | NOT_RUN |
-| SP-03 | 최우선 | 중상 | 5~10h | P0 | NOT_RUN |
-| SP-04 | 최우선 | 상 | 6~12h | P0 | NOT_RUN |
-| SP-05 | 높음 | 중상 | 5~10h | P0 | NOT_RUN |
-| SP-06 | 높음 | 중 | 3~6h | P0 | NOT_RUN |
-| SP-07 | 최우선 | 상 | 6~16h | P0 | NOT_RUN |
+| SP-02 | 높음 | 중 | 4~8h | P0 | IN_PROGRESS (격리 PG17 8/8) |
+| SP-03 | 최우선 | 중상 | 5~10h | P0 | IN_PROGRESS (로컬 발행 13/13) |
+| SP-04 | 최우선 | 상 | 6~12h | P0 | IN_PROGRESS (로컬 차단 10/10) |
+| SP-05 | 높음 | 중상 | 5~10h | P0 | IN_PROGRESS (합성 Origin 15/15) |
+| SP-06 | 높음 | 중 | 3~6h | P0 | IN_PROGRESS (오프라인 URL 46/46) |
+| SP-07 | 최우선 | 상 | 6~16h | P0 | IN_PROGRESS (내부망 canary 19/19) |
 | SP-08 | 보통 | 중 | 2~5h(축소) | P0/P1 | NOT_RUN |
 | SP-09 | 높음 | 상 | 5~10h | P0 | NOT_RUN |
 | SP-10 | 높음 | 중 | 3~6h(축소) | P0/P1 | NOT_RUN |
@@ -120,7 +120,7 @@ flowchart TD
 | 작업/목표 | 진행 시점 | 완료 조건 | 현재 상태 |
 |---|---|---|---|
 | T-004 AWS 계정·비용/자원 게이트 및 합성 EC2 성능 비교 | 즉시, SP-01과 병행 | 기존 자원·크레딧/비용 상한·보안 확인 후 동일 fixture로 30회 이상 API 계측 및 Render 비교 | IN_PROGRESS (일부 콘솔 읽기 전용 점검 완료) |
-| T-005 로컬 하드웨어·HTTPS 도메인·Docker/DB/이미지 이전 리허설 | P0 중, 만료 전 충분한 여유 확보 | 안전한 외부 접속, DB/이미지 복원, OAuth/CSRF, 발행·긴급 삭제·격리·알림 E2E | PLANNED |
+| T-005 로컬 하드웨어·HTTPS 도메인·Docker/DB/이미지 이전 리허설 | P0 중, 만료 전 충분한 여유 확보 | 안전한 외부 접속, DB/이미지 복원, OAuth/CSRF, 발행·긴급 삭제·격리·알림 E2E | IN_PROGRESS (개발 PC 합성 DB 복원·Funnel HTTPS·Origin 모형 부분 PASS; 별도 이전 PC 미확인) |
 | T-006 최종 이전·복귀/정리 | AWS 무료 플랜 종료 최소 14일 전 완료 목표 | 단일 writer 전환, 공개/관리/복구 검증, 과금 위험 AWS 자원 목록·정리 증거 | PLANNED |
 
 AWS Billing에서 2026-11-30 Free Plan 잔여 **89일**을 확인했고 서울 리전 EC2 인스턴스는 없었다. 실제 종료 시각은 콘솔에서 다시 확인한다. **크레딧 자체 만료일과 Free Plan 종료일을 혼동하지 않는다.** 다른 리전 자원, EC2 사양·사용료, 보유 컴퓨터의 인터넷 접근 방식은 아직 미확정이다. 계정 ID·크레딧 잔액·비밀값은 공개 저장소에 남기지 않는다. 비용·운영 위험이 남으면 EC2 생성/배포를 보류하고 실행 가능한 대안을 기록한다.
