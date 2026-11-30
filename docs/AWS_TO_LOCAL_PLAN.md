@@ -56,7 +56,7 @@ Render는 기존 SP-01 실측의 비교·복귀 후보로 보존한다. Render 0
 |---|---|---|
 | 지금 | T-004 AWS EC2 합성 Docker 90회·재부팅 복구, 분리 Neon TLS/세션 단절·재연결 및 임시 HTTPS 검증 완료. 01-A/E 개별 표시 사용량·단가 대조 PASS, 최종 청구는 대기 | 기존 Neon 무변경 |
 | 다음 | 월말 최종 청구·크레딧 차감이 반영되면 **Bills 무료 UI로만** 재조회. DB 전체 장애·복원은 전용 안전 시나리오 준비 후, 정식 HTTPS 도메인/Origin과 로컬 장비 조사를 이어 수행 | [aws-005](../spikes/sp-01/evidence/aws-005/summary.md) · [aws-006](../spikes/sp-01/evidence/aws-006/summary.md), 안정 공개/인증 게이트 선행 |
-| P0 중 | SP-02/03/04/05/06/07/08/09/10의 해당 검증. T-005의 합성 PostgreSQL 백업·복원 첫 리허설 PASS; 다음은 실제 이전 대상 하드웨어 확인, HTTPS 고정 주소 시험 및 DB/이미지/인증 전체 리허설 | [local-migrate-001](../spikes/sp-01/evidence/local-migrate-001/summary.md) · [D-004 HTTPS 후보](DECISIONS.md), 공개 안전 게이트 |
+| P0 중 | SP-02/03/04/05/06/07/08/09/10 검증. T-005의 합성 PostgreSQL 백업·복원과 **컨테이너 교체 후 명시적 볼륨 복구 PASS**. 다음은 실제 이전 대상 하드웨어 확인, 고정 HTTPS·OAuth origin 및 DB/이미지/인증 전체 리허설 | [local-migrate-002](../spikes/sp-01/evidence/local-migrate-002/summary.md) · [D-004 HTTPS 후보](DECISIONS.md), 공개 안전 게이트 |
 | 만료 전 | 실제 로컬 이전, T-006 검증 및 AWS 정리 | 공개/복구/인증/네트워크 PASS |
 | 이후 | P1 공개 및 P2/P3 운영 개선 | 단계별 인수 테스트 |
 
@@ -68,3 +68,5 @@ Render는 기존 SP-01 실측의 비교·복귀 후보로 보존한다. Render 0
 2. HTTPS 고정 주소를 확보해도 **실제 Discord 인증·회원 데이터는 사용하지 않는다**. SP-05에서 쿠키 `Secure`·`SameSite`·Domain/Path·CSRF trusted origins·OAuth redirect URI 일치, 프록시 `X-Forwarded-Proto` 신뢰 범위와 Host 검증을 별도 실험한다. 신규 HTTPS 공개 전에 /healthz 같은 합성 경로 외 등록·관리 경로를 노출하지 않는다.
 3. 대안은 소유 도메인 + Cloudflare Named Tunnel(연간 도메인 비용), 무료 DDNS + 직접 HTTPS(공인 IP/포트개방/CGNAT 확인 필요), Workers 기본 도메인 + 프록시(인증·비공개 오리진 연결 설계 필요) 순으로 비교한다. [근거와 재평가 조건](DECISIONS.md)은 D-004에 유지한다.
 4. AWS→로컬 이전 때 공개 HTTPS 호스트가 달라지는 경우 Discord 앱 redirect URI·CSRF origin·쿠키·백업/롤백을 함께 변경해야 한다. **오리진·단일 writer 전환 전에** 합성 환경에서 콜백 연속성을 검증한다. 실제 보유 PC의 CPU/RAM/디스크/UPS/회선 정보 확인 전 T-005 완료 불가.
+
+2026-11-30 T-005 중간 증거: [local-migrate-002](../spikes/sp-01/evidence/local-migrate-002/summary.md)에서 현재 개발 PC의 OS/메모리/디스크·전원·유선 링크를 관찰하고 Tailscale/Cloudflare 관련 원격 TCP 443 연결 3/3 PASS. 그러나 공유기 WAN/CGNAT와 실제 이전 예정 컴퓨터의 하드웨어는 미확인. 명시적 PostgreSQL 17 볼륨으로 합성 DB 대상 컨테이너를 삭제·재생성하고 데이터 SHA 일치·Django 3경로 HTTP 200 확인. 소유 볼륨/네트워크 정리 PASS. **Funnel은 beta·대역폭 제한, 장치별 `*.ts.net` DNS이므로 호스트 이름 연속성은 단순 보장되지 않는다.** 실제 로그인·관리 정책 변경·서비스 공개는 별도 시험 게이트에서 수행해야 한다.

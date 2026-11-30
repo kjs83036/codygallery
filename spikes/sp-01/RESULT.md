@@ -106,3 +106,7 @@
 ## local-migrate-001 — T-005 합성 DB 이전 첫 리허설 (2026-11-30)
 - 현재 개발 PC Docker에서 격리된 PostgreSQL 17 소스·대상 컨테이너를 만들어 합성 3건 `pg_dump -Fc` → `pg_restore` 수행, 원본/복원 SHA-256 일치 **PASS**. 원본 DB 중지 후 복원 대상과 연결된 합성 Django `/healthz/`, `/probe/`, `/readyz/` 3경로 **HTTP 200 PASS**, 일회용 컨테이너·네트워크 정리 확인.
 - 실제 보유 이전 장비와 원본 Neon/이미지·실제 인증·외부 HTTPS/OAuth·동시 쓰기·백업 복구 정책은 **NOT_RUN**. SP-01과 T-004는 여전히 **IN_PROGRESS**, T-005는 첫 실제 리허설을 수행했으므로 **IN_PROGRESS**. [실행 증거](evidence/local-migrate-001/summary.md) · [D-004 HTTPS 후보](../../docs/DECISIONS.md).
+
+## local-migrate-002 — 현 개발 PC 사전 점검·DB 컨테이너 교체 재시작 (2026-11-30)
+- 명시적 PostgreSQL 17 이름 지정 볼륨 2개를 사용해 합성 백업·복원 3/3 및 SHA 일치 PASS, **대상 DB 컨테이너 삭제 후 동일 볼륨에서 재생성**해 동일 데이터 3/3 및 SHA 일치 PASS. 원본 DB 중지 이후 복원 DB에 연결된 Django 세 경로 HTTP 200 확인. 네트워크 비공개·호스트 포트 미공개, 새 볼륨과 네트워크 정리 PASS. 이전 리허설에서 남은 익명 볼륨 2개도 생성 시각·미사용 상태 확인 후 정리.
+- 현재 개발 PC는 Windows 10 Pro, 16논리 코어·메모리 약 31.9GiB, 디스크 여유 약 129.6GiB, 유선 링크 1Gbps이며 Tailscale/Cloudflare 관련 원격 443/TCP 3/3 연결 PASS. 실제 **이전 예정 PC**와 WAN/CGNAT, Tailscale Funnel 인증·고정 HTTPS·Discord OAuth 실증은 NOT_RUN. [세부 증거](evidence/local-migrate-002/summary.md). G-003/T-005 **IN_PROGRESS**, T-006 **PLANNED**.

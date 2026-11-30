@@ -59,9 +59,12 @@ def run_rehearsal(output: Path, app_image: str, db_image: str) -> dict:
     source = f"cg-source-{nonce}"
     target = f"cg-target-{nonce}"
     app = f"cg-api-{nonce}"
+    source_volume = f"cg-source-data-{nonce}"
+    target_volume = f"cg-target-data-{nonce}"
     password = secrets.token_hex(20)  # 합성 DB의 일회용 암호, 로그/증거 저장 금지
     secret_key = secrets.token_hex(40)
     containers: list[str] = []
+    volumes: list[str] = []
     created_network = False
     started_at = datetime.now(timezone.utc).isoformat()
     try:
@@ -72,9 +75,15 @@ def run_rehearsal(output: Path, app_image: str, db_image: str) -> dict:
         command(["docker", "network", "create", "--internal", network],
                 phase="private network")
         created_network = True
-        for name in (source, target):
+        for name in (source_volume, target_volume):
+            command(["docker", "volume", "create", "--label",
+                     "codygallery.spike=local-restore", "--label",
+                     f"codygallery.run={nonce}", name], phase="isolated volume")
+            volumes.append(name)
+        for name, volume in ((source, source_volume), (target, target_volume)):
             command(["docker", "run", "-d", "--name", name,
                      "--network", network, "--restart", "no",
+                     "--mount", f"type=volume,source={volume},target=/var/lib/postgresql/data",
                      "-e", "POSTGRES_USER=sp01", "-e", "POSTGRES_DB=sp01",
                      "-e", f"POSTGRES_PASSWORD={password}", db_image],
                     phase="start disposable postgres")
@@ -101,6 +110,22 @@ def run_rehearsal(output: Path, app_image: str, db_image: str) -> dict:
         expected = b"1|featured\n2|student\n3|disabled"
         if before != expected or after != before:
             raise RuntimeError("synthetic rows: mismatch")
+
+        # 컨테이너 자체가 사라져도 볼륨에 복원한 데이터가 남는지 확인한다.
+        command(["docker", "rm", "-f", target],
+                phase="remove target container", timeout=20)
+        containers.remove(target)
+        command(["docker", "run", "-d", "--name", target,
+                 "--network", network, "--restart", "no",
+                 "--mount", f"type=volume,source={target_volume},target=/var/lib/postgresql/data",
+                 "-e", "POSTGRES_USER=sp01", "-e", "POSTGRES_DB=sp01",
+                 "-e", f"POSTGRES_PASSWORD={password}", db_image],
+                phase="recreate target container")
+        containers.append(target)
+        await_postgres(target, password)
+        after_recreate = rows(target, password)
+        if after_recreate != before:
+            raise RuntimeError("volume persistence: mismatch")
 
         command(["docker", "stop", "--time", "2", source],
                 phase="stop source", timeout=15)
@@ -143,22 +168,35 @@ def run_rehearsal(output: Path, app_image: str, db_image: str) -> dict:
             "source_stopped_before_api_check": True,
             "row_count": 3, "source_sha256": hashlib.sha256(before).hexdigest(),
             "restored_sha256": hashlib.sha256(after).hexdigest(),
+            "target_container_recreated": True,
+            "after_recreate_sha256": hashlib.sha256(after_recreate).hexdigest(),
+            "named_volumes_removed_after_test": True,
             "backup_bytes": len(dump), "api_status": responses,
             "app_image": app_image, "app_image_id": app_digest,
             "db_image": db_image, "db_image_id": db_digest,
             "original_neon_or_aws_modified": False,
         }
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n",
-                          encoding="utf-8")
-        return result
     finally:
+        cleanup_failed = False
         for name in reversed(containers):
-            subprocess.run(["docker", "rm", "-f", name],
-                           capture_output=True, timeout=20, check=False)
+            removed = subprocess.run(["docker", "rm", "-f", "-v", name],
+                                     capture_output=True, timeout=20, check=False)
+            cleanup_failed |= removed.returncode != 0
+        for name in reversed(volumes):
+            removed = subprocess.run(["docker", "volume", "rm", name],
+                                     capture_output=True, timeout=20, check=False)
+            cleanup_failed |= removed.returncode != 0
         if created_network:
-            subprocess.run(["docker", "network", "rm", network],
-                           capture_output=True, timeout=20, check=False)
+            removed = subprocess.run(["docker", "network", "rm", network],
+                                     capture_output=True, timeout=20, check=False)
+            cleanup_failed |= removed.returncode != 0
+        if cleanup_failed:
+            raise RuntimeError("owned Docker resource cleanup failed")
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n",
+                      encoding="utf-8")
+    return result
 
 
 if __name__ == "__main__":

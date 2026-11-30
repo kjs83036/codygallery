@@ -1,7 +1,7 @@
 # 다음 세션 인계 — 코디갤러리
 - 기준일: 2026-11-30 KST; 새 세션은 `AGENTS.md` 순서로 현재 파일·Git 상태를 재확인한다.
 - 브랜치 스냅샷: `feat/sp-01-cloud-spike` (원격 추적 `origin/feat/sp-01-cloud-spike`).
-- 이번 비용 후속 점검 시작 확인 커밋: `37f1ca3` (aws-005 경보 원인·서비스 요금 증거). 실제 최신 HEAD는 `git rev-parse HEAD`로 조회한다.
+- 이번 T-005 검증 시작 확인 커밋: `b965fbc` (첫 로컬 복원 리허설·HTTPS 후보 D-004). 실제 최신 HEAD는 `git rev-parse HEAD`로 조회한다.
 - 단계: P0 진행 중. `T-001` DONE, `T-002` SP-01 및 `T-004` AWS 후보 IN_PROGRESS, `T-003` SP-02~12 PLANNED. D-003: `G-003/T-005` 합성 로컬 복원 리허설 착수로 IN_PROGRESS, `T-006` 실제 이전 PLANNED. D-004 고정 HTTPS 경로 PROPOSED.
 - 최종 호스팅·정식 공개 승인: 미확정. 기존 합성 클라우드 배포는 운영 제품이 아니다.
 
@@ -20,11 +20,12 @@
 - [aws-005](../spikes/sp-01/evidence/aws-005/summary.md): 경고 USD0.02의 직접 원인은 `IncludeCredit=False` 기준 전환과 EC2+IPv4+EBS 사용량 약 USD0.01674(예산 USD0.017 부합). Bills 예상 실제 결제 USD0.00, 17개 리전 핵심 컴퓨팅/스토리지/네트워크 조회에서 서울 1대/디스크 1개 외 0. **Cost Explorer API는 호출당 USD0.01 가능 → 추가 비용 조회용 호출 금지.**
 - [aws-006](../spikes/sp-01/evidence/aws-006/summary.md): 14:51 KST Bills 예상 결제 USD0.00·상태 대기 중, Free Plan FREE/ACTIVE·잔액 변화 미반영 확인. 예산 자동 조치 **0개**, Redshift `OptInRequired`/GuardDuty `SubscriptionRequiredException` 구독 제한 분류. Cost Explorer API 재호출 없음.
 - [local-migrate-001](../spikes/sp-01/evidence/local-migrate-001/summary.md): **현 개발 PC 격리 Docker** 합성 PG17 3건 백업→복원 SHA 동일, 원본 중지 후 Django 세 엔드포인트 200, 리소스 정리 PASS. 실제 보유 이전 PC/운영 DB·이미지/인증 E2E는 NOT_RUN.
+- [local-migrate-002](../spikes/sp-01/evidence/local-migrate-002/summary.md): 현재 개발 PC OS/RAM/디스크·전원·원격 HTTPS 접근 조사, TCP 443 3/3 PASS. 명시적 PG17 볼륨으로 **컨테이너 삭제·재생성 후 데이터 SHA 유지**, Django 세 경로 200 PASS; 기존 익명 볼륨 2개 정리, 이번 테스트 볼륨 잔존 0. **실제 이전 장비·WAN/CGNAT·Funnel 인증/외부 HTTPS는 NOT_RUN**.
 
 ## 바로 다음 작업
 - 1. [AWS→로컬 이전 실행계획](AWS_TO_LOCAL_PLAN.md) T-004: **EC2/EBS/IPv4 사용량·단가 대조는 aws-005 PASS**. 월말 확정 청구·크레딧 차감 및 Cost Explorer API 자체 사용료가 공급자 결산에 반영되면 **무료 Bills UI**에서만 재조회. 합성 EC2 1대 유지, 중복 생성 금지.
 - 2. SP-01 01-D: 격리 Neon 세션 단절·복귀는 aws-004 PASS. 컴퓨트 전체 장애·데이터 내구성·장애 중 정적 공개면은 **전용 안전 시나리오와 복원 검증이 있는 경우에만** 추가 시험. 기존 Neon `codygallery`는 변경하지 않는다.
-- 3. T-005: D-004의 **Tailscale Funnel `*.ts.net` 무료 고정 HTTPS 후보**를 격리 합성 경로에서만 시험(현 개발 PC Tailscale CLI 없음, 계정·설치 필요). 보유 이전 장비 사양/CGNAT·UPS 확인, DB·이미지 복원과 OAuth/Origin 게이트 검증. 이어 SP-02~10 필수 검증. Render 01-C FAIL 보존.
+- 3. T-005: **실제 이전 예정 컴퓨터**가 연결되면 장비 CPU/RAM/SMART/전력·정전 복귀·회선 WAN/CGNAT를 점검한다. Tailscale 계정·설치·Funnel 정책 확인 후 **합성 API만** 공개하여 TLS/정해진 `*.ts.net` 주소 재시작·중지, OAuth 콜백 주소 전환 가능성 검증. 현재 장비에는 Tailscale 없음. 실제 인증/학생 데이터 공개 금지, SP-02~10 필수 검증 이어 진행.
 
 ## 차단 및 경계
 - `BLOCKED` 후보: 기존 Neon `codygallery` 용도 미확정으로 강제 장애 금지. 별도 격리 Neon의 **자기 세션 실패·재연결은 PASS**지만 컴퓨트 자체 강제 종료·데이터 복원은 안전 게이트 미설정으로 **NOT_RUN**.
