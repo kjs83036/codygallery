@@ -50,12 +50,12 @@
 
 ## pages-ci-boundary-001 — 승인형 GitHub 배포 경로·권한 경계 준비 (2026-12-01 KST)
 
-- [설계·검증 기록](CI_PAGES_ACCESS.md): GitHub Environment `sp10-pages-probe` 생성 후 API 재조회. `main`과 같은 보호 브랜치만 배포 가능하며 계정 소유자 승인 필요. 비밀이 아닌 계정 ID Secret 1개 등록·조회 PASS, 배포용 Pages Write 토큰은 없고 실제 Cloudflare CI 배포는 NOT_RUN.
+- [설계·검증 기록](CI_PAGES_ACCESS.md): GitHub Environment `sp10-pages-probe` 생성 후 API 재조회. `main`과 같은 보호 브랜치만 배포 가능하며 계정 소유자 승인 필요. 이후 [pages-ci-token-001](evidence/pages-ci-token-001/summary.md)에서 `Pages Write` 계정 토큰 생성 및 GitHub 환경 Secret 2개 등록·조회 PASS, 토큰을 사용한 로컬 `wrangler pages project list`도 PASS. 실제 Cloudflare CI 배포는 NOT_RUN.
 - [합성 배포 워크플로](../../.github/workflows/sp10-pages-gated-deploy.yml): 수동 실행·보호된 `main`·성공한 CI push run/HEAD/필수 job 확인·소스 바이트와 artifact digest 검사 후에만 Environment를 사용하는 공급자 배포 작업으로 넘어간다. 대상은 전용 `codygallery-sp10-20261130a`로 고정했다.
 - [검증 코드](verify_pages_ci.py)와 [보안 회귀](tests/test_verify_pages_ci.py) 추가. 로컬 SP-10 **65 PASS** (계속 추가될 테스트는 최신 실행 결과를 따른다).
 - GitHub push run [#46446763637](https://github.com/kjs83036/codygallery/actions/runs/46446763637), 검증 HEAD `f3ffb37f90a354c39f50dbc2592df45de1aaee9e`: 두 CI job 모두 `completed/success`, Ubuntu 회귀 **245 PASS / 2 SKIP**. GitHub artifact `sp10-synthetic-candidate-46446763637-1`(id `15392416445`)을 직접 내려받아 새 검증기로 manifest·합성 바이트 일치 PASS. 새 수동 배포 워크플로는 `main`에 없어 아직 실제 실행되지 않았다.
-- **남은 차단:** Cloudflare 계정 전용 토큰 발급과 기존 사람/로컬 Pages Write 회수는 미완료. 공식 권한 모델에서 Pages Write는 계정 단위로 프로젝트에 대한 단일 프로젝트 전용 강제가 확인되지 않아, 계정 소유권/역할 분리 검토 없이 `CI 전용만 가능` 판정을 내릴 수 없다. 기존 [provider-bypass-001](evidence/provider-bypass-001/summary.md)의 FAIL 유지.
-- Cloudflare 실계정 조회: user/account API 토큰 0개, 로컬 Wrangler OAuth `pages (write)`, Pages 프로젝트 4개 모두 같은 계정. 새 토큰 작성 화면에서도 개별 Pages 프로젝트 지정 불가를 확인하고 발급하지 않았다. `main` 통합용 [Draft PR #1](https://github.com/kjs83036/codygallery/pull/1) 생성(전체 P0 실험 변경 포함). Cloudflare 계정 범위 권한 및 PR 병합 게이트가 선행된다.
+- **남은 차단:** CI용 토큰의 발급과 최소 Pages 권한 부여는 완료했으나 `main` 통합용 [Draft PR #1](https://github.com/kjs83036/codygallery/pull/1)의 리뷰 승인 및 수동 배포 워크플로 실행이 미완료. 기존 사람/로컬 Pages Write가 남아 있어 `CI 전용만 가능`이라는 강제 보증은 불가하다. [provider-bypass-001](evidence/provider-bypass-001/summary.md)의 FAIL 유지.
+- Cloudflare 실계정: 계정 범위 `Pages Write` 토큰 1개(2027-03-01 만료), 기존 Wrangler OAuth `pages (write)`, 기존 실험 Pages 프로젝트 4개 그대로. 계정 추가나 실험 프로젝트 삭제·배포는 이번 작업에서 실행하지 않았다.
 
 ## 게이트
 
