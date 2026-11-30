@@ -9,7 +9,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ci_candidate import build
-from verify_pages_ci import validate_run, verify_candidate, verify_public
+from verify_pages_ci import (
+    validate_current_main, validate_run, verify_candidate, verify_public,
+)
 
 
 SHA = "a" * 40
@@ -73,6 +75,19 @@ def test_required_job_failure_duplicate_or_wrong_attempt_rejected():
             validate_run(run, jobs, repo=REPO, run_id=RUN_ID, sha=SHA)
 
 
+def test_approved_environment_rejects_stale_main_before_provider_upload():
+    ref = {"ref": "refs/heads/main", "object": {"type": "commit", "sha": SHA}}
+    validate_current_main(ref, sha=SHA)
+    for changed in (
+        {"ref": "refs/heads/feature", "object": {"type": "commit", "sha": SHA}},
+        {"ref": "refs/heads/main", "object": {"type": "commit", "sha": "b" * 40}},
+        {"ref": "refs/heads/main", "object": {"type": "tag", "sha": SHA}},
+        {"ref": "refs/heads/main", "object": {}},
+    ):
+        with pytest.raises(ValueError, match="stale_main_head"):
+            validate_current_main(changed, sha=SHA)
+
+
 def test_artifact_hash_and_source_are_rechecked_before_staging(tmp_path, monkeypatch):
     monkeypatch.setattr(
         "ci_candidate.subprocess.run",
@@ -128,6 +143,7 @@ def test_provider_credential_is_only_consumed_after_verified_main_and_environmen
     assert "secrets.SP10_CLOUDFLARE" not in before
     assert "needs: preflight" in after
     assert "name: sp10-pages-probe" in after
+    assert after.index("verify_pages_ci.py current-main") < after.index("cloudflare/wrangler-action@v4")
     assert "pages deploy sp10-verified --project-name=codygallery-sp10-20261130a --branch=main" in after
     assert "contents: write" not in workflow
     assert "id-token: write" not in workflow

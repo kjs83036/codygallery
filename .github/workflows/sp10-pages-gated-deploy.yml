@@ -79,6 +79,11 @@ jobs:
           path: sp10-verified
       - name: 배포 직전에 동일 공개 바이트 재검사
         run: python spikes/sp-10/verify_pages_ci.py public --dir sp10-verified
+      - name: 환경 승인 대기 중 main 변경 여부 재검사
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python spikes/sp-10/verify_pages_ci.py current-main --repo "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA"
       - name: CI 전용 환경 자격증명 존재 확인
         env:
           CF_TOKEN: ${{ secrets.SP10_CLOUDFLARE_API_TOKEN }}

@@ -21,6 +21,37 @@ EXPECTED_ENTRIES = [{"name": "합성 안전 작품", "url": "https://example.inv
 PUBLIC_FILES = ("index.html", "catalog.json")
 
 
+def github_get(*, repo: str, path: str, token: str) -> dict:
+    request = Request(
+        f"https://api.github.com/repos/{repo}/{path}",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+    )
+    with urlopen(request, timeout=15) as response:
+        return json.load(response)
+
+
+def validate_current_main(ref: dict, *, sha: str) -> None:
+    """승인 대기 중 main이 전진했다면 과거 후보 배포를 중단한다."""
+    if (not SHA.fullmatch(sha)
+            or ref.get("ref") != "refs/heads/main"
+            or ref.get("object", {}).get("type") != "commit"
+            or ref["object"].get("sha") != sha):
+        raise ValueError("stale_main_head")
+
+
+def check_current_main(*, repo: str, sha: str, token: str) -> None:
+    if not REPO.fullmatch(repo) or not SHA.fullmatch(sha):
+        raise ValueError("invalid_main_reference")
+    if not token:
+        raise ValueError("missing_github_token")
+    ref = github_get(repo=repo, path="git/ref/heads/main", token=token)
+    validate_current_main(ref, sha=sha)
+
+
 def validate_run(run: dict, jobs: list[dict], *, repo: str, run_id: str, sha: str) -> str:
     """원격 서버의 CI run과 필수 job을 동일 보호 브랜치 HEAD에 결속한다."""
     if (run.get("id") != int(run_id)
@@ -52,23 +83,14 @@ def check_run(*, repo: str, run_id: str, sha: str, token: str) -> str:
     if not token:
         raise ValueError("missing_github_token")
 
-    def get(path: str) -> dict:
-        request = Request(
-            f"https://api.github.com/repos/{repo}/{path}",
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Accept": "application/vnd.github+json",
-                "X-GitHub-Api-Version": "2022-11-28",
-            },
-        )
-        with urlopen(request, timeout=15) as response:
-            return json.load(response)
-
-    run = get(f"actions/runs/{run_id}")
+    run = github_get(repo=repo, path=f"actions/runs/{run_id}", token=token)
     jobs = []
     page = 1
     while True:
-        chunk = get(f"actions/runs/{run_id}/jobs?per_page=100&page={page}")
+        chunk = github_get(
+            repo=repo, path=f"actions/runs/{run_id}/jobs?per_page=100&page={page}",
+            token=token,
+        )
         jobs.extend(chunk["jobs"])
         if len(jobs) >= chunk["total_count"]:
             break
@@ -114,6 +136,9 @@ def main() -> None:
     run_parser.add_argument("--repo", required=True)
     run_parser.add_argument("--run-id", required=True)
     run_parser.add_argument("--sha", required=True)
+    main_parser = sub.add_parser("current-main")
+    main_parser.add_argument("--repo", required=True)
+    main_parser.add_argument("--sha", required=True)
     candidate_parser = sub.add_parser("candidate")
     candidate_parser.add_argument("--dir", type=Path, required=True)
     candidate_parser.add_argument("--sha", required=True)
@@ -131,6 +156,11 @@ def main() -> None:
         with open(output, "a", encoding="utf-8") as handle:
             handle.write(f"artifact_name={name}\n")
         print("CI run, SHA, 필수 작업 및 artifact 이름 검증 PASS")
+    elif args.command == "current-main":
+        check_current_main(
+            repo=args.repo, sha=args.sha, token=os.environ.get("GH_TOKEN", ""),
+        )
+        print("배포 직전 보호 main HEAD 검증 PASS")
     elif args.command == "candidate":
         verify_candidate(args.dir, sha=args.sha)
         print("CI 합성 후보 바이트·manifest 검증 PASS")
