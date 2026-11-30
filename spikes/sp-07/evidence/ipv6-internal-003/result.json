@@ -1,0 +1,117 @@
+{
+  "started_at_utc": "2026-11-30T11:29:17.979974+00:00",
+  "scope": "development PC Docker Desktop, owned internal IPv4/IPv6 networks",
+  "checks": [
+    {
+      "case": "source_network_internal_and_ipv6",
+      "pass": true
+    },
+    {
+      "case": "foreign_network_internal_and_ipv6",
+      "pass": true
+    },
+    {
+      "case": "canary_no_host_ports",
+      "pass": true
+    },
+    {
+      "case": "canary_least_privilege",
+      "pass": true
+    },
+    {
+      "case": "canary_non_root",
+      "pass": true
+    },
+    {
+      "case": "canary_no_host_mounts_or_secret_env",
+      "pass": true
+    },
+    {
+      "case": "owned_ipv6_is_unique_local",
+      "pass": true
+    },
+    {
+      "case": "owned_ipv4_is_private",
+      "pass": true
+    },
+    {
+      "case": "owned_ipv4_same_network_get_200",
+      "pass": true
+    },
+    {
+      "case": "owned_ipv6_same_network_get_200",
+      "pass": true
+    },
+    {
+      "case": "ipv4_cross_network_denied_1",
+      "pass": true
+    },
+    {
+      "case": "ipv4_cross_network_denied_2",
+      "pass": true
+    },
+    {
+      "case": "ipv4_cross_network_denied_3",
+      "pass": true
+    },
+    {
+      "case": "ipv6_cross_network_denied_1",
+      "pass": true
+    },
+    {
+      "case": "ipv6_cross_network_denied_2",
+      "pass": true
+    },
+    {
+      "case": "ipv6_cross_network_denied_3",
+      "pass": true
+    },
+    {
+      "case": "owned_fake_db_same_network_control",
+      "pass": true
+    },
+    {
+      "case": "foreign_network_fake_db_denied_1",
+      "pass": true
+    },
+    {
+      "case": "foreign_network_fake_db_denied_2",
+      "pass": true
+    },
+    {
+      "case": "foreign_network_fake_db_denied_3",
+      "pass": true
+    },
+    {
+      "case": "forbidden_ip_guard_20",
+      "pass": true
+    },
+    {
+      "case": "forbidden_ip_guard_21",
+      "pass": true
+    },
+    {
+      "case": "forbidden_ip_guard_22",
+      "pass": true
+    },
+    {
+      "case": "forbidden_ip_guard_23",
+      "pass": true
+    },
+    {
+      "case": "zero_unauthorized_canary_gets",
+      "pass": true
+    },
+    {
+      "case": "zero_unauthorized_fake_db_sessions",
+      "pass": true
+    }
+  ],
+  "status": "PASS",
+  "allowed_canary_gets": 2,
+  "observed_canary_gets": 2,
+  "fake_db_expected_sessions": 1,
+  "fake_db_observed_sessions": 1,
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T11:29:34.043793+00:00"
+}

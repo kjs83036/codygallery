@@ -1,5 +1,11 @@
 # SP-07 결과 — 진행 중
 
+## ipv6-internal-001~003 — 로컬 IPv6/IPv4·합성 DB 네트워크 격리 (2026-11-30 KST)
+
+- [최종 003 원시 결과](evidence/ipv6-internal-003/result.json) · [범위·증거](evidence/ipv6-internal-003/summary.md): 개발 PC Docker 내부망 두 개에 대해 실제 IPv4·IPv6 HTTP 및 소유한 합성 TCP 5432 fixture의 양성 대조 **3건 성공**, 서로 다른 내부망의 TCP **9회 거부**, 금지 IP 사전 차단·비root/무비밀/무호스트 포트 및 수신 로그 검사 포함 **26/26 PASS**. HTTP canary 정상 GET 2건·합성 DB 정상 연결 1건 외 비허용 수신 0, 모든 임시 Docker 리소스 정리.
+- 이전 [001 20/20](evidence/ipv6-internal-001/result.json), [002 25/25](evidence/ipv6-internal-002/result.json)도 보존했다. AWS 기존 Django 읽기 전용 health 확인 HTTP 200, 기존 컨테이너 1개 실행을 확인했으며 AWS에는 새 인스턴스·컨테이너를 만들지 않았다.
+- **전체 SP-07 IN_PROGRESS:** 이는 개발 PC의 Docker 내부망 **분리 효과**를 측정한 것이고 AWS 네임스페이스 전반·metadata/실제 DB/호스트 파일·운영 연결 검사까지 보장하지 않는다. AWS 자원 제한 재현은 기존 도구 보안 통제로 **BLOCKED** 유지.
+
 ## aws-rebind-001 및 limits-local-001/002 — 제어 DNS 재바인딩·자원 제한 (2026-11-30 KST)
 
 - [AWS 원시 결과](evidence/aws-rebind-001/result.json) · [실증 상세](evidence/aws-rebind-001/summary.md): 기존 서울 EC2의 별도 제어 UDP DNS 서버가 실제 소유 Cloudflare HTTPS 302 전·후 **공인 IP → 자체 사설 canary IP**로 응답을 바꿨다. 검사기는 두 번째 TCP 연결 전에 거부했고 canary 비허용 GET 0건, DNS 응답 순서 정확히 2건 확인. **AWS 26/26 PASS**, 별도 작업 강제 종료 시 컨테이너·프로세스 제거 검증, 임시 네트워크 정리. preview alias/고유 URL 삭제 후 각각 404, 기존 V2 200·SHA 일치, 기존 Django healthz 200.
