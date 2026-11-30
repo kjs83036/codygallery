@@ -1,5 +1,5 @@
 # SP-01 로컬 결과 (local-001)
-- 상태: local-001 당시 부분 성공. 전체 SP-01은 이후 cloud-006까지 진행했지만 여전히 미완료.
+- 상태: local-001 당시 부분 성공. 전체 SP-01은 이후 cloud-013까지 진행했지만 여전히 미완료.
 - 기준: 공개 p95 2000ms, 실제 cold p95 10000ms(제안).
 - pytest 4/4, Django check 성공, Docker 비관리자 UID 1000.
 - HTTP 활성 30/30, p50 4.31ms, p95 24.56ms, max 27.73ms.
@@ -58,4 +58,6 @@
 - **cloud-010 (2026-11-30):** cloud-009 이후 10:37:29 KST / 01:37:29 UTC 자연 종료와 master shutdown을 확인한 뒤 instrumented `/healthz/`를 marker `ok`로 1회 측정했다. 시작 `2026-11-30T01:38:19.223840+00:00`, HTTP **200**, `outcome=ok`, 총 **12,327.80ms**, 같은 응답 `server_utc=2026-11-30T01:38:33.789692+00:00`, Gunicorn start **01:38:31 UTC**였다. 재기동은 요청 시작 **11.776초 후**로 요청 구간 내부다. 일곱 번째 정식 자연 cold 표본으로 인정한다. 상세: `evidence/cloud-010/`.
 - **cloud-011 (2026-11-30):** cloud-010 이후 10:53:33 KST / 01:53:33 UTC 자연 종료와 master shutdown을 확인한 뒤 instrumented `/healthz/`를 marker `ok`로 1회 측정했다. 시작 `2026-11-30T01:54:34.887708+00:00`, HTTP **200**, `outcome=ok`, 총 **12,337.24ms**, 같은 응답 `server_utc=2026-11-30T01:54:49.525727+00:00`, Gunicorn start **01:54:42 UTC**였다. 재기동은 요청 시작 **7.112초 후**로 요청 구간 내부다. 여덟 번째 정식 자연 cold 표본으로 인정한다. 상세: `evidence/cloud-011/`.
 - **cloud-012 (2026-11-30):** cloud-011 이후 11:09:49 KST / 02:09:49 UTC 자연 종료와 master shutdown을 확인한 뒤 instrumented `/healthz/`를 marker `ok`로 1회 측정했다. 시작 `2026-11-30T02:10:33.545967+00:00`, HTTP **200**, `outcome=ok`, 총 **12,344.77ms**, 같은 응답 `server_utc=2026-11-30T02:10:48.249701+00:00`, Gunicorn start **02:10:41 UTC**였다. 재기동은 요청 시작 **7.454초 후**로 요청 구간 내부다. 아홉 번째 정식 자연 cold 표본으로 인정한다. 상세: `evidence/cloud-012/`.
-- **SP-01은 계속 IN_PROGRESS**: Render 자연 cold 정식 시리즈는 **9/10**으로 1개 이상이 남았고, 현재 아홉 표본(12.374초, 12.364초, 11.345초, 12.370초, 12.359초, 12.704초, 12.328초, 12.337초, 12.345초)은 모두 개별 10초 목표를 초과했다. 10회 이상 전에는 nearest-rank p95 최종 판정을 하지 않는다. 각 실행에서 같은 응답의 `X-Spike-Server-UTC`를 계속 저장한다. Neon 반복 통계와 실제 DB 실패도 남았다. 실제 Discord OAuth/가입 실패는 SP-05, 안전 제어·긴급 제거·과거 배포 URL 차단은 SP-04의 전용 검증으로 유지한다. 상세 관찰: `evidence/cloud-002/summary.md` ~ `evidence/cloud-012/summary.md`.
+- **cloud-013 (2026-11-30):** cloud-012 이후 11:25:48 KST / 02:25:48 UTC 자연 종료와 master shutdown을 확인한 뒤 instrumented `/healthz/`를 marker `ok`로 1회 측정했다. 시작 `2026-11-30T02:26:15.607962+00:00`, HTTP **200**, `outcome=ok`, 총 **12,339.12ms**, 같은 응답 `server_utc=2026-11-30T02:26:30.371488+00:00`, Gunicorn start **02:26:23 UTC**였다. 재기동은 요청 시작 **7.392초 후**로 요청 구간 내부다. 열 번째 정식 자연 cold 표본으로 인정한다. 상세: `evidence/cloud-013/`.
+- **Render 자연 cold 10회 판정:** 10개 원시 CSV의 nearest-rank p50 **12,344.77ms**, 평균 **12,286.48ms**, p95 **12,703.63ms**, 최소 **11,345.21ms**, 최대 **12,703.63ms**다. `ceil(0.95×10)=10`번째 정렬값을 p95로 사용했다. **10/10 모두 10초를 초과했으므로 01-C의 실험 제안 `cold p95 ≤ 10초`는 FAIL**이다.
+- **SP-01은 계속 IN_PROGRESS**: Render 자연 cold의 필수 10회 시리즈는 완료됐지만 Neon 반복 통계와 실제 DB 실패, 01-E 잔여 검증이 남았다. 실제 Discord OAuth/가입 실패는 SP-05, 안전 제어·긴급 제거·과거 배포 URL 차단은 SP-04의 전용 검증으로 유지한다. 상세 관찰: `evidence/cloud-002/summary.md` ~ `evidence/cloud-013/summary.md`.
