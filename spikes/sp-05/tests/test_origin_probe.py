@@ -121,6 +121,8 @@ def test_heartbeat_does_not_refresh_session_but_interactive_post_does(client):
     with patch("origin_probe.now_seconds", return_value=5798):
         assert client.get("/manage/", secure=True).status_code == 200
     with patch("origin_probe.now_seconds", return_value=5799):
+        assert client.get("/manage/", secure=True).status_code == 200
+    with patch("origin_probe.now_seconds", return_value=7599):
         assert client.get("/manage/", secure=True).status_code == 401
 
 

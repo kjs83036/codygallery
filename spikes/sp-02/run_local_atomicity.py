@@ -38,6 +38,22 @@ def scalar(name: str, password: str, sql: str) -> int:
     return int(psql(name, password, sql))
 
 
+def docker_resource_state(kind: str, name: str) -> bool | None:
+    """True=존재, False=확인된 부재, None=데몬·권한·시간 초과 등 확인 실패."""
+    try:
+        result = subprocess.run(["docker", kind, "inspect", name], capture_output=True,
+                                text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode == 0:
+        return True
+    detail = (result.stderr + result.stdout).lower()
+    if (name.lower() in detail and
+            ("no such" in detail or (kind == "network" and "not found" in detail))):
+        return False
+    return None
+
+
 def run(output: Path) -> dict:
     if output.exists():
         raise ValueError("output already exists")
@@ -54,15 +70,20 @@ def run(output: Path) -> dict:
               "checks": [], "status": "IN_PROGRESS"}
     try:
         cmd(["docker", "image", "inspect", DB_IMAGE])
+        # 이름 충돌이나 부분 실패 시 타 작업의 리소스를 삭제하지 않는다.
+        for kind, name in (("network", network), ("volume", volume), ("container", container)):
+            state = docker_resource_state(kind, name)
+            if state is not False:
+                raise RuntimeError("preexisting_or_unknown_docker_resource")
+        created_network = True  # create 명령이 실패하더라도 생성된 리소스는 정리 대상
         cmd(["docker", "network", "create", "--internal", network])
-        created_network = True
-        cmd(["docker", "volume", "create", "--label", "codygallery.spike=sp02", volume])
         created_volume = True
+        cmd(["docker", "volume", "create", "--label", "codygallery.spike=sp02", volume])
+        created_container = True
         cmd(["docker", "run", "-d", "--name", container, "--network", network,
              "--restart", "no", "--mount", f"type=volume,source={volume},target=/var/lib/postgresql/data",
              "-e", "POSTGRES_USER=cg_spike", "-e", "POSTGRES_DB=cg_spike",
              "-e", f"POSTGRES_PASSWORD={password}", DB_IMAGE])
-        created_container = True
 
         for _ in range(60):
             ready = subprocess.run(["docker", "exec", container, "pg_isready", "-U", "cg_spike",
@@ -174,11 +195,17 @@ def run(output: Path) -> dict:
     finally:
         cleanup = []
         if created_container:
-            cleanup.append(subprocess.run(["docker", "rm", "-f", "-v", container], capture_output=True).returncode == 0)
+            if docker_resource_state("container", container) is True:
+                subprocess.run(["docker", "rm", "-f", "-v", container], capture_output=True)
+            cleanup.append(docker_resource_state("container", container) is False)
         if created_volume:
-            cleanup.append(subprocess.run(["docker", "volume", "rm", volume], capture_output=True).returncode == 0)
+            if docker_resource_state("volume", volume) is True:
+                subprocess.run(["docker", "volume", "rm", volume], capture_output=True)
+            cleanup.append(docker_resource_state("volume", volume) is False)
         if created_network:
-            cleanup.append(subprocess.run(["docker", "network", "rm", network], capture_output=True).returncode == 0)
+            if docker_resource_state("network", network) is True:
+                subprocess.run(["docker", "network", "rm", network], capture_output=True)
+            cleanup.append(docker_resource_state("network", network) is False)
         report["cleanup_confirmed"] = all(cleanup)
         if not report["cleanup_confirmed"]:
             report["status"] = "FAIL_CLEANUP"

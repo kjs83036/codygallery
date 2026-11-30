@@ -97,6 +97,11 @@ def test_missing_or_corrupted_safety_state_fails_closed(site):
     assert fetch(base) == (503, b"maintenance")
     ledger.path.unlink()
     assert fetch(base) == (503, b"maintenance")
+    # 신규 프로세스가 안전 상태 부재를 새 설치로 오판해 빈 차단 목록을 만들면 안 된다.
+    new_ledger = SafetyLedger(publisher.root)
+    with pytest.raises(ValueError, match="verified restore"):
+        new_ledger.initialize()
+    assert new_ledger.read() is None
 
 
 def test_safety_write_error_stops_local_publication(site):
@@ -107,6 +112,51 @@ def test_safety_write_error_stops_local_publication(site):
             ledger.block(URL_A)
     assert ledger.force_maintenance is True
     assert fetch(base) == (503, b"maintenance")
+    assert ledger.pending_path.exists()
+    # 쓰기 오류로 남은 상태를 다시 시작해도 공개 복귀를 허용하지 않는다.
+    restarted_ledger = SafetyLedger(publisher.root)
+    assert restarted_ledger.read() is None
+
+
+def test_stale_pending_flag_forces_new_instance_to_maintenance(site):
+    publisher, ledger, base = site
+    seed(publisher)
+    ledger.pending_path.write_text("interrupted", encoding="utf-8")
+    assert fetch(base) == (503, b"maintenance")
+    restarted = SafetyLedger(publisher.root)
+    assert restarted.read() is None
+    with pytest.raises(ValueError, match="verified restore"):
+        restarted.initialize()
+
+
+def test_old_valid_ledger_rollback_cannot_reexpose_after_restart(site):
+    publisher, ledger, base = site
+    seed(publisher)
+    original_ledger = ledger.path.read_text(encoding="utf-8")
+    assert ledger.block(URL_A)
+    assert ledger.read()["generation"] == 1
+    # 활성 공개본은 차단한 URL을 여전히 포함하고, 안전 기록만 이전 정상 JSON으로 되돌린다.
+    ledger.path.write_text(original_ledger, encoding="utf-8")
+    restarted = SafetyLedger(publisher.root)
+    assert restarted.read() is None
+    with make_http_server(SafeGallery(publisher, restarted)) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            assert fetch(f"http://127.0.0.1:{server.server_port}") == (503, b"maintenance")
+        finally:
+            server.shutdown()
+            thread.join(timeout=5)
+
+
+def test_missing_generation_anchor_denies_restart(site):
+    publisher, ledger, base = site
+    seed(publisher)
+    ledger.anchor_path.unlink()
+    restarted = SafetyLedger(publisher.root)
+    assert restarted.read() is None
+    with pytest.raises(ValueError, match="verified restore"):
+        restarted.initialize()
 
 
 def test_old_snapshot_direct_path_is_unavailable_on_local_gate(site):

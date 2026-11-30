@@ -108,3 +108,13 @@ def test_corrupted_active_manifest_fails_closed(published):
     assert fetch(base) == (503, b"maintenance")
     with pytest.raises(RuntimeError, match="invalid_active_manifest"):
         store.publish(2, [item("new", "b")])
+
+
+@pytest.mark.parametrize("version", [True, False, "2", 2.5, 0, -1])
+def test_invalid_version_rejected_without_poisoning_active_state(published, version):
+    store, base = published
+    with pytest.raises(ValueError, match="positive integer version"):
+        store.publish(version, [item("bad", "bad")])
+    assert store.active() is None
+    assert store.publish(1, [item("safe", "a")])
+    assert fetch(base)[0] == 200

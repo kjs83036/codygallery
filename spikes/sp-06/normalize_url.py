@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 import ipaddress
 import re
+import unicodedata
 from urllib.parse import urlsplit, urlunsplit
 
 
@@ -25,7 +26,8 @@ def normalize_url(raw_url: str) -> UrlCandidate:
     IDN 원문과 IP literal·비표준 포트는 정책 미확정으로 현재 보수적으로 거부한다.
     """
     if (not isinstance(raw_url, str) or not raw_url or len(raw_url) > MAX_URL_LENGTH
-            or any(ord(ch) <= 32 or ord(ch) == 127 or ch == "\\" for ch in raw_url)
+            or any(ord(ch) <= 32 or ord(ch) == 127 or ch == "\\"
+                   or unicodedata.category(ch) in {"Cf", "Cc", "Cs"} for ch in raw_url)
             or PERCENT_ERROR.search(raw_url)):
         raise ValueError("invalid URL characters or length")
 
@@ -47,6 +49,15 @@ def normalize_url(raw_url: str) -> UrlCandidate:
             or labels[-1].isdigit()
             or labels[-1] in {"local", "localhost", "internal"}):
         raise ValueError("ambiguous or unsupported DNS hostname")
+
+    for label in labels:
+        if label.startswith("xn--"):
+            try:
+                decoded = label.encode("ascii").decode("idna")
+                if decoded.encode("idna").decode("ascii").lower() != label:
+                    raise ValueError("invalid IDNA label")
+            except UnicodeError as exc:
+                raise ValueError("invalid IDNA label") from exc
 
     try:
         ipaddress.ip_address(host)

@@ -36,6 +36,8 @@ def test_supported_url_keeps_navigation_and_generates_independent_key(raw, key):
     "https://10.0.0.2/", "http://169.254.169.254/", "https://[::1]/",
     "https://127.1/", "https://2130706433/", "https://example.com./",
     "https://-invalid.example/", "https://example.invalid./", "https://우리말.example/",
+    "https://xn--a.example.com/", "https://example.com/\u202eadmin",
+    "https://example.com/\u200bdestination",
     "https://a.example/" + "q" * 2048,
 ])
 def test_unsafe_unsupported_or_ambiguous_forms_rejected(raw):

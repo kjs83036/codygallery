@@ -13,15 +13,30 @@ from uuid import uuid4
 class SafetyLedger:
     def __init__(self, root: Path):
         self.path = root / "safety.json"
+        # 공개본 디렉터리만 과거 백업으로 복구하더라도 별도 안전 세대는 남긴다.
+        # 전체 디스크/상위 디렉터리 롤백 보호는 별도의 신뢰 저장소(SP-09)가 필요하다.
+        self.anchor_path = root.parent / ("." + root.name + "-safety-anchor")
+        self.pending_path = root.parent / ("." + root.name + "-safety-pending")
         self.lock = Lock()
         self.minimum_generation = 0
         self.force_maintenance = False
 
     def initialize(self) -> None:
-        if self.path.exists():
-            raise ValueError("existing safety state requires explicit verification")
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        # 기존 공개본/상태가 있는 폴더에서 누락된 차단 기록을 빈 목록으로 재생성하면 안 된다.
+        if (any(self.path.parent.iterdir()) or self.anchor_path.exists()
+                or self.pending_path.exists()):
+            raise ValueError("existing state requires verified restore")
+        self._write_anchor(0)
         self._atomic_write({"generation": 0, "blocked_urls": []})
+
+    def _write_anchor(self, generation: int) -> None:
+        tmp = self.anchor_path.with_name(self.anchor_path.name + "-" + uuid4().hex + ".tmp")
+        try:
+            tmp.write_text(str(generation), encoding="ascii")
+            os.replace(tmp, self.anchor_path)
+        finally:
+            tmp.unlink(missing_ok=True)
 
     def _atomic_write(self, payload: dict) -> None:
         tmp = self.path.with_name("safety-" + uuid4().hex + ".tmp")
@@ -32,12 +47,15 @@ class SafetyLedger:
             tmp.unlink(missing_ok=True)
 
     def read(self) -> dict | None:
-        if self.force_maintenance:
+        if self.force_maintenance or self.pending_path.exists():
             return None
         try:
+            saved_generation = int(self.anchor_path.read_text(encoding="ascii"))
+            if saved_generation < 0:
+                return None
             state = json.loads(self.path.read_text(encoding="utf-8"))
             if (not isinstance(state, dict) or type(state.get("generation")) is not int
-                    or state["generation"] < self.minimum_generation
+                    or state["generation"] < max(self.minimum_generation, saved_generation)
                     or not isinstance(state.get("blocked_urls"), list)
                     or any(not isinstance(x, str) for x in state["blocked_urls"])):
                 return None
@@ -58,8 +76,14 @@ class SafetyLedger:
             next_state = {"generation": previous["generation"] + 1,
                           "blocked_urls": sorted([*previous["blocked_urls"], url])}
             try:
+                # 중간 충돌·쓰기 실패 시 다른 프로세스에서도 점검 상태를 유지한다.
+                self.pending_path.write_text("pending", encoding="utf-8")
                 self._atomic_write(next_state)
                 self.minimum_generation = next_state["generation"]
+                if json.loads(self.path.read_text(encoding="utf-8")) != next_state:
+                    raise RuntimeError("safety_write_not_verified")
+                self._write_anchor(next_state["generation"])
+                self.pending_path.unlink()
                 if self.read() != next_state:
                     raise RuntimeError("safety_write_not_verified")
             except (OSError, ValueError, RuntimeError):

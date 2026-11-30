@@ -8,6 +8,11 @@
 - 테스트 전용 컨테이너·볼륨·네트워크 `cleanup_confirmed=true`, 별도 Docker 목록 조회 잔존 0. 기존 Neon/Cloudflare/AWS는 무변경.
 - **02-A 일부만 PASS**, SP-02 전체 **IN_PROGRESS**. URL 키의 정책 선택(TBD-04/10)은 SP-06에서 별도로 검증하고, DB 거래·실제 예약 실행기·동일 이미지 이전과 정적 발행은 02-B~E, SP-03/09에서 **NOT_RUN**.
 
+## 로컬 자원 정리 회귀 (2026-11-30 KST)
+
+- [`local-atomic-002`](evidence/local-atomic-002/result.json) **8/8 PASS**, [`local-atomic-003`](evidence/local-atomic-003/result.json) **FAIL(0건 실행)**: Docker의 부재 응답 `network ... not found`를 검사기가 미확인 상태로 분류해 실험 시작 전에 거부했다. 원격/기존 자원은 건드리지 않았고 `cleanup_confirmed=true`였다.
+- Docker `inspect` 오류를 실제 부재·자원 존재·데몬 접근 불능으로 구분하도록 수정한 후 [`local-atomic-004`](evidence/local-atomic-004/result.json) **8/8 PASS**, `cleanup_confirmed=true`. 명령이 자원을 생성한 직후 오류를 반환해도 생성 시도를 추적하고 정리하도록 수정했다. 데몬 상태를 확인할 수 없으면 `cleanup_confirmed=true`로 오표시하지 않는다.
+
 ## 후속
 
 예약 작업 lease/중복 기동/작업 실패·재시도(02-B), 실제 휴면 중 스케줄 누락/회복(02-C), 알림·backoff(02-D), 동일 이미지/DB/이미지 스토리지 조합의 별도 Compose 이식(02-E)를 전용 합성 실험으로 검증한다. 기존 Neon 데이터에 쓰기·강제 장애를 일으키지 않는다.

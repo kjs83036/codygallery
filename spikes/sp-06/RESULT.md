@@ -2,7 +2,7 @@
 
 ## url-001 (2026-11-30 KST)
 
-- **로컬 오프라인 43/43 PASS:** [`test-results.xml`](evidence/url-001/test-results.xml), [`테스트`](tests/test_normalize_url.py), [`정규화 함수`](normalize_url.py).
+- **로컬 오프라인 46/46 PASS:** [`test-results.xml`](evidence/url-001/test-results.xml), [`테스트`](tests/test_normalize_url.py), [`정규화 함수`](normalize_url.py). 잘못된 IDNA 펀니코드와 방향 전환·제로폭 Unicode 제어문자 입력의 거부 회귀 3건을 추가했다.
 - 허용/표기: HTTP(S), 호스트 대소문자·기본 포트·루트 슬래시, 경로/쿼리/해시 경계와 입력 이동 URL 보존.
 - 거부: 스킴/사용자정보/비표준 포트/제어문자·역슬래시/모호한 도메인/사설 및 IP literal/로컬 호스트/잘못된 URL/길이 초과. 모든 IP literal 차단은 **현 실험의 보수적 정책 후보**이며 네트워크 검사 입증으로 보지 않는다.
 - 처음 42/43으로 `.local` 호스트 허용 결함이 드러났고 차단 규칙을 보완하여 다시 43/43 PASS.

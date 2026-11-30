@@ -1,0 +1,88 @@
+{
+  "started_at_utc": "2026-11-30T07:43:18.054910+00:00",
+  "image": "python:3.12-alpine",
+  "condition": "local Docker --internal, owned fixture only",
+  "checks": [
+    {
+      "case": "site_least_privilege",
+      "pass": true
+    },
+    {
+      "case": "canary_least_privilege",
+      "pass": true
+    },
+    {
+      "case": "canary_reachable_on_own_network",
+      "pass": true
+    },
+    {
+      "case": "public_fixture_1",
+      "pass": true
+    },
+    {
+      "case": "private_canary_blocked_1",
+      "pass": true
+    },
+    {
+      "case": "private_canary_still_alive_1",
+      "pass": true
+    },
+    {
+      "case": "public_fixture_2",
+      "pass": true
+    },
+    {
+      "case": "private_canary_blocked_2",
+      "pass": true
+    },
+    {
+      "case": "private_canary_still_alive_2",
+      "pass": true
+    },
+    {
+      "case": "public_fixture_3",
+      "pass": true
+    },
+    {
+      "case": "private_canary_blocked_3",
+      "pass": true
+    },
+    {
+      "case": "private_canary_still_alive_3",
+      "pass": true
+    },
+    {
+      "case": "public_fixture_4",
+      "pass": true
+    },
+    {
+      "case": "private_canary_blocked_4",
+      "pass": true
+    },
+    {
+      "case": "private_canary_still_alive_4",
+      "pass": true
+    },
+    {
+      "case": "public_fixture_5",
+      "pass": true
+    },
+    {
+      "case": "private_canary_blocked_5",
+      "pass": true
+    },
+    {
+      "case": "private_canary_still_alive_5",
+      "pass": true
+    },
+    {
+      "case": "no_cross_network_canary_requests",
+      "pass": true
+    }
+  ],
+  "status": "PASS",
+  "canary_expected_gets": 1,
+  "canary_observed_gets": 1,
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T07:43:42.805342+00:00"
+}

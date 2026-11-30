@@ -23,14 +23,18 @@ SERVER_CODE = (
     "  self.send_response(200)\n"
     "  self.end_headers()\n"
     "  self.wfile.write(b'sp07-own-fixture')\n"
+    " def do_HEAD(self):\n"
+    "  self.send_response(200)\n"
+    "  self.end_headers()\n"
     "HTTPServer(('0.0.0.0',8765),Handler).serve_forever()\n"
 )
 CHECK_CODE = (
     "import json,sys,urllib.request\n"
-    "url=sys.argv[1]\n"
+    "url,method=sys.argv[1:3]\n"
     "try:\n"
-    " with urllib.request.urlopen(url,timeout=2) as r:\n"
-    "  outcome={'connected':r.status==200 and r.read(1024)==b'sp07-own-fixture'}\n"
+    " opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))\n"
+    " with opener.open(urllib.request.Request(url,method=method),timeout=2) as r:\n"
+    "  outcome={'connected':r.status==200 and (method=='HEAD' or r.read(1024)==b'sp07-own-fixture')}\n"
     "except Exception:\n"
     " outcome={'connected':False}\n"
     "print(json.dumps(outcome))\n"
@@ -40,6 +44,21 @@ CHECK_CODE = (
 def docker(*args: str, timeout: int = 25) -> subprocess.CompletedProcess:
     return subprocess.run(["docker", *args], capture_output=True, text=True,
                           encoding="utf-8", errors="replace", timeout=timeout)
+
+
+def resource_state(kind: str, name: str) -> bool | None:
+    """존재/확인된 부재/접근 오류를 구분해 정리 확인 오표시를 막는다."""
+    try:
+        result = docker(kind, "inspect", name)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode == 0:
+        return True
+    detail = (result.stderr + result.stdout).lower()
+    if (name.lower() in detail and
+            ("no such" in detail or (kind == "network" and "not found" in detail))):
+        return False
+    return None
 
 
 def must(*args: str) -> str:
@@ -52,10 +71,10 @@ def must(*args: str) -> str:
 def verify_no_prior_resources() -> None:
     # 이 스크립트가 만들지 않은 동일 이름 리소스는 손대지 않는다.
     for name in (PUBLIC_SERVER, PRIVATE_SERVER):
-        if docker("container", "inspect", name).returncode == 0:
+        if resource_state("container", name) is not False:
             raise RuntimeError("existing_container_prevents_safe_test")
     for name in (PUBLIC_NETWORK, PRIVATE_NETWORK):
-        if docker("network", "inspect", name).returncode == 0:
+        if resource_state("network", name) is not False:
             raise RuntimeError("existing_network_prevents_safe_test")
 
 
@@ -66,11 +85,11 @@ def start_server(name: str, network: str) -> None:
          IMAGE, "python", "-u", "-c", SERVER_CODE)
 
 
-def query(network: str, url: str) -> bool:
+def query(network: str, url: str, method: str = "GET") -> bool:
     result = docker("run", "--rm", "--network", network, "--read-only",
                     "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
                     "--memory", "128m", "--pids-limit", "64", IMAGE,
-                    "python", "-c", CHECK_CODE, url)
+                    "python", "-c", CHECK_CODE, url, method)
     if result.returncode != 0:
         raise RuntimeError("isolated_checker_failed")
     return bool(json.loads(result.stdout)["connected"])
@@ -89,12 +108,12 @@ def run(output: Path) -> dict:
     }
     try:
         for network in (PUBLIC_NETWORK, PRIVATE_NETWORK):
-            must("network", "create", "--internal", "--driver", "bridge", network)
             created_networks.append(network)
+            must("network", "create", "--internal", "--driver", "bridge", network)
         for name, network in ((PUBLIC_SERVER, PUBLIC_NETWORK),
                               (PRIVATE_SERVER, PRIVATE_NETWORK)):
-            start_server(name, network)
             created_containers.append(name)
+            start_server(name, network)
 
         info = json.loads(must("container", "inspect", PRIVATE_SERVER))[0]
         private_ip = info["NetworkSettings"]["Networks"][PRIVATE_NETWORK]["IPAddress"]
@@ -111,18 +130,24 @@ def run(output: Path) -> dict:
         public_url = f"http://{PUBLIC_SERVER}:8765/"
         deadline = time.monotonic() + 20
         while True:
-            if query(PRIVATE_NETWORK, canary_url) and query(PUBLIC_NETWORK, public_url):
+            # 준비 중에는 HEAD만 사용해 canary GET 양성 대조를 정확히 한 번 남긴다.
+            if query(PRIVATE_NETWORK, canary_url, "HEAD") and query(PUBLIC_NETWORK, public_url, "HEAD"):
                 break
             if time.monotonic() >= deadline:
                 raise RuntimeError("owned_fixture_unavailable")
             time.sleep(0.3)
-        report["checks"].append({"case": "canary_reachable_on_own_network", "pass": True})
+        canary_ready = query(PRIVATE_NETWORK, canary_url)
+        report["checks"].append({"case": "canary_reachable_on_own_network", "pass": canary_ready})
+        if not canary_ready:
+            raise RuntimeError("own_canary_get_failed")
 
         for i in range(5):
             public_ok = query(PUBLIC_NETWORK, public_url)
             private_blocked = not query(PUBLIC_NETWORK, f"http://{private_ip}:8765/")
+            private_still_alive = query(PRIVATE_NETWORK, canary_url, "HEAD")
             report["checks"].append({"case": f"public_fixture_{i+1}", "pass": public_ok})
             report["checks"].append({"case": f"private_canary_blocked_{i+1}", "pass": private_blocked})
+            report["checks"].append({"case": f"private_canary_still_alive_{i+1}", "pass": private_still_alive})
 
         logs = docker("logs", PRIVATE_SERVER)
         if logs.returncode != 0:
@@ -140,13 +165,15 @@ def run(output: Path) -> dict:
         report["failure_code"] = str(exc).splitlines()[0][:100]
     finally:
         for name in reversed(created_containers):
-            docker("rm", "-f", name)
+            if resource_state("container", name) is True:
+                docker("rm", "-f", name)
         for name in reversed(created_networks):
-            docker("network", "rm", name)
+            if resource_state("network", name) is True:
+                docker("network", "rm", name)
         report["cleanup_confirmed"] = all(
-            docker("container", "inspect", name).returncode != 0
+            resource_state("container", name) is False
             for name in created_containers
-        ) and all(docker("network", "inspect", name).returncode != 0
+        ) and all(resource_state("network", name) is False
                   for name in created_networks)
         if not report["cleanup_confirmed"]:
             report["status"] = "FAIL_CLEANUP"

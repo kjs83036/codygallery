@@ -8,6 +8,12 @@
 - `cleanup_confirmed=true`; 종료 후 별도 `docker ps -a` 및 `docker network ls`에서 생성한 리소스 잔존 **0건** 확인.
 - **SP-07 전체 IN_PROGRESS:** 07-A~E 로컬 자체 canary의 일부 네트워크/최소권한 검사만 PASS. 일반 공인 HTTP(S) 연결, DNS rebinding·redirect·시간/과대 응답·동시성 및 실제 후보 환경 07-F는 **NOT_RUN**. SP-06 URL 문자열 검증으로 실제 egress 안전을 대체하지 않는다.
 
+## 로컬 격리 회귀 (2026-11-30 KST)
+
+- [`local-canary-002`](evidence/local-canary-002/result.json)와 [`local-canary-003`](evidence/local-canary-003/result.json) **14/14 PASS**: 시작 준비 시 GET 중복 집계를 막기 위해 HEAD readiness 확인 뒤 canary GET을 정확히 한 번만 수행.
+- Docker 부재 응답의 `network ... not found` 형식 확인·오류 구분을 보완하고 **시스템 HTTP 프록시를 사용하지 않도록 설정**. [`local-canary-004`](evidence/local-canary-004/result.json) **19/19 PASS**: 실제 격리 canary 차단 5/5 동안 원래 자체 네트워크의 canary 생존 HEAD **5/5** 확인, canary 자체 수신 GET 1건(양성 대조), 예상 밖 GET 0건. `cleanup_confirmed=true` 및 외부 Docker 목록 잔존 0 확인.
+- 이 19건은 내부망 **단일 개발 PC** 증거이며 실제 공인 인터넷 egress, 프록시/라우팅 우회 통제·DNS/redirect 및 운영 후보 07-F의 대체 근거가 아니다.
+
 ## 다음 게이트
 
 1. 소유한 public endpoint와 private canary를 함께 사용해 공인 인터넷 egress 가능 환경에서 사설/링크로컬/IPv6·실제 연결 대상 제어와 DNS·redirect 경계를 검증한다.

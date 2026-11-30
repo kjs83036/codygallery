@@ -37,7 +37,7 @@ class SyntheticPublisher:
         return manifest
 
     def publish(self, version: int, entries: list[dict], *, fail_before_activate: bool = False) -> bool:
-        if version < 1 or not isinstance(version, int):
+        if type(version) is not int or version < 1:
             raise ValueError("positive integer version required")
         with self.lock:
             previous = self.active()

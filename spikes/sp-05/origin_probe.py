@@ -119,6 +119,7 @@ def manage(request):
     require_https(request)
     if not require_active_session(request):
         return HttpResponse(status=401)
+    request.session["last_interaction"] = now_seconds()
     return HttpResponse("synthetic management only")
 
 
