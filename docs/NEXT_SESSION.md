@@ -4,6 +4,7 @@
 - 목표: `G-002/T-002~004` 및 `G-003/T-005` **IN_PROGRESS**, `T-001` DONE, `T-006` PLANNED. `D-003` AWS→로컬 경로 ACCEPTED, `D-004` 무도메인 HTTPS 후보 PROPOSED.
 
 ## 확인된 증거
+- [SP-07 AWS 07-F](../spikes/sp-07/evidence/aws-07f-008/summary.md): 착수 전 HEAD 2192d9e. 기존 서울 EC2 전용 검사 netns에서 소유 Cloudflare 고정-IP HTTPS 3/3·같은 bridge 사설 canary 차단 3/3·최소권한 포함 **23/23 부분 PASS**, 기존 Django healthz 200·임시 Docker/서버 코드 제거. 001~005/007 실패 보존. **검사 컨테이너 직접 DNS 실패로 호스트 사전 공인 IP 조회만 사용**; 실제 DNS/redirect·전범위 07-F 미완료.
 - [SP-01](../spikes/sp-01/RESULT.md): Pages 정적 브라우저 240/240·AWS 합성 SSH 터널 90/90·Tailscale Funnel HTTPS/TLS/재시작/공개 해제 9/9 PASS. Render 자연 cold p95 **12.704초**, 01-C 제안 10초 **FAIL** 유지.
 - [funnel-https-004](../spikes/sp-01/evidence/funnel-https-004/summary.md): 개발 PC 자체의 공개 HTTPS·403/404/405 및 해제 후 접근 차단 PASS. 실제 독립 외부망, 별도 이전 장치, node FQDN/OAuth redirect URI 연속성 NOT_RUN.
 - [SP-02](../spikes/sp-02/RESULT.md): 격리 PG17 동시 등록/업데이트 20개·outbox 원자성 8/8 PASS. [SP-03 outbox 연계](../spikes/sp-03/RESULT.md)로 단일 코디네이터 임대·재선점·재시도·HTTP ACK까지 28/28 부분 PASS. 실제 스케줄러·실환경 휴면 NOT_RUN.
@@ -15,7 +16,7 @@
 - AWS: [aws-005](../spikes/sp-01/evidence/aws-005/summary.md)/[aws-006](../spikes/sp-01/evidence/aws-006/summary.md) — 서울 EC2 1대·암호화 gp3, 월 예상 결제 USD 0.00, 예산 경보 정상. Free Plan 2027-02-25 19:22 KST 종료, **2027-02-11 이전 완료 목표**. 월말 확정 청구/크레딧 변동 NOT_RUN.
 
 ## 다음 3개 행동
-1. SP-07 07-F/06-D: AWS 후보에서 승인된 격리 네트워크·egress 방화벽·파일/DB 비밀 없는 권한·실제 소유 fixture의 redirect/DNS 변경·취소를 검증. 이미 확인한 앱 수준 IP 고정·동일 bridge canary 증거만으로 전체 사설망/metadata 접근 통제라고 주장하거나 외부 URL 검사를 공개하지 않는다.
+1. SP-07 07-F/06-D: [AWS 실험](../spikes/sp-07/evidence/aws-07f-008/summary.md)의 **검사 netns DNS 실패**를 전용 소유 fixture로 원인 규명·수정하고, 각 redirect hop의 공인 IP 고정·사설망/metadata/IPv6 차단·10초/1MiB/동시성·취소를 독립 재현. 사전 고정 IP 23/23을 최종 07-F 합격으로 취급하거나 외부 사용자 URL 검사 기능을 공개하지 않는다.
 2. SP-05: 소유권이 확인된 Discord 테스트 앱·서버·가입/비가입 계정을 확보하면 실제 OAuth/가입·탈퇴/장애 및 콜백/Funnel을 검증. 미확보면 **BLOCKED_TEST_APP**이며 운영 계정/학생 데이터/실제 비밀 사용 금지. SP-04는 [cdn-live-001](../spikes/sp-04/evidence/cdn-live-001/summary.md)의 타 PoP·정확한 제거 시간·경합/정책 후속.
 3. T-005: 실제 이전 예정 보유 PC의 CPU/RAM/디스크/전원/UPS/WAN·CGNAT·HTTPS/FQDN·백업/단일 writer 리허설. AWS 최종 비용은 무료 Bills UI로 검증. **기존 `codygallery-sp01`과 실험 V2 보존**.
 

@@ -7,7 +7,9 @@
 
 ## 실행 및 안전 범위
 
-후속 [guarded-canary-001](evidence/guarded-canary-001/summary.md)은 [실험용 IP 고정 HTTP 요청기](guarded_http.py)에 대한 pytest 44개, 동일 Docker bridge에서 도달 가능한 자체 canary 7/7, 소유 Cloudflare V2 실제 HTTPS **Windows 3/3 + 최소권한 Docker 3/3 PASS**를 기록했다. 로컬 회귀는 기존 개발 가상환경에서 Python pytest의 spikes/sp-07/tests를 실행한다. [자체 canary 실행기](run_guarded_canary.py)와 [소유 V2 통신 실행기](run_guarded_live.py)는 각각 미존재 evidence 폴더의 result.json을 출력으로 지정하며 기존 결과를 덮어쓰지 않는다. 운영 네트워크 전체 차단 및 AWS 07-F는 **NOT_RUN**이다.
+AWS 후속 [aws-07f-008](evidence/aws-07f-008/summary.md): 새 인스턴스 없이 기존 서울 EC2의 별도 Docker netns에만 출력 방화벽을 적용하고, 소유 HTTPS와 사설 canary·최소권한을 **23/23 부분 PASS**로 확인했다. [호스트 실험기](aws_07f_host.py)와 [별도 검사기](aws_07f_check.py)를 격리 합성 fixture와 함께 사용했다. 실패·성공 모두 생성 리소스만 정리하며 서버 임시 코드는 별도로 제거한다. 컨테이너 자체 DNS가 실패해 호스트 사전 고정 IP를 사용하므로 **운영 보안 격리·07-F 최종 검증은 미완료**다.
+
+후속 [guarded-canary-001](evidence/guarded-canary-001/summary.md)은 [실험용 IP 고정 HTTP 요청기](guarded_http.py)에 대한 pytest 44개, 동일 Docker bridge에서 도달 가능한 자체 canary 7/7, 소유 Cloudflare V2 실제 HTTPS **Windows 3/3 + 최소권한 Docker 3/3 PASS**를 기록했다. 로컬 회귀는 기존 개발 가상환경에서 Python pytest의 spikes/sp-07/tests를 실행한다. [자체 canary 실행기](run_guarded_canary.py)와 [소유 V2 통신 실행기](run_guarded_live.py)는 각각 미존재 evidence 폴더의 result.json을 출력으로 지정하며 기존 결과를 덮어쓰지 않는다. 운영 네트워크 전체 차단은 NOT_RUN이고 AWS 07-F는 고정-IP/사설 canary 부분 23/23 PASS, 전체 미완료이다.
 
 프로젝트 루트에서 설치된 Python 3.12 및 Docker Desktop으로 `python spikes/sp-07/run_local_canary.py --output spikes/sp-07/evidence/<new-run>/result.json`을 실행한다. 결과 경로가 이미 있으면 중단하며 현재 증거를 덮어쓰지 않는다.
 

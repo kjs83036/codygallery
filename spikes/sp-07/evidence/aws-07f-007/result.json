@@ -1,0 +1,56 @@
+{
+  "started_at_utc": "2026-11-30T10:40:09.026578+00:00",
+  "environment": "AWS Seoul existing EC2, isolated test Docker bridge",
+  "firewall_scope": "checker netns OUTPUT only; no host firewall edits",
+  "status": "FAIL",
+  "checks": [
+    {
+      "case": "canary_no_published_ports",
+      "pass": true
+    },
+    {
+      "case": "network_namespace_distinct_from_host",
+      "pass": true
+    },
+    {
+      "case": "checker_no_published_ports",
+      "pass": true
+    },
+    {
+      "case": "checker_least_privilege",
+      "pass": true
+    },
+    {
+      "case": "checker_isolated_network",
+      "pass": true
+    },
+    {
+      "case": "same_bridge_canary_control_reachable",
+      "pass": true
+    },
+    {
+      "case": "metadata_link_local_cidr_blocked",
+      "pass": true
+    },
+    {
+      "case": "ipv6_egress_default_drop",
+      "pass": true
+    },
+    {
+      "case": "checker_ipv4_egress_default_drop",
+      "pass": true
+    },
+    {
+      "case": "host_resolved_owned_public_ipv4",
+      "pass": true
+    },
+    {
+      "case": "checker_owned_dns_through_scoped_policy",
+      "pass": false
+    }
+  ],
+  "checker_dns_mode": "unavailable_in_checker",
+  "failure_code": "RuntimeError:scoped_dns_still_unavailable",
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T10:40:13.699778+00:00"
+}

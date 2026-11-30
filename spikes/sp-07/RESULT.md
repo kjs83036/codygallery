@@ -1,5 +1,10 @@
 # SP-07 결과 — 진행 중
 
+## aws-07f-001~008 — 기존 서울 EC2 07-F 부분 실증 (2026-11-30 KST)
+
+- [최종 008 결과](evidence/aws-07f-008/result.json)와 [실패·안전 경계](evidence/aws-07f-008/summary.md): 기존 서울 EC2 한 대에서 검사 컨테이너의 전용 netns만 제한하여 **23/23 PASS**. 사용자 소유 Cloudflare 합성 V2 고정-IP HTTPS **3/3**, 같은 네트워크의 자체 사설 canary **3/3 거부**, 비허용 canary GET 0, IPv4/IPv6 출력 규칙·비root/읽기 전용/무비밀·호스트 소켓 미마운트 확인. 기존 Django healthz HTTP 200, 임시 Docker 자원과 서버 임시 소스 제거.
+- 초기 권한 오류와 DNS 실패·시간 초과를 [001~005/007](evidence/aws-07f-008/summary.md)에 보존했다. **검사 컨테이너 자체의 DNS 조회는 해결되지 않아** AWS 호스트에서 해당 소유 사이트의 공인 IPv4를 사전 조회했다. 따라서 실제 DNS·redirect·전 LAN/VPC/metadata 차단 및 07-A~E 전체의 **AWS 최종 07-F 합격은 NOT_RUN/미충족**. SP-07 전체 IN_PROGRESS, 등록 URL 검사 공개 BLOCKED 유지.
+
 ## guarded-canary-001 / guarded-public-001~006 — DNS 고정·우회·상한 검증 (2026-11-30 KST)
 
 - [종합 증거](evidence/guarded-canary-001/summary.md): 비공인·IPv4-mapped IPv6·멀티캐스트·혼합 DNS 거부, 리다이렉트마다 공인 IP 재검증과 직접 연결, 최대 5회 redirect·1MiB 응답·10초·동시 2개 제한의 실험용 요청기. pytest **44/44 PASS**(실제 소유 루프백 HTTP의 느린/과대 응답 포함).
