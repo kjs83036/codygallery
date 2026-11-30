@@ -1,5 +1,12 @@
 # SP-09 실험 결과 — IN_PROGRESS
 
+## stream-pg-001/002 — 제한 메모리 청크 AES-GCM PG17 백업·복원 (2026-11-30 KST)
+
+- [원시 실측 001](evidence/stream-pg-001/result.json) / [상세 요약](evidence/stream-pg-001/summary.md): 실제 일회용 PG17 소스의 pg_dump stdout을 [청크 AEAD](stream_backup.py)로 암호화하여 평문 파일 없이 백업하고 신규 PG17 pg_restore stdin으로 인증 복호화. **13/13 PASS**, 5,556,182바이트 덤프→5,556,950바이트 암호문(256KiB 청크 22개), 생성한 합성 payload 135,000행·4,320,000바이트 복원, 이미지 SHA 및 최신 삭제·차단 재적용 후 공개 후보 작품 1개/이미지 1개, 신규 컨테이너·볼륨·내부망 정리 PASS.
+- [청크 암호화 단위 회귀](tests/test_stream_backup.py) **29/29 PASS**, SP-09 전체 **138 PASS / 1 SKIP**(기존 Windows symlink 권한). 48MiB+17바이트 합성 스트림을 전체 메모리 적재 없이 처리(측정 peak 20MiB 미만), 청크 변조/누락/순서 변경·파일 잘림·종료 인증 태그/헤더 신뢰값 불일치를 차단했다. 단, **종료 태그 확인 전 복호화 일부가 격리 staging 대상에 전달될 수 있다.** 완결·정합성·최신 안전 원장 확인 전 실제 공개 금지.
+- [실제 합성 PG17 독립 재실행 002](evidence/stream-pg-002/result.json)도 **13/13 PASS**, 신규 난수 기반 덤프 5,556,310바이트·22청크, 안전 공개 후보 동일, 일회용 Docker 자원 정리 PASS.
+- **미충족:** 이 실험은 동일 PC의 일회용 Docker·키 메모리/임시 폴더를 사용한다. 실제 오프호스트 저장소 ACL/불변성·영구 KEK·독립 장치 복구, 운영 DB/이미지 전체 원자 백업·복구 및 지속 자동화/RPO/RTO는 **NOT_RUN**. 이전 원격 전송은 **BLOCKED_TOOL_SAFETY** 유지.
+
 ## sealed-key-004 및 key-scope-002 — 복구키 재래핑·역할별 접근 분리 (2026-11-30 KST)
 
 - [키 복구 후 실제 합성 PG17 복원 004](evidence/sealed-key-004/summary.md) / [원시 결과](evidence/sealed-key-004/result.json): DEK를 별도 KEK로 보호하고 새 KEK로 재래핑해 구 문서를 실험 공간에서 폐기한 뒤, **AES 암호문은 재암호화하지 않고** 신규 PostgreSQL17에 복원했다. **19/19 PASS**(이전 003도 18/18 PASS), 원본 공개 후보는 최신 안전 체크포인트 재적용 후 작품 1개·이미지 1개만 허용.
