@@ -36,7 +36,8 @@ def test_candidate_job_requires_successful_tests():
 def test_workflow_checks_rollback_and_safety_regression():
     source = WORKFLOW.read_text(encoding="utf-8")
     assert "python spikes/sp-01/app/manage.py check --deploy" in source
-    assert "spikes/sp-03/tests spikes/sp-04/tests spikes/sp-09/tests spikes/sp-10/tests" in source
+    assert "spikes/sp-03/tests spikes/sp-04/tests spikes/sp-08/tests spikes/sp-09/tests spikes/sp-10/tests" in source
+    assert "-r spikes/sp-08/requirements.txt" in source
     assert "run_rehearsal.py --output" in source
     assert "run_local_app_off_rehearsal.py --output sp10-ci-app-off" in source
     assert "run_django_migration_rehearsal.py --output sp10-ci-django-migration/result.json" in source

@@ -1,0 +1,17 @@
+test_escapes_untrusted_content_and_link_attributes (test_sp08.CardTests.test_escapes_untrusted_content_and_link_attributes) ... ok
+test_optional_description_and_empty_pending_error_status (test_sp08.CardTests.test_optional_description_and_empty_pending_error_status) ... ok
+test_reject_unsafe_schemes_credentials_and_paths (test_sp08.CardTests.test_reject_unsafe_schemes_credentials_and_paths) ... ok
+test_exact_five_decimal_mb_and_one_byte_over (test_sp08.ImageTests.test_exact_five_decimal_mb_and_one_byte_over) ... ok
+test_reject_empty_invalid_corrupt_and_extension_spoofing (test_sp08.ImageTests.test_reject_empty_invalid_corrupt_and_extension_spoofing) ... ok
+test_reject_more_than_16mp_even_small_encoded_header (test_sp08.ImageTests.test_reject_more_than_16mp_even_small_encoded_header) ... ok
+test_save_uses_hash_only_and_failed_conversion_preserves_previous_file (test_sp08.ImageTests.test_save_uses_hash_only_and_failed_conversion_preserves_previous_file) ... ok
+test_supported_formats_are_reencoded_without_source_metadata (test_sp08.ImageTests.test_supported_formats_are_reencoded_without_source_metadata) ... ok
+test_transparency_and_quality_dimensions (test_sp08.ImageTests.test_transparency_and_quality_dimensions) ... ok
+test_default_upload_capture_priority_and_stale_task (test_sp08.ReferenceTests.test_default_upload_capture_priority_and_stale_task) ... ok
+test_reject_capture_path_and_invalid_object_key (test_sp08.ReferenceTests.test_reject_capture_path_and_invalid_object_key) ... ok
+test_replace_remove_delete_old_backup_fail_closed (test_sp08.ReferenceTests.test_replace_remove_delete_old_backup_fail_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.297s
+
+OK

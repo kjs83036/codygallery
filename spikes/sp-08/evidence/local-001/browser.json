@@ -1,0 +1,92 @@
+{
+  "run_at_utc": "2026-11-30T16:29:19.101054+00:00",
+  "environment": "Windows Edge headless, localhost only, 외부 요청 route.abort()",
+  "checks": [
+    {
+      "check": "viewport-1440",
+      "status": "PASS",
+      "detail": {
+        "columns": 4,
+        "overflow": false,
+        "ratio": 1.7778
+      }
+    },
+    {
+      "check": "viewport-800",
+      "status": "PASS",
+      "detail": {
+        "columns": 3,
+        "overflow": false,
+        "ratio": 1.7779
+      }
+    },
+    {
+      "check": "viewport-390",
+      "status": "PASS",
+      "detail": {
+        "columns": 1,
+        "overflow": false,
+        "ratio": 1.7778
+      }
+    },
+    {
+      "check": "cards-and-escaped-text",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "keyboard-focus",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "system-theme",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "manual-theme",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "theme-persist-after-reload",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "no-script-error-or-xss-dialog",
+      "status": "PASS",
+      "detail": {
+        "page_errors": [],
+        "dialogs": []
+      }
+    },
+    {
+      "check": "new-tab-without-replacing-original",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "opener-isolation",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "state-empty",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "state-pending",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "state-error",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "passed": 14
+}
