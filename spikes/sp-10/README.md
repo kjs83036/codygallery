@@ -13,7 +13,7 @@
 
 ## 운영 전 미충족
 
-- 10-A: [GitHub 원격 CI 002](evidence/github-actions-002/summary.md)에서 최신 run/커밋/합성 산출물 digest 일치와 `merge_group` 지원을 확인했다. `main` 보호 규칙 저장은 GitHub 재인증 때문에 **BLOCKED_USER_AUTH**이고, 공급자 직접 쓰기 권한이 CI/안전 게이트를 우회하지 못하게 하는 권한 설계는 미완료다.
+- 10-A: [GitHub 원격 CI 002](evidence/github-actions-002/summary.md)에서 최신 run/커밋/합성 산출물 digest 일치와 `merge_group` 지원을 확인했고, [branch-protection-001](evidence/branch-protection-001/summary.md)에서 `main` 보호와 두 required Actions check의 실제 적용을 확인했다. 공급자 직접 쓰기 권한이 GitHub CI/안전 게이트를 우회하지 못하게 하는 권한 설계는 미완료다.
 - 10-B: Django `check --deploy`를 실제 CI에서 실행하고 운영형 합성 보안 설정을 회귀로 고정했다. 실제 커스텀 도메인의 HSTS 하위 도메인/preload, 공급자 비밀 저장소·Dependabot·제품 환경 검증은 미실행이다.
 - 10-C: [실제 격리 Cloudflare rollback](evidence/cloud-release-001/summary.md)에서 같은 최신 안전 후보 두 production deployment의 rollback과 사후 30/30 바이트 일치를 확인했다. 두 고유 URL은 rollback 후에도 공개되므로 SP-04 제거 게이트가 계속 필요하고, 오래된 안전 sequence/비호환 schema를 가진 실제 provider rollback 거부·실제 DB migration/rollback은 미실행이다.
 - 10-D: SP-10 전용 Pages의 정상 canonical과 unavailable deployment alias를 외부 probe가 구분했고 네 합성 사건의 알림 중복·재시도 후보 **13/13 PASS**. 실제 전체 앱 OFF, durable 원장/스케줄러, Discord 실제 전달·수신·실패·중복은 미실행이다.

@@ -15,7 +15,7 @@
 - CI workflow에 `merge_group`을 추가하고 필수 테스트 안에서 SP-01 Django `check --deploy`를 실행한다. 운영형 합성 설정은 Security/CSRF/X-Frame 미들웨어, HTTPS redirect, secure cookie, 1시간 HSTS와 강화된 secret key 입력 검증을 사용한다. 실제 커스텀 도메인의 모든 하위 도메인 HTTPS가 확정되기 전 `security.W005/W021`만 명시적으로 보류하며 그 외 보안 경고는 회귀에서 거부한다.
 - 로컬 Windows 최종 검증: SP-10 **52 PASS**, SP-01 **9 PASS**, SP-03/04/09/10 통합 **233 PASS / 1 SKIP**, compileall PASS.
 - [Cloudflare 실제 격리 rollback](evidence/cloud-release-001/summary.md): 신규 `codygallery-sp10-20261130a`에 같은 검증 후보를 production으로 두 번 배포하고 두 번째→첫 번째 실제 rollback 실행. 초기 고유 URL TLS 준비 실패를 보존했고, rollback 후 canonical·두 고유 URL × 두 파일 × 5회 **30/30 HTTP 200·바이트 일치 PASS**. 두 고유 URL이 계속 접근 가능하므로 rollback은 긴급 제거를 대신하지 않는다.
-- GitHub `main` 보호 규칙 폼에는 PR 필수·최신 branch·두 required check(`필수 합성 테스트`, `합성 후보 생성 (배포하지 않음)`)·bypass 금지를 구성했으나 저장 시 `Confirm access` 재인증이 필요해 **BLOCKED_USER_AUTH**다. 저장 완료로 판정하지 않는다.
+- [branch-protection-001](evidence/branch-protection-001/summary.md): 사용자 재인증 후 GitHub UI의 `Branch protection rule created.`와 일반 branch API의 `protected=true`를 확인했다. `main`에 `필수 합성 테스트`, `합성 후보 생성 (배포하지 않음)` 두 GitHub Actions check가 `enforcement_level=everyone` required status check로 실제 적용됐다.
 
 ## ops-monitor-001~003 — 외부 실패 감지·알림 중복/재시도 후보 (2026-11-30 KST)
 
@@ -26,6 +26,5 @@
 ## 게이트
 
 - **PARTIAL PASS:** 10-A는 실제 GitHub CI와 정확한 HEAD/합성 산출물 SHA 결속, `merge_group`, Django 배포 설정 검사까지 확인했고 10-C는 로컬 안전 rollback과 실제 격리 Cloudflare production rollback까지 통과했다. 실제 provider rollback은 동일 안전 후보끼리만 검증했다.
-- **NOT_RUN:** GitHub 보호 규칙 저장 완료, provider가 CI/안전 게이트 우회를 구조적으로 막는 권한 경계, 실제 AWS 배포 rollback·DB migration/schema rollback, 실제 비밀 저장소·Dependabot, 실제 전체 앱 OFF 감지와 durable 모니터 운영, Discord 실제 전달·수신·실패·중복, 실제 제품 E2E.
-- **BLOCKED_USER_AUTH:** `main` 보호 규칙 저장은 GitHub `Confirm access` 재인증 필요.
+- **NOT_RUN:** provider가 GitHub CI/안전 게이트 우회를 구조적으로 막는 공급자 권한 경계, 실제 AWS 배포 rollback·DB migration/schema rollback, 실제 비밀 저장소·Dependabot, 실제 전체 앱 OFF 감지와 durable 모니터 운영, Discord 실제 전달·수신·실패·중복, 실제 제품 E2E.
 - **BLOCKED:** SP-09 오프호스트 데이터 복구·실제 안전 원장 분리는 미완료; 해당 항목을 우회해 공개할 수 없다. 최종 P1 공개 게이트는 계속 보류한다.

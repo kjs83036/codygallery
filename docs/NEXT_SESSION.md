@@ -7,7 +7,7 @@
 - [SP-10](../spikes/sp-10/RESULT.md): run #46438842655에서 required-tests·candidate jobs success, Ubuntu **226 PASS/2 SKIP**, HTTP 리허설 15/15. Django `check --deploy`, `merge_group`, tested HEAD와 artifact digest 결속 확인. 로컬 SP-10 **52 PASS**, SP-01 9 PASS, SP-03/04/09/10 **233 PASS/1 SKIP**.
 - [SP-10 Cloudflare](../spikes/sp-10/evidence/cloud-release-001/summary.md): 신규 `codygallery-sp10-20261130a`에 동일 안전 후보를 production 두 번 배포하고 두 번째→첫 번째 실제 rollback. 초기 고유 URL TLS 실패 20/20을 보존했고, rollback 후 canonical·두 고유 URL의 두 파일 반복 **30/30 바이트 일치 PASS**. 두 고유 URL은 계속 접근 가능하므로 SP-04 제거 게이트를 대체하지 않는다.
 - [SP-10 외부 감지](../spikes/sp-10/evidence/ops-monitor-003/summary.md): 전용 canonical 200/정확 바이트와 unavailable deployment 404를 구분하고 네 합성 사건의 첫 알림·중복 억제·delivery 실패 재시도·복구 후 재발 **13/13 PASS**. 실제 전체 앱 OFF와 Discord 실전 전달은 NOT_RUN.
-- `main` branch protection 폼에는 PR 필수, 최신 branch, `필수 합성 테스트`와 `합성 후보 생성 (배포하지 않음)` required, bypass 금지를 구성했다. 저장은 GitHub `Confirm access` 재인증이 필요해 **BLOCKED_USER_AUTH**이며 완료로 기록하지 않는다.
+- [main 보호 규칙](../spikes/sp-10/evidence/branch-protection-001/summary.md): 사용자 재인증 후 규칙 생성 완료. 일반 branch API에서 `protected=true`; `필수 합성 테스트`, `합성 후보 생성 (배포하지 않음)` 두 required GitHub Actions check가 `enforcement_level=everyone`으로 적용됨을 확인했다.
 - [SP-09](../spikes/sp-09/RESULT.md): 합성 PG17 청크 AES-256-GCM 복원 2회 각 13/13, 재래핑 19/19, 역할 분리 8/8, AEAD 14/14, checkpoint/경계/예약 복원 29/29. 외부 독립 저장소·영구 키/anchor·물리 장치 복원·자동화는 미완료, 원격 전송 BLOCKED_TOOL_SAFETY.
 - [SP-07](../spikes/sp-07/RESULT.md): 실제 HTTPS redirect/사설 DNS 목적지 12/12, 제어 DNS rebind·취소 26/26, 로컬 IPv4/IPv6·합성 DB 26/26, AWS 안전 redirect 28/28 부분 PASS. AWS 동일 시간/본문/동시성 제한은 도구 통제로 BLOCKED.
 - [SP-04](../spikes/sp-04/RESULT.md): 전용 Pages V1/V2·이전 deployment/preview 제거·강화·Edge 실측 PASS. 과거 고유 URL 지속 접근 위험과 초기 TLS 실패 보존; 타 PoP·정확한 제거 시간·원격 경합은 미완료.
@@ -16,7 +16,7 @@
 - AWS 서울 EC2 1대·암호화 gp3는 유지. Free Plan 만료 2027-02-25 19:22 KST, 로컬 이전 목표 2027-02-11 이전. 월말 확정 비용·정식 운영 HTTPS/인증·DB 전체 장애는 미완료.
 
 ## 다음 3개 행동
-1. **SP-10:** 사용자가 Edge의 GitHub `Confirm access`만 완료하면 `main` 보호 규칙 저장 여부를 즉시 검증하고 required checks가 실제 적용됐는지 API/UI로 확인한다. 이후 provider Pages Write 우회 경계와 실제 DB schema migration/rollback을 격리 환경에서 검증한다.
+1. **SP-10:** `main` 보호 규칙과 required checks 적용은 완료. 다음은 provider Pages Write 권한이 GitHub CI/안전 게이트를 우회하지 못하도록 하는 권한 경계와 실제 DB schema migration/rollback을 격리 환경에서 검증한다.
 2. **SP-10 10-D:** 외부 감지·합성 중복/재시도는 13/13 완료. 소유 테스트 Discord 앱/채널이 준비되면 실제 알림 전달·수신·실패·중복과 전체 앱 OFF 전환을 검증한다. 실제 학생 데이터·운영 Discord 비밀은 사용하지 않는다.
 3. **SP-09/SP-07/SP-05 후속:** 독립 오프호스트 백업은 기존 BLOCKED를 유지하고 우회하지 않는다. 그다음 SP-07 공인 DNS/타 VPC·metadata 경계, SP-05 소유 테스트 Discord 앱이 확보될 때 실제 OAuth를 진행한다.
 

@@ -109,7 +109,7 @@ flowchart TD
 | SP-07 | 최우선 | 상 | 6~16h | P0 | IN_PROGRESS (AWS 직접 DNS·안전 redirect 28/28, 제어 DNS rebind·취소 26/26 일부, 로컬 자원 10/10·IPv4/IPv6·합성 DB 내부망 26/26·절대 HTTPS 302/사설 DNS 목적지 12/12; AWS 동일 자원 BLOCKED·공인 DNS/타 VPC 미검증) |
 | SP-08 | 보통 | 중 | 2~5h(축소) | P0/P1 | NOT_RUN |
 | SP-09 | 높음 | 상 | 5~10h | P0 | IN_PROGRESS (실제 합성 PG17 대용량 청크 암호화·복원 2회 각 13/13, 복구키 재래핑 19/19, Docker 읽기 역할 분리 8/8, AEAD 소형 묶음 14/14, checkpoint/경계 29/29 및 Windows 일회용 예약 복원 PASS; 실제 오프호스트 전송/복원 BLOCKED_TOOL_SAFETY, 영구 키·외부 ACL·DB/이미지 전체 원자 백업·지속 자동화/실 복구 NOT_RUN) |
-| SP-10 | 높음 | 중 | 3~6h(축소) | P0/P1 | IN_PROGRESS (GitHub CI #46438842655 226 PASS/2 SKIP·Django 검사·합성 HEAD/SHA 일치, 전용 Cloudflare 실제 rollback 후 30/30, 외부 unavailable 감지·합성 알림 13/13; branch protection 저장 BLOCKED_USER_AUTH, 실제 schema rollback·Discord 전달 NOT_RUN) |
+| SP-10 | 높음 | 중 | 3~6h(축소) | P0/P1 | IN_PROGRESS (GitHub CI #46438842655 226 PASS/2 SKIP·Django 검사·합성 HEAD/SHA 일치, `main` protected + 두 required Actions check PASS, 전용 Cloudflare 실제 rollback 후 30/30, 외부 unavailable 감지·합성 알림 13/13; provider CI 우회 경계·실제 schema rollback·Discord 전달 NOT_RUN) |
 | SP-11 | 보통 | 중 | 4~8h | P2 전 | NOT_RUN |
 | SP-12 | 보통 | 상 | 6~12h | P2 전 | NOT_RUN |
 

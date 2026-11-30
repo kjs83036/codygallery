@@ -14,5 +14,5 @@
 
 ## 제한
 
-- `main` 보호 규칙에서 두 job을 required check로 저장하는 단계는 GitHub `Confirm access` 재인증이 필요해 **BLOCKED_USER_AUTH**다. 폼에는 `main`, PR 필수, 최신 branch 요구, 두 required check, bypass 금지를 구성했지만 저장 완료로 판정하지 않는다.
+- 후속 사용자 재인증 뒤 [branch-protection-001](../branch-protection-001/summary.md)에서 `main` 규칙 생성과 두 required check의 실제 적용을 확인했다.
 - 실제 제품 DB migration, Discord, 외부 안전 원장, 운영 모니터·알림은 이 실행 범위가 아니다.
