@@ -30,7 +30,7 @@ P0은 제품을 완성하는 단계가 아니라, 아키텍처를 뒤집을 수 
 | SP-07 | P1 외부 요청 격리 | P0 필수 | SEC-03/04, WRK-04, TBD-05 | IN_PROGRESS (로컬 격리 canary 19/19) |
 | SP-08 | 업로드·렌더링·기본 UX 기술 | P0 후보 실험, P1 전 필수 | IMG-01/02, SEC-02/05/08, UI-02/03/04/06, TBD-08 | NOT_RUN |
 | SP-09 | DB·이미지 백업 및 삭제 보존 복구 | P0 필수 | OPS-02/03/04/06, AUTH-06, PUB-04, NFR-04, TBD-07/09 | IN_PROGRESS (대용량 합성 PG17 스트림 복원 2회 각 13/13, 복구키 재래핑 19/19, 역할 격리 8/8, AEAD 14/14, checkpoint/경계/예약 29/29; 실제 오프호스트 BLOCKED) |
-| SP-10 | CI·배포·롤백·운영 감지 | P0 후보 실험, P1 전 필수 | D80, SEC-06/07, OPS-01/06/08, PUB-04, TBD-09 | IN_PROGRESS (실제 GitHub CI 222 PASS/2 SKIP·합성 SHA 후보 일치, 로컬 롤백 HTTP smoke 15/15·단위 42/42; 운영 배포/알림 NOT_RUN) |
+| SP-10 | CI·배포·롤백·운영 감지 | P0 후보 실험, P1 전 필수 | D80, SEC-06/07, OPS-01/06/08, PUB-04, TBD-09 | IN_PROGRESS (GitHub CI #46438842655 회귀 226 PASS/2 SKIP·Django 검사·합성 HEAD/SHA 일치, 실제 격리 Cloudflare rollback 후 30/30 바이트 일치, 외부 unavailable 감지·합성 알림 원장 13/13; branch protection 저장 BLOCKED_USER_AUTH, 실제 schema rollback/Discord 알림 NOT_RUN) |
 | SP-11 | 비차단 클릭·정렬·수집 한계 | P2 전 필수 | STA-01~06, GAL-04~06, TBD-03/07/09 | NOT_RUN |
 | SP-12 | 자동 캡처 격리·자원 비용 | P2 전 필수 | IMG-01/03~05, SEC-04, TBD-05/08 | NOT_RUN |
 
@@ -291,9 +291,9 @@ spikes/
 | 10-C | 테스트 배포 후 공개면·동적 보호 요청·링크·삭제 smoke, 이전 코드로 롤백 및 호환되지 않는 스키마 후보 | 실제 경로 smoke 성공, 최신 안전 상태 유지, 호환성 불가 롤백 차단 및 점검 대응(SP-04/09) |
 | 10-D | 발행 실패/신규 신고/무료 한도 접근/백엔드 정지 합성 이벤트, Discord 알림 실패 및 반복 | 이벤트 누락 없이 기록, 중복 알림 제한, 전체 앱 OFF는 외부 감지 경로 검증 |
 
-**증거:** CI run ID, tested/deployed commit 및 digest, 실제 테스트 주소 응답, smoke·rollback 로그, 알림 증거(마스킹), 설정 검토. **실패 시:** 파이프라인 또는 공급자 변경, 안전한 롤백이 불가능하면 점검 후 전진 수정·복구 방법 검증. 실제 제품 P1 CI와 배포 결과는 별도 릴리스 체크리스트에 기록한다. **후속 ADR/문서:** 배포 구조 및 롤백, DEPLOYMENT, OPERATIONS. **IN_PROGRESS:** [SP-10 로컬 릴리스·롤백 15/15](../spikes/sp-10/RESULT.md), SHA-40/파일 SHA-256·필수 CI 검사 3개·스키마 호환·최신 차단 상태 게이트, HTTP 200→503→200, 직접 과거 URL 404. 전체 관련 SP-03/04/09/10 회귀 **223 PASS / 1 SKIP**(기존 Windows symlink 권한 제한). GitHub 합성 후보 생성은 아래 후속 실증을 참조하고, 운영 배포·비밀·알림·제품 CI는 NOT_RUN. [D-009](DECISIONS.md) PROPOSED.
+**증거:** CI run ID, tested/deployed commit 및 digest, 실제 테스트 주소 응답, smoke·rollback 로그, 알림 증거(마스킹), 설정 검토. **실패 시:** 파이프라인 또는 공급자 변경, 안전한 롤백이 불가능하면 점검 후 전진 수정·복구 방법 검증. 실제 제품 P1 CI와 배포 결과는 별도 릴리스 체크리스트에 기록한다. **후속 ADR/문서:** 배포 구조 및 롤백, DEPLOYMENT, OPERATIONS. **IN_PROGRESS:** [SP-10 결과](../spikes/sp-10/RESULT.md)에서 로컬 안전 릴리스·롤백, 최신 GitHub CI, Django 배포 검사, 실제 전용 Cloudflare production rollback과 외부 합성 감지까지 부분 검증했다. 로컬 SP-03/04/09/10 회귀 **233 PASS / 1 SKIP**, 외부 알림 후보 **13/13 PASS**. branch protection 저장·실제 provider schema rollback·durable monitor·Discord 실제 전달은 미완료다. [D-009](DECISIONS.md) PROPOSED.
 
-**GitHub 후속 실증:** [SP-10 GitHub Actions run #46432904950](../spikes/sp-10/evidence/github-actions-001/summary.md): HEAD bdcdb03의 실제 읽기 전용 CI 테스트 작업·합성 후보 생성 작업 모두 success, GitHub Ubuntu **222 PASS/2 SKIP**, 로컬 HTTP 리허설 **15/15 PASS**, 다운로드한 합성 아티팩트의 commit 및 파일 SHA-256이 GitHub 작업 로그와 일치. 실제 운영 배포, branch protection, 공급자 CI 우회, 안전한 외부 롤백과 모니터/알림은 여전히 NOT_RUN.
+**GitHub/Cloudflare 후속 실증:** [GitHub Actions run #46438842655](../spikes/sp-10/evidence/github-actions-002/summary.md)는 HEAD `d01a4aa`의 테스트·Django 배포 검사·합성 후보 job 모두 success, Ubuntu **226 PASS/2 SKIP**와 후보 digest 일치를 확인했다. [Cloudflare 실제 격리 rollback](../spikes/sp-10/evidence/cloud-release-001/summary.md)은 동일 안전 후보 두 production deployment의 rollback 뒤 canonical·두 고유 URL **30/30** 바이트 일치를 확인했다. [외부 감지 003](../spikes/sp-10/evidence/ops-monitor-003/summary.md)은 정상 200/정확 바이트와 unavailable deployment 404 및 합성 알림 중복/재시도 **13/13 PASS**. `main` protection 저장은 BLOCKED_USER_AUTH이고 공급자 직접 쓰기 우회·실제 schema rollback·전체 앱 OFF·Discord 실전 알림은 NOT_RUN이다.
 
 ## 5. P2 전에 수행할 확장 실험 (P1 공개 요건을 대체하지 않음)
 
@@ -417,4 +417,4 @@ P0의 안전 핵심 실패/미실행을 방치한 채 상세 설계를 최종 �
 | NOT_RUN | 5 |
 | BLOCKED | 0 |
 
-**현재 판정:** SP-01의 Render 자연 cold 01-C 제안 기준 FAIL을 유지한다. SP-02~07은 각 로컬·합성 범위 일부만 PASS이며, 실제 정적/CDN 차단, Discord OAuth·회원 확인, 공인 인터넷 egress·DNS/redirect, 예약 작업·운영 배포 등 필수 게이트는 미검증이다. SP-08~12 NOT_RUN. [SP-01](../spikes/sp-01/RESULT.md) · [SP-02](../spikes/sp-02/RESULT.md) · [SP-03](../spikes/sp-03/RESULT.md) · [SP-04](../spikes/sp-04/RESULT.md) · [SP-05](../spikes/sp-05/RESULT.md) · [SP-06](../spikes/sp-06/RESULT.md) · [SP-07](../spikes/sp-07/RESULT.md).
+**현재 판정:** SP-01의 Render 자연 cold 01-C 제안 기준 FAIL을 유지한다. SP-02~07·09·10은 각 로컬/격리 클라우드·합성 범위 일부만 PASS이며 실제 Discord OAuth·회원 확인, 공인 인터넷 egress 일부, 독립 오프호스트 백업, 보호 브랜치 확정, 실제 schema rollback·운영 알림 등 필수 게이트는 미완료다. SP-08·11·12는 NOT_RUN. [SP-01](../spikes/sp-01/RESULT.md) · [SP-02](../spikes/sp-02/RESULT.md) · [SP-03](../spikes/sp-03/RESULT.md) · [SP-04](../spikes/sp-04/RESULT.md) · [SP-05](../spikes/sp-05/RESULT.md) · [SP-06](../spikes/sp-06/RESULT.md) · [SP-07](../spikes/sp-07/RESULT.md) · [SP-09](../spikes/sp-09/RESULT.md) · [SP-10](../spikes/sp-10/RESULT.md).

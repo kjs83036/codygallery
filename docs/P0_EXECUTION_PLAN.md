@@ -103,13 +103,13 @@ flowchart TD
 | SP-01 | 최우선 | 중 | 4~8h | P0 | IN_PROGRESS |
 | SP-02 | 높음 | 중 | 4~8h | P0 | IN_PROGRESS (격리 PG17 8/8·outbox 연계 28/28 일부) |
 | SP-03 | 최우선 | 중상 | 5~10h | P0 | IN_PROGRESS (PG17 outbox→로컬 HTTP 28/28·공유 로컬 프로세스 경합 회귀 26/26) |
-| SP-04 | 최우선 | 상 | 6~12h | P0 | IN_PROGRESS (로컬 HTTP 경합 11/11, 기존 Pages 고유 URL 30회 읽기 전용 조회; 실제 CDN 삭제 BLOCKED_AUTH) |
-| SP-05 | 높음 | 중상 | 5~10h | P0 | IN_PROGRESS (합성 Origin 15/15) |
+| SP-04 | 최우선 | 상 | 6~12h | P0 | IN_PROGRESS (로컬 HTTP 경합 11/11, 실제 전용 Pages V1/V2·구 deployment/preview 제거·강화·Edge 검증 PASS; 타 PoP·정확한 제거 시간·원격 경합 미완료) |
+| SP-05 | 높음 | 중상 | 5~10h | P0 | IN_PROGRESS (합성 Origin 15/15, 로컬 HTTPS/Edge OAuth state·Origin/CSRF·세션 18/18; 실제 Discord 앱/가입 NOT_RUN) |
 | SP-06 | 높음 | 중 | 3~6h | P0 | IN_PROGRESS (오프라인 URL 46/46) |
 | SP-07 | 최우선 | 상 | 6~16h | P0 | IN_PROGRESS (AWS 직접 DNS·안전 redirect 28/28, 제어 DNS rebind·취소 26/26 일부, 로컬 자원 10/10·IPv4/IPv6·합성 DB 내부망 26/26·절대 HTTPS 302/사설 DNS 목적지 12/12; AWS 동일 자원 BLOCKED·공인 DNS/타 VPC 미검증) |
 | SP-08 | 보통 | 중 | 2~5h(축소) | P0/P1 | NOT_RUN |
 | SP-09 | 높음 | 상 | 5~10h | P0 | IN_PROGRESS (실제 합성 PG17 대용량 청크 암호화·복원 2회 각 13/13, 복구키 재래핑 19/19, Docker 읽기 역할 분리 8/8, AEAD 소형 묶음 14/14, checkpoint/경계 29/29 및 Windows 일회용 예약 복원 PASS; 실제 오프호스트 전송/복원 BLOCKED_TOOL_SAFETY, 영구 키·외부 ACL·DB/이미지 전체 원자 백업·지속 자동화/실 복구 NOT_RUN) |
-| SP-10 | 높음 | 중 | 3~6h(축소) | P0/P1 | IN_PROGRESS (합성 릴리스 SHA/CI/안전/스키마 게이트 42/42, 로컬 HTTP 롤백 15/15, 실제 GitHub Actions 필수 회귀 222 PASS/2 SKIP 및 합성 HEAD/아티팩트 SHA 일치; 운영 배포·브랜치 보호·실제 알림 NOT_RUN) |
+| SP-10 | 높음 | 중 | 3~6h(축소) | P0/P1 | IN_PROGRESS (GitHub CI #46438842655 226 PASS/2 SKIP·Django 검사·합성 HEAD/SHA 일치, 전용 Cloudflare 실제 rollback 후 30/30, 외부 unavailable 감지·합성 알림 13/13; branch protection 저장 BLOCKED_USER_AUTH, 실제 schema rollback·Discord 전달 NOT_RUN) |
 | SP-11 | 보통 | 중 | 4~8h | P2 전 | NOT_RUN |
 | SP-12 | 보통 | 상 | 6~12h | P2 전 | NOT_RUN |
 

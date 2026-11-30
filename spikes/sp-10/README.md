@@ -1,19 +1,21 @@
 # SP-10 — 합성 CI·불변 배포 후보·롤백 안전성 검증
 
 - 기준: [기술 검증 10-A~D](../../docs/TECHNICAL_VALIDATION.md), [P0 축소 실행계획](../../docs/P0_EXECUTION_PLAN.md), [SP-03 발행](../sp-03/RESULT.md), [SP-04 안전 차단](../sp-04/RESULT.md), [SP-09 복구](../sp-09/RESULT.md).
-- **IN_PROGRESS**: P0 합성 로컬 릴리스 게이트와 GitHub Actions 후보 생성만 구현한다. 실제 Cloudflare/AWS 배포, 운영 Django/Discord/Neon, 실제 데이터·키·환경변수, 비밀값 접근, live 롤백은 하지 않는다.
+- **IN_PROGRESS**: P0 합성 릴리스 게이트, 실제 GitHub Actions 후보 생성, 폐기 가능한 전용 Cloudflare Pages 프로젝트의 동일 안전 후보 production 배포·rollback까지 검증했다. 실제 제품/AWS 배포, 운영 Discord/Neon 데이터·키·비밀값, 실제 DB migration은 포함하지 않는다.
 
 ## 실험 구현
 
 - [release_gate.py](release_gate.py): 필수 CI 검사 3개(unit, security, safety) 중 실패·건너뜀·미실행이 있으면 후보 활성화 차단. 신뢰된 Git HEAD와 CI 영수증의 SHA-40, 산출물 SHA-256 및 파일 바이트 일치, 스키마 버전 범위·안전 sequence·차단 URL을 점검한다. 이전 활성본이 있으면 격리 폴더의 불변 아티팩트를 재확인한 뒤 **활성 포인터 한 파일만 원자 교체**한다. 이 구현은 **CI 영수증의 공급자 서명·진위를 자체 검증하지 않고 호출자가 검증해 제공했다는 전제**이므로 운영 배포 게이트가 아니다.
 - [run_rehearsal.py](run_rehearsal.py): 127.0.0.1 임시 HTTP 서버에서 새 아티팩트의 페이지·카탈로그·직접 과거 경로 접근을 smoke test하고, 차단 상태가 갱신되면 최신 버전이 올 때까지 503으로 유지한다. 실패/건너뛴 CI·잘못된 HEAD·오래된 안전 상태·비호환 스키마·점검 모드를 검증한다. **CI 영수증은 합성 값**, 차단 상태도 해당 프로세스 메모리로서 실제 영구 원장이나 CDN 통제가 아니다.
-- [GitHub 합성 CI](../../.github/workflows/sp10-synthetic-ci.yml): 리포지토리 읽기 전용 권한으로 SP-03/04/09/10 합성 회귀를 실행하며, **필수 테스트가 성공한 경우에만** [ci_candidate.py](ci_candidate.py)가 체크아웃 SHA에 결속한 합성 HTML/JSON/manifest를 만든다. 후보는 GitHub Actions artifact로 7일 보관하되 **Cloudflare/AWS로 배포하지 않는다**. 실제 CI 실행 여부/보안 브랜치 보호는 별도로 확인한다.
+- [GitHub 합성 CI](../../.github/workflows/sp10-synthetic-ci.yml): 리포지토리 읽기 전용 권한으로 Django `check --deploy`와 SP-03/04/09/10 합성 회귀를 실행하며, **필수 테스트가 성공한 경우에만** [ci_candidate.py](ci_candidate.py)가 체크아웃 SHA에 결속한 합성 HTML/JSON/manifest를 만든다. `pull_request`와 `merge_group`에서 동일 check를 만들 수 있게 했다. 워크플로 자체에는 Cloudflare/AWS deploy 명령이 없다.
+- [Cloudflare probe](cloud_pages_probe.py): `codygallery-sp10-*` 전용 프로젝트와 8자리 고유 deployment id만 허용하고, canonical/고유 URL의 실제 바이트를 로컬 검증 후보와 반복 대조한다. [cloud-release-001](evidence/cloud-release-001/summary.md)에서 실제 production rollback 후 30/30 PASS했다.
+- [운영 감지 후보](ops_monitor.py): canonical 또는 같은 SP-10 프로젝트의 8자리 deployment host만 허용하고 HTTPS 200+정확 바이트를 정상으로 판정한다. 합성 사건 원장은 첫 알림, 중복 억제, delivery 실패 backoff/retry, resolve 후 재발을 다룬다. [ops-monitor-003](evidence/ops-monitor-003/summary.md)에서 외부 200/404와 합성 사건 **13/13 PASS**했다.
 
 ## 운영 전 미충족
 
-- 10-A: [GitHub 원격 CI 실행·후보 ZIP 재검증](evidence/github-actions-001/summary.md)에서 run/커밋/합성 산출물 digest 일치를 확인했다. 단, 운영 배포 시스템의 보호 브랜치 필수 검사 강제/배포 차단, 공급자 자동 배포의 CI 우회 여부는 별도 검증이 필요하다.
-- 10-B: 실제 Django check --deploy, HTTPS/보안 설정·비밀 관리·Dependabot 도입 및 운영 환경 검증 미실행.
-- 10-C: 실제 폐기 가능한 Cloudflare/AWS 후보 환경에서 최신 안전 상태를 유지하는 배포·이전 배포/고유 URL·schema rollback·점검 복귀 실증 미실행. 로컬 합성 503은 실제 CDN의 과거 URL 차단 증거가 아니다.
-- 10-D: 외부에서 앱 OFF를 발견하는 모니터, Discord 알림 전달/중복·실패, 무료 한도 알림·사고 대응은 미실행.
+- 10-A: [GitHub 원격 CI 002](evidence/github-actions-002/summary.md)에서 최신 run/커밋/합성 산출물 digest 일치와 `merge_group` 지원을 확인했다. `main` 보호 규칙 저장은 GitHub 재인증 때문에 **BLOCKED_USER_AUTH**이고, 공급자 직접 쓰기 권한이 CI/안전 게이트를 우회하지 못하게 하는 권한 설계는 미완료다.
+- 10-B: Django `check --deploy`를 실제 CI에서 실행하고 운영형 합성 보안 설정을 회귀로 고정했다. 실제 커스텀 도메인의 HSTS 하위 도메인/preload, 공급자 비밀 저장소·Dependabot·제품 환경 검증은 미실행이다.
+- 10-C: [실제 격리 Cloudflare rollback](evidence/cloud-release-001/summary.md)에서 같은 최신 안전 후보 두 production deployment의 rollback과 사후 30/30 바이트 일치를 확인했다. 두 고유 URL은 rollback 후에도 공개되므로 SP-04 제거 게이트가 계속 필요하고, 오래된 안전 sequence/비호환 schema를 가진 실제 provider rollback 거부·실제 DB migration/rollback은 미실행이다.
+- 10-D: SP-10 전용 Pages의 정상 canonical과 unavailable deployment alias를 외부 probe가 구분했고 네 합성 사건의 알림 중복·재시도 후보 **13/13 PASS**. 실제 전체 앱 OFF, durable 원장/스케줄러, Discord 실제 전달·수신·실패·중복은 미실행이다.
 
 [실측 결과](RESULT.md), [검증 원시 로그](evidence/local-release-002/result.json).

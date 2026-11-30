@@ -123,3 +123,7 @@
 ## funnel-https-003/004 — 실제 Funnel HTTPS/TLS·접근 제한·공개 해제 실증 (2026-11-30)
 - 사용자가 `JSON editor`의 `funnel` 권한(`autogroup:member`, 전체 일반 구성원)과 DNS의 HTTPS Certificates를 활성화. HTTPS 비활성 상태에서 003은 합성 API 시작 PASS·Funnel **BLOCKED**, 이후 004는 합성 Django의 공개 HTTPS 연결/시스템 인증서·호스트명 검증/정상 200/무토큰·오토큰 403/미허용 404/POST 405/같은 HTTPS 주소에서 앱 재시작 복귀 **9/9 PASS**.
 - 004 종료 후 Funnel/Serve `{}`, 포트 18889 리스너 0, 동일 Windows 클라이언트에서 종료된 HTTPS 주소 접근 `ConnectionRefusedError` **PASS**. 정책 및 HTTPS 인증서 활성화 자체는 계정에 남으며, 실제 제품 공개가 아니다. 독립 외부망 클라이언트·장기 내구성·다른 PC로 이름 이전·OAuth/CSRF는 **NOT_RUN**. [증거](evidence/funnel-https-004/summary.md). D-004 **PROPOSED**, G-003/T-005 **IN_PROGRESS** 유지, Render 자연 cold FAIL 유지.
+
+## SP-10 연계 — Django 운영형 배포 설정 보강 (2026-11-30)
+- SP-01 합성 Django 설정에 Security/CSRF/X-Frame 미들웨어, HTTPS redirect, secure cookie, 1시간 HSTS와 cloud secret 품질 검증을 추가했다. `check --deploy` 기준 `security.W005/W021`만 실제 커스텀 도메인 범위 확정 전 의도적으로 보류한다.
+- SP-10 로컬 회귀에서 SP-01 **9/9 PASS**, GitHub Actions run `46438842655`의 Django 배포 설정 단계 success. 실제 운영 custom domain·비밀 저장소·HSTS preload는 **NOT_RUN**이며 [SP-10 결과](../sp-10/RESULT.md)가 해당 게이트의 기준이다.

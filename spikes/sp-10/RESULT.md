@@ -9,8 +9,23 @@
 - [로컬 CI 후보](evidence/local-ci-candidate-001/candidate.json): 실제 로컬 Git HEAD에 결속한 합성 아티팩트를 생성했다. 영수증 및 GitHub 서버측의 해당 커밋 테스트 결과를 증명하지 않으며 공개를 승인하지 않는다.
 - [실제 GitHub Actions 실행 #46432904950](evidence/github-actions-001/summary.md): **run completed/success**, SHA bdcdb03, 필수 테스트·합성 후보 작업 둘 다 성공. GitHub Ubuntu 단위 **222 PASS/2 SKIP**, 로컬 HTTP 리허설 **15/15 PASS**. 합성 candidate 아티팩트를 실제 내려받아 commit·파일 바이트/manifest SHA-256이 CI 작업 로그와 일치함을 확인했다. **실제 서비스 배포는 하지 않았다.**
 
+## github-actions-002 / cloud-release-001 — 필수 CI 보강·Django 운영형 보안·실제 격리 rollback (2026-11-30 KST)
+
+- [GitHub Actions 002](evidence/github-actions-002/summary.md): HEAD `d01a4aa`의 run **#46438842655 completed/success**. `필수 합성 테스트`와 `합성 후보 생성 (배포하지 않음)` 모두 success, GitHub Ubuntu 회귀 **226 PASS / 2 SKIP**, HTTP 릴리스 리허설 **15/15 PASS**. 내려받은 후보 ZIP과 같은 HEAD에서 재생성한 `index.html`/`catalog.json`/manifest 바이트 및 digest가 일치했다.
+- CI workflow에 `merge_group`을 추가하고 필수 테스트 안에서 SP-01 Django `check --deploy`를 실행한다. 운영형 합성 설정은 Security/CSRF/X-Frame 미들웨어, HTTPS redirect, secure cookie, 1시간 HSTS와 강화된 secret key 입력 검증을 사용한다. 실제 커스텀 도메인의 모든 하위 도메인 HTTPS가 확정되기 전 `security.W005/W021`만 명시적으로 보류하며 그 외 보안 경고는 회귀에서 거부한다.
+- 로컬 Windows 최종 검증: SP-10 **52 PASS**, SP-01 **9 PASS**, SP-03/04/09/10 통합 **233 PASS / 1 SKIP**, compileall PASS.
+- [Cloudflare 실제 격리 rollback](evidence/cloud-release-001/summary.md): 신규 `codygallery-sp10-20261130a`에 같은 검증 후보를 production으로 두 번 배포하고 두 번째→첫 번째 실제 rollback 실행. 초기 고유 URL TLS 준비 실패를 보존했고, rollback 후 canonical·두 고유 URL × 두 파일 × 5회 **30/30 HTTP 200·바이트 일치 PASS**. 두 고유 URL이 계속 접근 가능하므로 rollback은 긴급 제거를 대신하지 않는다.
+- GitHub `main` 보호 규칙 폼에는 PR 필수·최신 branch·두 required check(`필수 합성 테스트`, `합성 후보 생성 (배포하지 않음)`)·bypass 금지를 구성했으나 저장 시 `Confirm access` 재인증이 필요해 **BLOCKED_USER_AUTH**다. 저장 완료로 판정하지 않는다.
+
+## ops-monitor-001~003 — 외부 실패 감지·알림 중복/재시도 후보 (2026-11-30 KST)
+
+- [최종 003](evidence/ops-monitor-003/summary.md): SP-10 전용 Pages canonical 정상 응답과 존재하지 않는 같은 프로젝트 deployment alias의 외부 404를 구분하고, 발행 실패/신규 신고/무료 한도 접근/backend down 네 합성 사건의 첫 알림·중복 억제·delivery 실패 backoff/retry·resolve 후 재발을 **13/13 PASS**했다.
+- 최초 [001](evidence/ops-monitor-001/result.json)은 `/index.html` 308 정규화와 미등록 path의 SPA 200 fallback 때문에 **11/13 PASS, 2 FAIL**. 실패를 보존하고 외부 probe 조건을 공급자 실제 동작에 맞게 수정했다.
+- **PARTIAL PASS:** 외부에서 unavailable deployment를 감지하는 경로와 합성 알림 원장은 검증했지만 실제 전체 앱 OFF, durable 원장/스케줄러, Discord 실제 전달·수신·실패·중복은 미실행이다.
+
 ## 게이트
 
-- **PARTIAL PASS:** P0 합성 10-A는 실제 GitHub CI 필수 테스트와 정확한 HEAD/합성 산출물 SHA 결속까지 확인, 10-C는 로컬 릴리스·롤백 안전성 및 일회용 HTTP smoke만 통과.
-- **NOT_RUN:** 운영 배포 시스템이 GitHub 성공 run을 강제하는 경로·branch protection, 실제 Cloudflare/AWS 배포·DB migration·rollback, Django 설정/HTTPS/비밀·Dependabot, 외부 모니터/Discord 경보/중복 제한, 실제 제품 E2E.
+- **PARTIAL PASS:** 10-A는 실제 GitHub CI와 정확한 HEAD/합성 산출물 SHA 결속, `merge_group`, Django 배포 설정 검사까지 확인했고 10-C는 로컬 안전 rollback과 실제 격리 Cloudflare production rollback까지 통과했다. 실제 provider rollback은 동일 안전 후보끼리만 검증했다.
+- **NOT_RUN:** GitHub 보호 규칙 저장 완료, provider가 CI/안전 게이트 우회를 구조적으로 막는 권한 경계, 실제 AWS 배포 rollback·DB migration/schema rollback, 실제 비밀 저장소·Dependabot, 실제 전체 앱 OFF 감지와 durable 모니터 운영, Discord 실제 전달·수신·실패·중복, 실제 제품 E2E.
+- **BLOCKED_USER_AUTH:** `main` 보호 규칙 저장은 GitHub `Confirm access` 재인증 필요.
 - **BLOCKED:** SP-09 오프호스트 데이터 복구·실제 안전 원장 분리는 미완료; 해당 항목을 우회해 공개할 수 없다. 최종 P1 공개 게이트는 계속 보류한다.

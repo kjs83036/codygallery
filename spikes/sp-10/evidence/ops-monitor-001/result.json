@@ -1,0 +1,76 @@
+{
+  "started_at_utc": "2026-11-30T14:37:54.729689+00:00",
+  "scope": "SP-10 synthetic alert ledger + external owned Pages probe; no Discord delivery",
+  "external_healthy_probe": {
+    "url": "https://codygallery-sp10-20261130a.pages.dev/index.html",
+    "healthy": false,
+    "status": 308,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reason": "http_status"
+  },
+  "external_failure_probe": {
+    "url": "https://codygallery-sp10-20261130a.pages.dev/__sp10-monitor-missing__",
+    "healthy": true,
+    "status": 200,
+    "sha256": "1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd",
+    "reason": "ok"
+  },
+  "checks": [
+    {
+      "case": "backend_down_first_notifies",
+      "pass": true
+    },
+    {
+      "case": "failed_delivery_backoff",
+      "pass": true
+    },
+    {
+      "case": "failed_delivery_retries",
+      "pass": true
+    },
+    {
+      "case": "backend_down_duplicate_suppressed",
+      "pass": true
+    },
+    {
+      "case": "free_limit_near_first_notifies",
+      "pass": true
+    },
+    {
+      "case": "free_limit_near_duplicate_suppressed",
+      "pass": true
+    },
+    {
+      "case": "publish_failed_first_notifies",
+      "pass": true
+    },
+    {
+      "case": "publish_failed_duplicate_suppressed",
+      "pass": true
+    },
+    {
+      "case": "report_created_first_notifies",
+      "pass": true
+    },
+    {
+      "case": "report_created_duplicate_suppressed",
+      "pass": true
+    },
+    {
+      "case": "resolved_backend_recurrence_notifies",
+      "pass": true
+    },
+    {
+      "case": "external_expected_content_up",
+      "pass": false
+    },
+    {
+      "case": "external_missing_path_detected",
+      "pass": false
+    }
+  ],
+  "actual_discord_delivery": false,
+  "actual_full_app_shutdown": false,
+  "status": "FAIL",
+  "completed_at_utc": "2026-11-30T14:37:54.729689+00:00"
+}
