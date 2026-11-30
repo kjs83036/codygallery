@@ -1,10 +1,10 @@
 # 다음 세션 인계 — 코디갤러리
 - 기준: 2026-11-30 KST. 시작 시 `AGENTS.md`와 `git status --short --branch`, `git rev-parse HEAD`, 최근 로그를 확인한다.
-- 브랜치 스냅샷: feat/sp-01-cloud-spike. 이번 SP-09 백업/복구 착수 전 확인된 커밋 e078b68; 이후 HEAD는 실제 Git에서 조회한다.
-- 목표: `G-002/T-002~004` 및 `G-003/T-005` **IN_PROGRESS**, `T-001` DONE, `T-006` PLANNED. `D-003` AWS→로컬 경로 ACCEPTED, `D-004` 무도메인 HTTPS 후보 PROPOSED.
+- 브랜치 스냅샷: feat/sp-01-cloud-spike. 마지막 SP-09 경계 원시 증거·코드 기준 커밋 **9a7f635**; 인계 문서 자체를 포함한 현재 HEAD는 매 세션 `git rev-parse HEAD`로 다시 확인한다.
+- 목표: `G-002/T-002~004` 및 `G-003/T-005` **IN_PROGRESS**, `T-001` DONE, `T-006` PLANNED. `D-003` AWS→로컬 경로 ACCEPTED, `D-004` 무도메인 HTTPS 후보 PROPOSED, `D-005` DB-이미지 스냅샷 결속 후보 PROPOSED.
 
 ## 확인된 증거
-- [SP-09 합성 PostgreSQL17·이미지 백업/복구](../spikes/sp-09/evidence/local-recovery-002/summary.md): 새 이름 지정 Docker 볼륨·내부망에서 DB 5건/이미지 5개 백업 → 다른 PG로 과거 백업 복원 → 최신 HMAC 안전 기록 적용 전 공개 거부 → 숨김/삭제/계정 삭제/URL 차단 후 공개 후보 작품 1·이미지 1만 생성. **001/002 각 26/26 PASS**, 볼륨·네트워크 잔존 0. 가상 7일 보관, 손상·누락/지연 안전 기록 fail-close, 합성 복원 1.141초. **운영 외부 백업·일별/월별 자동화·실제 보관·정책·운영 복구 NOT_RUN**. [실험 상태/런북](../spikes/sp-09/RESULT.md).
+- [SP-09 합성 PostgreSQL17·이미지 백업/복구](../spikes/sp-09/RESULT.md): 기존 001/002 각 26/26, `image_sha256` 결속 강화 후 [003](../spikes/sp-09/evidence/local-recovery-003/result.json) **26/26 PASS**. [백업 경합·장애·보관 경계 003](../spikes/sp-09/evidence/boundary-local-003/summary.md) **29/29 PASS**: 실제 PG exported snapshot 중 writer 변경과 라이브 이미지 버전 혼합 거부, 로컬 저장소 권한/용량 장애 주입·실제 read-only mount 거부, 과거 복원 후 안전 기록 재적용, 가상 보관 17→12 및 윤년 기간 확인. 첫 001 25/27 FAIL은 이름 검증 문제로 기록 보존, 수정 뒤 002 27/27 PASS. 단위 **34/34**, 임시 Docker 잔존 0. **오프호스트 저장소·실제 ACL/키·자동화·장기 보관·정책·운영 복구 NOT_RUN**.
 - [SP-07 실제 절대 HTTPS redirect](../spikes/sp-07/evidence/absolute-local-001/summary.md): 별도 소유 Cloudflare preview 실제 302 Location → 기존 V2 HTTPS 정상 2 hop·SHA 일치, 두 번째 목적지의 통제된 사설 DNS 주소는 재검증에서 연결 전 차단. Docker canary 비허용 GET 0, **12/12 PASS**. 이번 preview만 삭제한 뒤 별칭/고유 URL 404, 기존 V2 200/SHA 동일. AWS 기존 앱 read-only healthz 200, 추가 자원 없음.
 - [SP-07 IPv4/IPv6·합성 DB 로컬 내부망](../spikes/sp-07/evidence/ipv6-internal-003/summary.md): Docker Desktop 별도 internal/IPv6 브리지 2개, HTTP IPv4·IPv6와 합성 TCP 5432 양성 대조 3건 및 다른 내부망의 직접 TCP 9건 전부 거부. **003 최종 26/26 PASS**, canary HTTP 정상 GET 2·합성 DB 정상 연결 1 외 비허용 수신 0, 임시 리소스 0. 이전 001 20/20·002 25/25 결과 보존. AWS는 기존 앱/네트워크를 읽기 전용 확인하고 healthz 200; 운영 네트워크 변경 없음.
 - [SP-07 제어 DNS 재바인딩·취소](../spikes/sp-07/evidence/aws-rebind-001/summary.md): 기존 서울 EC2 자체 UDP DNS의 **공인→사설 답변 변경**을 실제 소유 HTTPS 302 후 재조회해 **26/26 PASS**. canary 비허용 GET 0, 자체 작업 강제 종료 시 컨테이너/PID 소멸, 기존 앱 healthz 200. 실험용 Cloudflare preview 삭제 뒤 별칭·고유 URL 404, 기존 V2 200/SHA 일치. [로컬 Linux 시간·본문·동시성](../spikes/sp-07/evidence/limits-local-002/summary.md) 최종 **10/10 PASS**. **AWS 동일 제한 실행은 도구 보안 통제로 BLOCKED**이며 원격 임시 소스 정리됨.
@@ -20,7 +20,7 @@
 - AWS: [aws-005](../spikes/sp-01/evidence/aws-005/summary.md)/[aws-006](../spikes/sp-01/evidence/aws-006/summary.md) — 서울 EC2 1대·암호화 gp3, 월 예상 결제 USD 0.00, 예산 경보 정상. Free Plan 2027-02-25 19:22 KST 종료, **2027-02-11 이전 완료 목표**. 월말 확정 청구/크레딧 변동 NOT_RUN.
 
 ## 다음 3개 행동
-1. **SP-09 후속 우선:** [합성 DB+이미지 복원 26/26](../spikes/sp-09/evidence/local-recovery-002/summary.md) 이후 백업 중 DB/이미지 경합, 접근 권한·외부 저장소 장애, 확정 기간별 클릭/신고/로그/감사 수명 및 실제 반복 자동화가 필요. 외부 저장소·권한·키의 신뢰된 최신 sequence 선택 전 운영 적용 금지. 소유한 격리 스토리지·데이터만 사용.
+1. **SP-09 다음 우선:** 합성 경합·로컬 장애·가상 보관 경계 [29/29](../spikes/sp-09/evidence/boundary-local-003/summary.md) 이후 **서버 외 소유·격리 백업 저장소의 실제 권한/암호화·단절 복구, 일별 자동 실행·누락 알림·실제 7일 보관 및 월간 다른 장치 복원** 실증. 외부 저장소·키·신뢰된 최신 안전 sequence 구성과 소유권부터 확인. 새 유료 리소스/카드 등록·기존 운영 DB 쓰기 금지. 클릭/신고/오류/감사 기간의 가상 SQL 증거는 확보했지만 TBD-07 최종 정책과 실제 시간 경과·스케줄러는 남아 있다.
 2. SP-07 07-B/C/D/E/F·06-D: [AWS 제어 DNS 재바인딩 26/26](../spikes/sp-07/evidence/aws-rebind-001/summary.md), [로컬 IPv4/IPv6·합성 DB 26/26](../spikes/sp-07/evidence/ipv6-internal-003/summary.md), [실제 절대 HTTPS 302 + 합성 사설 DNS 목적지 12/12](../spikes/sp-07/evidence/absolute-local-001/summary.md) 이후에도 **공인 권한 DNS A/AAAA·캐시, 사설 주소 리터럴을 직접 보내는 실제 HTTP redirect, 다른 AWS VPC/metadata/IPv6 방화벽, 운영 권한·DB 통합** 미완료. [Linux 10초/1MiB/동시성 10/10](../spikes/sp-07/evidence/limits-local-002/summary.md)의 **AWS 동일 실행은 도구 보안 통제로 BLOCKED**이며 우회 금지. 운영 URL 검사 공개 금지.
 3. SP-05: 소유권이 확인된 Discord 테스트 앱·서버·가입/비가입 계정을 확보하면 실제 OAuth/가입·탈퇴/장애 및 콜백/Funnel을 검증. 미확보면 **BLOCKED_TEST_APP**이며 운영 계정/학생 데이터/실제 비밀 사용 금지. SP-04는 [cdn-live-001](../spikes/sp-04/evidence/cdn-live-001/summary.md)의 타 PoP·정확한 제거 시간·경합/정책 후속. T-005: 실제 이전 예정 보유 PC의 CPU/RAM/디스크/전원/UPS/WAN·CGNAT·HTTPS/FQDN·백업/단일 writer 리허설. AWS 최종 비용은 무료 Bills UI로 검증. **기존 `codygallery-sp01`과 실험 V2 보존**.
 
