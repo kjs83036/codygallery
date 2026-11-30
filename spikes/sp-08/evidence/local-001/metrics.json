@@ -1,0 +1,193 @@
+{
+  "run_at_utc": "2026-11-30T16:26:59.386094+00:00",
+  "environment": {
+    "python": "3.11.3",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "pillow": "9.5.0",
+    "webp_supported": true
+  },
+  "fixture": "deterministic RGB 960x540, 합성 규칙",
+  "metrics": [
+    {
+      "format": "JPEG",
+      "source_sha256": "9d457e2d86639f8d9488b1d72fd61afa6fa89f042e4171073929f3fdd2271f02",
+      "source_bytes": 231798,
+      "target": [
+        640,
+        360
+      ],
+      "quality": 70,
+      "output_sha256": "5e530e7784c0b6e758e5f79a3b87040b9622c7577917bada6e588cb6120e81e6",
+      "output_bytes": 99012,
+      "cpu_ms": 234.375,
+      "wall_ms": 266.765,
+      "python_heap_peak_bytes": 2812876
+    },
+    {
+      "format": "JPEG",
+      "source_sha256": "9d457e2d86639f8d9488b1d72fd61afa6fa89f042e4171073929f3fdd2271f02",
+      "source_bytes": 231798,
+      "target": [
+        640,
+        360
+      ],
+      "quality": 85,
+      "output_sha256": "e247e04754a5a877980037de56e274fb909ef9d9e058981233a2afc687f6322d",
+      "output_bytes": 132462,
+      "cpu_ms": 62.5,
+      "wall_ms": 59.475,
+      "python_heap_peak_bytes": 1390962
+    },
+    {
+      "format": "JPEG",
+      "source_sha256": "9d457e2d86639f8d9488b1d72fd61afa6fa89f042e4171073929f3fdd2271f02",
+      "source_bytes": 231798,
+      "target": [
+        960,
+        540
+      ],
+      "quality": 70,
+      "output_sha256": "0cfa9fbdaafdfca864e0eedef54425bb396faa206b001e77ab4a92ff7374bdca",
+      "output_bytes": 201550,
+      "cpu_ms": 78.125,
+      "wall_ms": 90.528,
+      "python_heap_peak_bytes": 3120392
+    },
+    {
+      "format": "JPEG",
+      "source_sha256": "9d457e2d86639f8d9488b1d72fd61afa6fa89f042e4171073929f3fdd2271f02",
+      "source_bytes": 231798,
+      "target": [
+        960,
+        540
+      ],
+      "quality": 85,
+      "output_sha256": "5977e71bc10dd0549bc77db825f6abb3ebf111e4a531aae0349e66753680e027",
+      "output_bytes": 268778,
+      "cpu_ms": 109.375,
+      "wall_ms": 100.316,
+      "python_heap_peak_bytes": 3120296
+    },
+    {
+      "format": "PNG",
+      "source_sha256": "04fa7107b61352aa306574cd0a3f300910f667792905dd9c3b4193106f5b8fab",
+      "source_bytes": 290884,
+      "target": [
+        640,
+        360
+      ],
+      "quality": 70,
+      "output_sha256": "e11ec6601c06a517f04543b23a32176f2b135db6fdd12ea36e9f39e93a7006b7",
+      "output_bytes": 101530,
+      "cpu_ms": 46.875,
+      "wall_ms": 61.028,
+      "python_heap_peak_bytes": 1387957
+    },
+    {
+      "format": "PNG",
+      "source_sha256": "04fa7107b61352aa306574cd0a3f300910f667792905dd9c3b4193106f5b8fab",
+      "source_bytes": 290884,
+      "target": [
+        640,
+        360
+      ],
+      "quality": 85,
+      "output_sha256": "1b5b70926c4f89dbf9484f715da6dd4852a384b51484406d84bceb931c31c3fb",
+      "output_bytes": 134220,
+      "cpu_ms": 78.125,
+      "wall_ms": 66.79,
+      "python_heap_peak_bytes": 1387749
+    },
+    {
+      "format": "PNG",
+      "source_sha256": "04fa7107b61352aa306574cd0a3f300910f667792905dd9c3b4193106f5b8fab",
+      "source_bytes": 290884,
+      "target": [
+        960,
+        540
+      ],
+      "quality": 70,
+      "output_sha256": "aca31957ac8d16334ce09b4b3ccfd3fec234f6ae04c2348f1b848f97da7a25ca",
+      "output_bytes": 209140,
+      "cpu_ms": 93.75,
+      "wall_ms": 97.59,
+      "python_heap_peak_bytes": 3117367
+    },
+    {
+      "format": "PNG",
+      "source_sha256": "04fa7107b61352aa306574cd0a3f300910f667792905dd9c3b4193106f5b8fab",
+      "source_bytes": 290884,
+      "target": [
+        960,
+        540
+      ],
+      "quality": 85,
+      "output_sha256": "0b1e12231d1edc0875cb1e1d4fa614990499e32a599746dccbd4352413e64446",
+      "output_bytes": 285154,
+      "cpu_ms": 109.375,
+      "wall_ms": 109.3,
+      "python_heap_peak_bytes": 3117319
+    },
+    {
+      "format": "WEBP",
+      "source_sha256": "19e195363660b310d3a77189665e073ebd9a358116ec661bb99003c0d0ca773f",
+      "source_bytes": 250206,
+      "target": [
+        640,
+        360
+      ],
+      "quality": 70,
+      "output_sha256": "0f531994c09a43a04a8ed72bb747b767c9e11a8aace413949a675b69a24d0aa3",
+      "output_bytes": 97754,
+      "cpu_ms": 93.75,
+      "wall_ms": 84.944,
+      "python_heap_peak_bytes": 2216218
+    },
+    {
+      "format": "WEBP",
+      "source_sha256": "19e195363660b310d3a77189665e073ebd9a358116ec661bb99003c0d0ca773f",
+      "source_bytes": 250206,
+      "target": [
+        640,
+        360
+      ],
+      "quality": 85,
+      "output_sha256": "00f06d1bb0fa4174688936bb95da5aed4bfb3eb1d1f6966da7e53f614aa63d53",
+      "output_bytes": 130854,
+      "cpu_ms": 78.125,
+      "wall_ms": 79.519,
+      "python_heap_peak_bytes": 2214605
+    },
+    {
+      "format": "WEBP",
+      "source_sha256": "19e195363660b310d3a77189665e073ebd9a358116ec661bb99003c0d0ca773f",
+      "source_bytes": 250206,
+      "target": [
+        960,
+        540
+      ],
+      "quality": 70,
+      "output_sha256": "8b43b9417a0de13d8edcaf391e78c8eb881a48f86bb1bc168790481ed0421d20",
+      "output_bytes": 202176,
+      "cpu_ms": 109.375,
+      "wall_ms": 110.632,
+      "python_heap_peak_bytes": 3117211
+    },
+    {
+      "format": "WEBP",
+      "source_sha256": "19e195363660b310d3a77189665e073ebd9a358116ec661bb99003c0d0ca773f",
+      "source_bytes": 250206,
+      "target": [
+        960,
+        540
+      ],
+      "quality": 85,
+      "output_sha256": "cbb846e9c72a620b8eb637215ea773833c7a3647d741b20d9f21b68498a92d4d",
+      "output_bytes": 260176,
+      "cpu_ms": 125.0,
+      "wall_ms": 117.922,
+      "python_heap_peak_bytes": 3117195
+    }
+  ],
+  "memory_note": "tracemalloc은 Python heap만 측정하며 Pillow 네이티브 메모리 제외"
+}

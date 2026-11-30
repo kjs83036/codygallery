@@ -58,8 +58,14 @@
 - **후속 게이트:** CI용 토큰 발급과 최소 Pages 권한 부여는 완료. [PR 리뷰 게이트 002](evidence/pr-review-gate-002/summary.md)에서 1인 개발 규칙에 맞춰 승인 리뷰 요구 **1→0**만 변경하고 필수 CI 두 개와 관리자 보호 유지 PASS. [PR #1](https://github.com/kjs83036/codygallery/pull/1)은 HEAD `debc493` push/PR CI 모두 PASS 및 `mergeStateStatus=CLEAN`으로 리뷰 차단 해소. `main` 병합과 수동 Pages 배포는 **NOT_RUN**. 기존 사람/로컬 Pages Write가 남아 있어 `CI 전용만 가능`이라는 강제 보증은 불가하며 [provider-bypass-001](evidence/provider-bypass-001/summary.md)의 FAIL 유지.
 - Cloudflare 실계정: 계정 범위 `Pages Write` 토큰 1개(2027-03-01 만료), 기존 Wrangler OAuth `pages (write)`, 기존 실험 Pages 프로젝트 4개 그대로. 계정 추가나 실험 프로젝트 삭제·배포는 이번 작업에서 실행하지 않았다.
 
+## main-ci-deploy-001 — 보호된 main 병합·실제 CI·승인 배포 사전 검증 (2026-12-01 KST)
+
+- [PR #1](https://github.com/kjs83036/codygallery/pull/1)을 `main`에 병합해 커밋 `cd589c2b1b8c657c4796ea635d042c6e05a30714` 확정. 브랜치 보호와 required check 유지 확인.
+- [실제 main push CI #46461847934](https://github.com/kjs83036/codygallery/actions/runs/46461847934)의 필수 두 작업 모두 success. [배포 workflow #46462087236](https://github.com/kjs83036/codygallery/actions/runs/46462087236)의 `preflight` success, `deploy`는 **사용자 Environment 승인을 기다리는 waiting**. [증거](evidence/main-ci-deploy-001/summary.md).
+- 로컬 SP-03/04/09/10 **248 PASS / 1 SKIP**, SP-01 **9 PASS**, SP-10 compileall PASS. **Cloudflare 실제 CI 배포 및 배포 후 원격 바이트 확인 BLOCKED_USER_APPROVAL/NOT_RUN**.
+
 ## 게이트
 
 - **PARTIAL PASS:** 10-A는 실제 GitHub CI와 정확한 HEAD/합성 산출물 SHA 결속, `merge_group`, Django 배포 설정 검사까지 확인했고 10-C는 로컬 안전 rollback과 실제 격리 Cloudflare production rollback까지 통과했다. 실제 provider rollback은 동일 안전 후보끼리만 검증했다.
-- **NOT_RUN:** provider 직접 쓰기 권한을 CI 전용 경로로 제한하는 실제 권한 변경, 실제 AWS 배포 rollback, 제품 Django migration/운영 DB schema rollback, 실제 비밀 저장소·Dependabot, 실제 전체 앱 OFF 감지와 durable 모니터 운영, Discord 실제 전달·수신·실패·중복, 실제 제품 E2E.
+- **NOT_RUN:** provider 직접 쓰기 권한을 CI 전용 경로로 제한하는 실제 권한 변경, 실제 AWS 배포 rollback, 제품 Django migration/운영 DB schema rollback, 실제 비밀 저장소·Dependabot의 원격 PR 동작, 실제 전체 앱 OFF 감지와 durable 모니터 운영, Discord 실제 전달·수신·실패·중복, 실제 제품 E2E.
 - **BLOCKED:** SP-09 오프호스트 데이터 복구·실제 안전 원장 분리는 미완료; 해당 항목을 우회해 공개할 수 없다. 최종 P1 공개 게이트는 계속 보류한다.

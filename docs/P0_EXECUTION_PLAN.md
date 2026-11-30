@@ -4,7 +4,7 @@
 - 기준일: 2026-11-29
 - 저장 위치: `docs/P0_EXECUTION_PLAN.md`
 - 기준선: 기획 인터뷰 v1.1, 요구사항 v1.1, 심층 리서치, ARCHITECTURE.md v0.1, TECHNICAL_VALIDATION.md v0.1
-- 현재 상태(2026-11-30): P0-00 DONE, **SP-01~07 IN_PROGRESS**, SP-08~12 NOT_RUN. SP-01의 Cloudflare Pages·Render Free·Neon Free·AWS/Tailscale 실측은 [`SP-01 RESULT`](../spikes/sp-01/RESULT.md), SP-02~07의 일부 로컬 합성 검증은 각 [`spikes/`](../spikes/) 결과를 따른다. 최신 우선순위는 [`NEXT_SESSION.md`](NEXT_SESSION.md).
+- 현재 상태(2026-12-01): P0-00 DONE, **SP-01~10 IN_PROGRESS**, SP-11~12 NOT_RUN. SP-01의 Cloudflare Pages·Render Free·Neon Free·AWS/Tailscale 실측은 [`SP-01 RESULT`](../spikes/sp-01/RESULT.md), SP-02~10의 부분 합성·원격 증거는 각 [`spikes/`](../spikes/) 결과를 따른다. 최신 우선순위는 [`NEXT_SESSION.md`](NEXT_SESSION.md).
 - 이 파일은 실행 전략을 재구성한 Markdown이며 기존 기술 검증 계획서의 케이스·합격 기준을 대체하지 않는다. 최초 작성 시점의 공급자 정책과 실행 가정은 이후 [`spikes/sp-01/POLICIES.md`](../spikes/sp-01/POLICIES.md)에서 별도 검증했다.
 
 ## 1. 검토 결과 및 결정 경계
@@ -107,9 +107,9 @@ flowchart TD
 | SP-05 | 높음 | 중상 | 5~10h | P0 | IN_PROGRESS (합성 Origin 15/15, 로컬 HTTPS/Edge OAuth state·Origin/CSRF·세션 18/18; 실제 Discord 앱/가입 NOT_RUN) |
 | SP-06 | 높음 | 중 | 3~6h | P0 | IN_PROGRESS (오프라인 URL 46/46) |
 | SP-07 | 최우선 | 상 | 6~16h | P0 | IN_PROGRESS (AWS 직접 DNS·안전 redirect 28/28, 제어 DNS rebind·취소 26/26 일부, 로컬 자원 10/10·IPv4/IPv6·합성 DB 내부망 26/26·절대 HTTPS 302/사설 DNS 목적지 12/12; AWS 동일 자원 BLOCKED·공인 DNS/타 VPC 미검증) |
-| SP-08 | 보통 | 중 | 2~5h(축소) | P0/P1 | NOT_RUN |
+| SP-08 | 보통 | 중 | 2~5h(축소) | P0/P1 | IN_PROGRESS (합성 이미지 12/12·Python 3.12/Pillow 12.3 12/12·Edge 14/14 PASS, 4/3/1열·16:9 및 이미지 크기/CPU 계측; 실제 서버·스토리지·CDN 복구·광범위 접근성 NOT_RUN) |
 | SP-09 | 높음 | 상 | 5~10h | P0 | IN_PROGRESS (실제 합성 PG17 대용량 청크 암호화·복원 2회 각 13/13, 복구키 재래핑 19/19, Docker 읽기 역할 분리 8/8, AEAD 소형 묶음 14/14, checkpoint/경계 29/29 및 Windows 일회용 예약 복원 PASS; 실제 오프호스트 전송/복원 BLOCKED_TOOL_SAFETY, 영구 키·외부 ACL·DB/이미지 전체 원자 백업·지속 자동화/실 복구 NOT_RUN) |
-| SP-10 | 높음 | 중 | 3~6h(축소) | P0/P1 | IN_PROGRESS (GitHub CI/`main` 보호·두 required Actions check PASS, Cloudflare 실제 rollback 30/30, 합성 PG17 schema migration/rollback 13/13, 외부 감지·합성 알림 13/13; provider 직접 Pages Write 우회 **FAIL**, 실제 권한 제한·제품 migration·Discord 전달 미완료) |
+| SP-10 | 높음 | 중 | 3~6h(축소) | P0/P1 | IN_PROGRESS (PR #1 보호된 `main` 병합, 새 push CI 필수 두 작업·승인형 배포 preflight PASS, Environment 승인 **BLOCKED**. Cloudflare 기존 rollback 30/30·합성 schema migration/rollback 13/13·알림 13/13 PASS. provider 직접 Pages Write 우회 **FAIL**, 실제 원격 CI 업로드·제품 migration·Discord 전달 미완료) |
 | SP-11 | 보통 | 중 | 4~8h | P2 전 | NOT_RUN |
 | SP-12 | 보통 | 상 | 6~12h | P2 전 | NOT_RUN |
 

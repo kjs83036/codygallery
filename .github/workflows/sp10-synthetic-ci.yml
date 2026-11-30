@@ -34,6 +34,7 @@ jobs:
           python -m pip install --disable-pip-version-check pytest==9.2.0
           python -m pip install --disable-pip-version-check -r spikes/sp-01/requirements.txt
           python -m pip install --disable-pip-version-check -r spikes/sp-09/requirements-crypto.txt
+          python -m pip install --disable-pip-version-check -r spikes/sp-08/requirements.txt
           python -m pip check
       - name: Django 운영형 배포 설정 검사
         env:
@@ -42,10 +43,10 @@ jobs:
           ALLOWED_HOSTS: gallery.example.invalid
           DATABASE_URL: postgresql://sp10:synthetic@127.0.0.1:5432/sp10?sslmode=require
         run: python spikes/sp-01/app/manage.py check --deploy
-      - name: SP03/04/09/10 필수 회귀
+      - name: SP03/04/08/09/10 필수 회귀
         run: |
-          python -m pytest spikes/sp-03/tests spikes/sp-04/tests spikes/sp-09/tests spikes/sp-10/tests -q
-          python -m compileall -q spikes/sp-03 spikes/sp-04 spikes/sp-09 spikes/sp-10
+          python -m pytest spikes/sp-03/tests spikes/sp-04/tests spikes/sp-08/tests spikes/sp-09/tests spikes/sp-10/tests -q
+          python -m compileall -q spikes/sp-03 spikes/sp-04 spikes/sp-08 spikes/sp-09 spikes/sp-10
       - name: 격리 HTTP 릴리스·실패/롤백 리허설
         run: |
           python spikes/sp-10/run_rehearsal.py --output sp10-ci-rehearsal/result.json
