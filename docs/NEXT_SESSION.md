@@ -13,6 +13,7 @@
 - [main 보호 규칙](../spikes/sp-10/evidence/branch-protection-001/summary.md): 사용자 재인증 후 규칙 생성 완료. 일반 branch API에서 `protected=true`; `필수 합성 테스트`, `합성 후보 생성 (배포하지 않음)` 두 required GitHub Actions check가 `enforcement_level=everyone`으로 적용됨을 확인했다.
 - [SP-10 CI 전용 Pages](../spikes/sp-10/CI_PAGES_ACCESS.md): GitHub Environment `sp10-pages-probe` 보호 브랜치/필수 승인 규칙과 Cloudflare 계정 `Pages Write` 토큰·Environment Secret 2개 확인. PR 리뷰 의무 **1→0**으로 조정 후 필수 CI/strict/관리자 보호 유지, PR #1 `main` 병합 완료. [승인형 사전 검증](../spikes/sp-10/evidence/main-ci-deploy-001/summary.md) PASS, Cloudflare 원격 배포/검증은 **BLOCKED_USER_APPROVAL/NOT_RUN**. 기존 관리자 provider 우회 FAIL 유지.
 - [SP-08](../spikes/sp-08/RESULT.md): 합성 JPG/PNG/WebP 5,000,000바이트 경계, 해시 저장·재인코딩·이미지 삭제/복원 모형 12/12, Python 3.12/Pillow 12.3 단위 12/12, Edge 모바일/PC 14/14 및 압축 후보 12건 PASS. 실제 업로드·스토리지·CDN·제품 접근성은 NOT_RUN. SP-08을 새 CI의 필수 회귀에 연결하는 변경은 별도 Git 확인.
+- [SP-10 DB readiness](../spikes/sp-10/evidence/django-host-ready-001/summary.md): PR #2 병합 `9b8d2f2` 직후 main CI #46463830094는 Django migration에서 `OperationalError` **FAIL**, 후보 생성 skipped; 내부 `pg_isready` 뒤 호스트 DB 인증 준비가 보장되지 않는 경계를 보완한 수정의 로컬 PG17 **18/18 PASS**, 통합 **262 PASS/1 SKIP**. 실제 main CI 재검증 완료 전 새 배포 승인형 워크플로 시작 금지.
 - [SP-10 로컬 Django 전체 OFF](../spikes/sp-10/evidence/local-app-off-002/summary.md): 임시 로컬 합성 Django 프로세스의 실제 종료→연결 오류→재기동 200→재종료와 알림 중복/재발 **2회 각 10/10 PASS**. GitHub run #46449317565의 Ubuntu 단계도 success이고 다운로드한 증거에서 10/10 및 기존 릴리스 15/15 PASS 재확인. 클라우드 실제 전체 OFF, 독립 감지와 Discord 전달은 여전히 NOT_RUN.
 - [SP-09](../spikes/sp-09/RESULT.md): 합성 PG17 청크 AES-256-GCM 복원 2회 각 13/13, 재래핑 19/19, 역할 분리 8/8, AEAD 14/14, checkpoint/경계/예약 복원 29/29. 외부 독립 저장소·영구 키/anchor·물리 장치 복원·자동화는 미완료, 원격 전송 BLOCKED_TOOL_SAFETY.
 - [SP-07](../spikes/sp-07/RESULT.md): 실제 HTTPS redirect/사설 DNS 목적지 12/12, 제어 DNS rebind·취소 26/26, 로컬 IPv4/IPv6·합성 DB 26/26, AWS 안전 redirect 28/28 부분 PASS. AWS 동일 시간/본문/동시성 제한은 도구 통제로 BLOCKED.
@@ -22,7 +23,7 @@
 - AWS 서울 EC2 1대·암호화 gp3는 유지. Free Plan 만료 2027-02-25 19:22 KST, 로컬 이전 목표 2027-02-11 이전. 월말 확정 비용·정식 운영 HTTPS/인증·DB 전체 장애는 미완료.
 
 ## 다음 3개 행동
-1. **SP-10:** [승인형 Pages 실행](https://github.com/kjs83036/codygallery/actions/runs/46462087236)의 최신 SHA·대기 상태를 확인한다. 동일 main이면 사용자가 `sp10-pages-probe` Environment 승인한 뒤 **격리 합성 Pages 프로젝트만** 원격 바이트·안전 경로 검사한다. main이 갱신됐다면 구버전 대기 실행은 취소하고 해당 main의 성공한 CI run으로 새 workflow_dispatch를 시작한다. 기존 provider 우회 FAIL 유지.
+1. **SP-10:** 변경된 보호 `main`의 필수 CI 두 작업을 확인한다. 구 SHA의 대기 실행 [#46462087236](https://github.com/kjs83036/codygallery/actions/runs/46462087236)은 main 전진으로 취소 요청했다. 최신 main CI가 성공한 뒤에만 같은 HEAD의 새 승인형 Pages workflow_dispatch를 실행한다. 사용자는 `sp10-pages-probe` Environment 승인만 수행하고, 후속 원격 바이트·안전 경로 확인은 별도로 검증한다. 기존 provider 우회 FAIL 유지.
 2. **SP-08/SP-10 CI 후속:** 합성 이미지·반응형 카드 코드를 새 PR과 필수 CI에 반영한 상태를 실제 GitHub에서 확인한다. 제품 이미지 업로드·저장소 삭제·모달/접근성·백업 통합은 P1 공개 게이트 전 별도 검증한다. Dependabot은 설정의 병합·동작을 별도 확인한다.
 3. **SP-10 10-D 및 SP-09/07/05:** 소유 테스트 Discord 앱·채널이 준비되면 실제 알림·OAuth, 격리된 전체 앱 OFF를 검증한다. SP-09 독립 오프호스트 백업은 기존 BLOCKED를 유지하고 우회하지 않는다. SP-07 공인 DNS·타 VPC·metadata 경계를 후속 검증한다.
 
