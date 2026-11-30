@@ -4,6 +4,7 @@
 - 범위: [SP-10 전용 합성 작품 Django 모델·migration](../../sp10_gallery_fixture/)과 일회용 PostgreSQL 17 컨테이너. Django 5.2.19 / psycopg 3.3.9 사용.
 - [실행 코드](../../run_django_migration_rehearsal.py), [최종 원시 결과](result.json).
 - **최종 17/17 PASS**, 컨테이너 제거/영구 데이터 볼륨 없음 확인 PASS.
+- [GitHub Actions run #46451296699](https://github.com/kjs83036/codygallery/actions/runs/46451296699): tested HEAD `c2ccc45e26b10830042f17210012e25a4c46214a`, 필수 테스트 및 후보 생성 두 job 모두 `completed/success`, Ubuntu 회귀 **246 PASS / 2 SKIP**. 실제 다운로드한 `sp10-local-smoke-46451296699-1` 아티팩트(id `15394566715`, ZIP SHA-256 `64e9ff063d2d59654e47d9cafb08c2e2b894d63bc276571cc61ee7b9da9d74c9`)의 `sp10-ci-django-migration/result.json`을 확인해 **17/17 PASS**, `cleanup_confirmed=true`, `actual_product_django_migration=false`가 일치했다. 동일 아티팩트의 앱 OFF **10/10**, 릴리스 **15/15 PASS**도 재확인했다.
 
 ## 실제 확인
 

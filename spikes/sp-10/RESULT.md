@@ -44,6 +44,7 @@
 ## django-migration-001~003 — Django ORM migration 전진·후퇴·실패 원상복구 (2026-12-01 KST)
 
 - [최종 리허설 003](evidence/django-migration-003/summary.md): 새 합성 Django 작품 모델의 `0001_initial → 0002_status → 0001_initial → 0002_status`를 실제 일회용 PostgreSQL 17에서 실행했다. 열·기본값·migration 기록·기존 3행 digest 보존·실패한 DDL/데이터 트랜잭션 원상복구·구버전 앱 배포 차단, `127.0.0.1` 바인딩 및 영구 볼륨 부재를 **17/17 PASS**로 확인했다. 컨테이너 정리 PASS.
+- [GitHub CI run #46451296699](evidence/django-migration-003/summary.md)에서도 Ubuntu 전체 **246 PASS / 2 SKIP**, 두 필수 CI job 성공. 실제 다운로드한 리허설 아티팩트에서 Django migration **17/17 PASS·컨테이너 정리 PASS**, 앱 OFF 10/10 및 HTTP 릴리스 15/15 PASS를 확인했다.
 - 001은 모델/migration의 자동 생성 필드 선언 불일치로 `makemigrations --check`가 중단된 실패 실행(exit 1, 원시 JSON `IN_PROGRESS`), 002는 **16/16 PASS**. 초기 실패 증거는 보존했다.
 - **PARTIAL PASS:** Django ORM의 실제 schema 이동은 사전 합성 모델로 검증했으나 정식 제품 모델·운영 DB에는 적용하지 않았다. 동시 쓰기·대용량 lock 및 백업 기반 실제 제품 복원은 NOT_RUN.
 

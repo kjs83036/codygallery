@@ -1,6 +1,6 @@
 # 다음 세션 인계 — 코디갤러리
 - 기준: 2026-12-01 KST. 시작 시 `AGENTS.md`, `git status --short --branch`, `git rev-parse HEAD`, 최근 커밋을 확인한다.
-- 브랜치 스냅샷: `feat/sp-01-cloud-spike`. SP-10 최근 실제 GitHub CI 검증 커밋은 **f3ffb37**, [GitHub run #46446763637](../spikes/sp-10/evidence/pages-ci-boundary-001/summary.md)이다. 이전 Cloudflare rollback은 **d01a4aa**에서 실행했다. 인계 문서 커밋 뒤 HEAD는 달라지므로 매번 직접 확인한다.
+- 브랜치 스냅샷: `feat/sp-01-cloud-spike`. SP-10 최근 실제 GitHub CI 검증 커밋은 **c2ccc45**, [run #46451296699](../spikes/sp-10/evidence/django-migration-003/summary.md)이다. 이전 Cloudflare rollback은 **d01a4aa**에서 실행했다. 인계 문서 커밋 뒤 HEAD는 달라지므로 매번 직접 확인한다.
 - 목표: `G-002/T-002~004`, `G-003/T-005` IN_PROGRESS, `T-001` DONE, `T-006` PLANNED. D-003 ACCEPTED, D-004~D-009 PROPOSED.
 
 ## 확인된 증거
@@ -9,7 +9,7 @@
 - [SP-10 외부 감지](../spikes/sp-10/evidence/ops-monitor-003/summary.md): 전용 canonical 200/정확 바이트와 unavailable deployment 404를 구분하고 네 합성 사건의 첫 알림·중복 억제·delivery 실패 재시도·복구 후 재발 **13/13 PASS**. 실제 전체 앱 OFF와 Discord 실전 전달은 NOT_RUN.
 - [SP-10 provider 우회](../spikes/sp-10/evidence/provider-bypass-001/summary.md): **FAIL**. `main` required checks가 있어도 Wrangler Pages Write로 commit에 없는 로컬 바이트를 기존 `main` SHA Source로 production 배포 가능했고 최종 원격 **10/10**이 합성 payload와 일치했다. CI 전용 Pages Write 권한 경계가 필요하다.
 - [SP-10 schema](../spikes/sp-10/evidence/schema-migration-002/summary.md): 일회용 PG17 v2→v3→v2 실제 migration/rollback, 실패 migration 원상복구, 데이터 digest 보존, schema v3 구버전 앱 rollback 차단 **13/13 PASS**. 001 FAIL 0/0도 보존.
-- [SP-10 Django ORM](../spikes/sp-10/evidence/django-migration-003/summary.md): 격리 PG17에서 실제 Django migration 0001→0002→0001→0002, 데이터 보존·DDL 실패 원상복구·구버전 배포 차단과 loopback/영구 볼륨 부재 **17/17 PASS**. 최초 001 중단 및 002 16/16 기록 보존. 제품 모델 미구현이므로 제품 DB migration은 NOT_RUN.
+- [SP-10 Django ORM](../spikes/sp-10/evidence/django-migration-003/summary.md): 격리 PG17에서 실제 Django migration 0001→0002→0001→0002, 데이터 보존·DDL 실패 원상복구·구버전 배포 차단과 loopback/영구 볼륨 부재 **17/17 PASS**. 최초 001 중단 및 002 16/16 기록 보존. GitHub run #46451296699에서도 두 job success, Ubuntu **246 PASS/2 SKIP**, 내려받은 원격 산출물의 migration **17/17 PASS/정리 PASS** 확인. 제품 모델 미구현이므로 제품 DB migration은 NOT_RUN.
 - [main 보호 규칙](../spikes/sp-10/evidence/branch-protection-001/summary.md): 사용자 재인증 후 규칙 생성 완료. 일반 branch API에서 `protected=true`; `필수 합성 테스트`, `합성 후보 생성 (배포하지 않음)` 두 required GitHub Actions check가 `enforcement_level=everyone`으로 적용됨을 확인했다.
 - [SP-10 CI 전용 Pages 준비](../spikes/sp-10/CI_PAGES_ACCESS.md): 2026-12-01 GitHub Environment `sp10-pages-probe` 보호 브랜치/필수 승인 규칙 검증, 비밀이 아닌 계정 ID Secret 1개 조회. 새 커밋 `f3ffb37` 합성 CI 두 job success, Ubuntu **245 PASS/2 SKIP**, 실제 ZIP 후보 바이트 재검증 PASS. Cloudflare API 토큰 0개·Wrangler OAuth Pages Write 보유·동일 계정에 실험 Pages 4개 및 프로젝트 단위 토큰 scope 부재 확인. [Draft PR #1](https://github.com/kjs83036/codygallery/pull/1) 생성, 실제 CI 배포 및 기존 인간/로컬 쓰기 권한 축소는 미완료.
 - [SP-10 로컬 Django 전체 OFF](../spikes/sp-10/evidence/local-app-off-002/summary.md): 임시 로컬 합성 Django 프로세스의 실제 종료→연결 오류→재기동 200→재종료와 알림 중복/재발 **2회 각 10/10 PASS**. GitHub run #46449317565의 Ubuntu 단계도 success이고 다운로드한 증거에서 10/10 및 기존 릴리스 15/15 PASS 재확인. 클라우드 실제 전체 OFF, 독립 감지와 Discord 전달은 여전히 NOT_RUN.
