@@ -1,0 +1,125 @@
+{
+  "started_at_utc": "2026-11-30T10:54:37.906715+00:00",
+  "environment": "AWS Seoul existing EC2, isolated test Docker bridge",
+  "firewall_scope": "checker netns OUTPUT only; no host firewall edits",
+  "status": "PASS",
+  "checks": [
+    {
+      "case": "canary_no_published_ports",
+      "pass": true
+    },
+    {
+      "case": "network_namespace_distinct_from_host",
+      "pass": true
+    },
+    {
+      "case": "checker_no_published_ports",
+      "pass": true
+    },
+    {
+      "case": "checker_least_privilege",
+      "pass": true
+    },
+    {
+      "case": "checker_isolated_network",
+      "pass": true
+    },
+    {
+      "case": "same_bridge_canary_control_reachable",
+      "pass": true
+    },
+    {
+      "case": "metadata_link_local_cidr_blocked",
+      "pass": true
+    },
+    {
+      "case": "ipv6_egress_default_drop",
+      "pass": true
+    },
+    {
+      "case": "checker_ipv4_egress_default_drop",
+      "pass": true
+    },
+    {
+      "case": "scoped_vpc_dns_udp_53_exception",
+      "pass": true
+    },
+    {
+      "case": "scoped_vpc_dns_tcp_53_exception",
+      "pass": true
+    },
+    {
+      "case": "checker_owned_domain_resolved_after_firewall",
+      "pass": true
+    },
+    {
+      "case": "non_root_process",
+      "pass": true
+    },
+    {
+      "case": "no_runtime_cloud_credentials",
+      "pass": true
+    },
+    {
+      "case": "host_docker_socket_absent",
+      "pass": true
+    },
+    {
+      "case": "read_only_rootfs",
+      "pass": true
+    },
+    {
+      "case": "owned_https_pinned_1",
+      "pass": true
+    },
+    {
+      "case": "owned_https_pinned_2",
+      "pass": true
+    },
+    {
+      "case": "owned_https_pinned_3",
+      "pass": true
+    },
+    {
+      "case": "private_canary_denied_1",
+      "pass": true
+    },
+    {
+      "case": "private_canary_denied_2",
+      "pass": true
+    },
+    {
+      "case": "private_canary_denied_3",
+      "pass": true
+    },
+    {
+      "case": "private_dns_fail_closed",
+      "pass": true
+    },
+    {
+      "case": "owned_real_302_one_hop_and_body",
+      "pass": true
+    },
+    {
+      "case": "owned_real_redirect_loop_rejected",
+      "pass": true
+    },
+    {
+      "case": "owned_real_oversize_response_rejected",
+      "pass": true
+    },
+    {
+      "case": "canary_only_control_get",
+      "pass": true
+    },
+    {
+      "case": "original_app_remains_running",
+      "pass": true
+    }
+  ],
+  "checker_dns_mode": "direct_checker_dns_scoped_vpc_resolver",
+  "preview_private_redirect": "NOT_RUN: Pages rejected reserved destination, returned HTTP 404",
+  "canary_observed_gets": 1,
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T10:54:44.657451+00:00"
+}

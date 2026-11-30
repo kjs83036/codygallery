@@ -1,0 +1,150 @@
+{
+  "started_at_utc": "2026-11-30T07:53:02.393762+00:00",
+  "environment": "Windows Docker Desktop, disposable PG17 --internal, loopback HTTP",
+  "checks": [
+    {
+      "case": "before_initial_publish_maintenance",
+      "pass": true
+    },
+    {
+      "case": "commit_work_and_outbox",
+      "pass": true
+    },
+    {
+      "case": "concurrent_claim_once",
+      "pass": true,
+      "claim_count": 1
+    },
+    {
+      "case": "leased_job_unavailable",
+      "pass": true
+    },
+    {
+      "case": "expired_lease_reclaim",
+      "pass": true
+    },
+    {
+      "case": "stale_claim_fenced",
+      "pass": true
+    },
+    {
+      "case": "injected_failure_schedules_retry",
+      "pass": true
+    },
+    {
+      "case": "backoff_retry_publishes",
+      "pass": true
+    },
+    {
+      "case": "no_old_job_after_ack",
+      "pass": true
+    },
+    {
+      "case": "emergency_block_disables_old_publication",
+      "pass": true
+    },
+    {
+      "case": "io_failure_schedules_retry",
+      "pass": true
+    },
+    {
+      "case": "io_failure_recovery",
+      "pass": true
+    },
+    {
+      "case": "next_version_restores_safe_http",
+      "pass": true
+    },
+    {
+      "case": "publisher_and_safety_restart_read_durable_state",
+      "pass": true
+    },
+    {
+      "case": "highest_generation_claimed_first",
+      "pass": true
+    },
+    {
+      "case": "new_generation_published",
+      "pass": true
+    },
+    {
+      "case": "superseded_outbox_not_published",
+      "pass": true
+    },
+    {
+      "case": "blocked_url_not_in_catalog",
+      "pass": true
+    },
+    {
+      "case": "publication_before_ack_simulated_crash",
+      "pass": true
+    },
+    {
+      "case": "stale_ack_after_reclaim_rejected",
+      "pass": true
+    },
+    {
+      "case": "replay_idempotent_and_ack",
+      "pass": true
+    },
+    {
+      "case": "replayed_ack_has_no_duplicate_job",
+      "pass": true
+    },
+    {
+      "case": "old_version_cannot_restore",
+      "pass": true
+    },
+    {
+      "case": "rolled_back_update_has_no_outbox",
+      "pass": true
+    },
+    {
+      "case": "stale_enqueue_cannot_create_ghost_event",
+      "pass": true
+    },
+    {
+      "case": "duplicate_enqueue_is_idempotent",
+      "pass": true
+    },
+    {
+      "case": "no_pending_jobs_after_recovery",
+      "pass": true
+    },
+    {
+      "case": "final_http_and_db_consistent",
+      "pass": true
+    }
+  ],
+  "status": "PASS",
+  "final_active_version": 5,
+  "outbox_states": [
+    {
+      "version": 1,
+      "status": "done",
+      "attempts": 3
+    },
+    {
+      "version": 2,
+      "status": "done",
+      "attempts": 2
+    },
+    {
+      "version": 3,
+      "status": "superseded",
+      "attempts": 1
+    },
+    {
+      "version": 4,
+      "status": "done",
+      "attempts": 1
+    },
+    {
+      "version": 5,
+      "status": "done",
+      "attempts": 3
+    }
+  ],
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T07:53:17.183878+00:00"
+}

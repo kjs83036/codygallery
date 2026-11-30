@@ -1,0 +1,82 @@
+{
+  "started_at_utc": "2026-11-30T06:20:33.879037+00:00",
+  "completed_at_utc": "2026-11-30T06:20:36.488673+00:00",
+  "status": "PASS",
+  "scope": "localhost only, synthetic Django WSGI, no Funnel or external access",
+  "checks": [
+    {
+      "case": "anonymous",
+      "expected": 403,
+      "actual": 403,
+      "passed": true
+    },
+    {
+      "case": "wrong_token",
+      "expected": 403,
+      "actual": 403,
+      "passed": true
+    },
+    {
+      "case": "health",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "case": "probe",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "case": "unknown",
+      "expected": 404,
+      "actual": 404,
+      "passed": true
+    },
+    {
+      "case": "query_string",
+      "expected": 404,
+      "actual": 404,
+      "passed": true
+    },
+    {
+      "case": "method",
+      "expected": 405,
+      "actual": 405,
+      "passed": true
+    },
+    {
+      "case": "unexpected_host",
+      "expected": 421,
+      "actual": 421,
+      "passed": true
+    },
+    {
+      "case": "spoofed_forwarded_host",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "case": "exact_public_host",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "case": "exact_public_host_tls_port",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "case": "other_tailnet_host",
+      "expected": 421,
+      "actual": 421,
+      "passed": true
+    }
+  ],
+  "probe_token_persisted": false,
+  "public_host_configured": false
+}

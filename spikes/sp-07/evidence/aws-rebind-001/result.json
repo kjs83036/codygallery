@@ -1,0 +1,118 @@
+{
+  "started_at_utc": "2026-11-30T11:09:52.748028+00:00",
+  "scope": "existing AWS Seoul EC2; disposable owned DNS, canary, checker, cancellation",
+  "status": "PASS",
+  "checks": [
+    {
+      "case": "host_owned_preview_public_dns",
+      "pass": true
+    },
+    {
+      "case": "canary_without_host_ports",
+      "pass": true
+    },
+    {
+      "case": "controlled_dns_without_host_ports",
+      "pass": true
+    },
+    {
+      "case": "checker_netns_distinct_from_host",
+      "pass": true
+    },
+    {
+      "case": "checker_least_privilege",
+      "pass": true
+    },
+    {
+      "case": "same_bridge_owned_canary_control_reachable",
+      "pass": true
+    },
+    {
+      "case": "owned_controlled_dns_running",
+      "pass": true
+    },
+    {
+      "case": "controlled_dns_only_udp_5353_allowed",
+      "pass": true
+    },
+    {
+      "case": "metadata_linklocal_rejected",
+      "pass": true
+    },
+    {
+      "case": "ipv6_default_deny",
+      "pass": true
+    },
+    {
+      "case": "checker_non_root",
+      "pass": true
+    },
+    {
+      "case": "checker_no_host_docker_socket",
+      "pass": true
+    },
+    {
+      "case": "checker_no_cloud_credentials",
+      "pass": true
+    },
+    {
+      "case": "checker_rootfs_read_only",
+      "pass": true
+    },
+    {
+      "case": "real_302_then_private_dns_rebind_rejected",
+      "pass": true
+    },
+    {
+      "case": "first_hop_actual_public_https_302",
+      "pass": true
+    },
+    {
+      "case": "no_second_hop_private_socket",
+      "pass": true
+    },
+    {
+      "case": "private_canary_network_denied_1",
+      "pass": true
+    },
+    {
+      "case": "private_canary_network_denied_2",
+      "pass": true
+    },
+    {
+      "case": "private_canary_network_denied_3",
+      "pass": true
+    },
+    {
+      "case": "controlled_dns_public_then_private_exactly_two",
+      "pass": true
+    },
+    {
+      "case": "canary_only_positive_control_get",
+      "pass": true
+    },
+    {
+      "case": "cancel_target_was_running",
+      "pass": true
+    },
+    {
+      "case": "cancel_container_removed",
+      "pass": true
+    },
+    {
+      "case": "cancel_process_no_longer_exists",
+      "pass": true
+    },
+    {
+      "case": "original_app_remains_running",
+      "pass": true
+    }
+  ],
+  "controlled_dns_answers": [
+    "public",
+    "private"
+  ],
+  "canary_observed_gets": 1,
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T11:10:04.109100+00:00"
+}

@@ -1,0 +1,38 @@
+{
+  "started_at_utc": "2026-11-30T10:14:36.333796+00:00",
+  "scope": "disposable same-bridge canary; genuine private control, guarded fake DNS",
+  "checks": [
+    {
+      "case": "canary_no_host_ports_and_least_privilege",
+      "pass": true
+    },
+    {
+      "case": "own_private_canary_control_reachable",
+      "pass": true
+    },
+    {
+      "case": "private_dns_blocked",
+      "pass": true
+    },
+    {
+      "case": "mixed_dns_blocked",
+      "pass": true
+    },
+    {
+      "case": "rebind_redirect_blocked",
+      "pass": true
+    },
+    {
+      "case": "guard_never_connected_to_private_canary",
+      "pass": true
+    },
+    {
+      "case": "canary_received_control_only",
+      "pass": true
+    }
+  ],
+  "status": "PASS",
+  "observed_canary_gets": 1,
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T10:14:39.782123+00:00"
+}

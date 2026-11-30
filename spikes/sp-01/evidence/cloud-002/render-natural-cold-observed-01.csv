@@ -1,0 +1,2 @@
+started_at_utc,label,trial,http_status,duration_ms,outcome,server_timing,notes
+,render-natural-cold-observed-01,1,200,12436.95,ok,,ad-hoc first request; exact started_at UTC was not captured; correlate with provider-observations.csv

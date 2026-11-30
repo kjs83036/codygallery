@@ -5,13 +5,13 @@
 - 권장 저장 위치: `docs/TECHNICAL_VALIDATION.md`
 - 기준선: 기획 인터뷰 v1.1, 개발용 상세 요구사항 명세서 v1.1, 개발 착수 전 심층 조사 보고서
 - 연계: [시스템 아키텍처 설계서](ARCHITECTURE.md)
-- 현재 상태: 계획 수립. **12개 실험 모두 NOT_RUN**. 제공업체 선정·가입·배포·실제 테스트를 수행하지 않았다.
+- 현재 상태: **SP-01~07 IN_PROGRESS**, SP-08~12 NOT_RUN. SP-01 Render 자연 cold p95 **12,703.63ms**로 01-C 제안 10초 기준 FAIL이다. SP-02 격리 PostgreSQL 8/8, SP-02/03/04 outbox→로컬 HTTP 발행/긴급 차단 통합 28/28·별도 프로세스 회귀 26/26, SP-05 합성 Origin/CSRF 15/15, SP-06 오프라인 URL 정규화 46/46, SP-07 로컬 Docker canary 19/19 PASS는 각 세부 범위에 한정하며 P0 전체 판정은 미완료다.
 
 ## 1. 검증 목적 및 진행 원칙
 
 P0은 제품을 완성하는 단계가 아니라, 아키텍처를 뒤집을 수 있는 기술 가정을 실제 증거로 검증하는 단계다. 기존 요구사항의 81개 인수 기준을 대체하지 않으며, 이후 구현 및 릴리스 검증에 필요한 환경/정책/기술 결정을 도출한다. 최초 로컬 수직 슬라이스와 실제 공개 P1을 구분한다. P0 통과는 운영 서비스 전체 테스트 성공을 의미하지 않는다.
 
-- 상태: `PASS`는 명시한 기준에 해당 환경의 증거가 모두 있음, `FAIL`은 실행했으나 기준 미충족, `NOT_RUN`은 아직 실행하지 않음, `BLOCKED`는 권한·환경·의존성 때문에 실행 불가. 부분 성공은 세부 케이스에 기록하고 필수 케이스 하나라도 미통과면 전체 PASS 금지.
+- 상태: `PASS`는 명시한 기준에 해당 환경의 증거가 모두 있음, `FAIL`은 실행했으나 기준 미충족, `IN_PROGRESS`는 일부 케이스를 실행했으나 필수 증거·표본이 남음, `NOT_RUN`은 아직 실행하지 않음, `BLOCKED`는 권한·환경·의존성 때문에 실행 불가. 부분 성공은 세부 케이스에 기록하고 필수 케이스 하나라도 미통과면 전체 PASS 금지.
 - 기준 출처: **기준선**은 요구사항에서 정한 정책/목표. **실험 기준 제안**은 측정 가능하게 하기 위해 작성한 잠정 수치로 사용자 확정 요구가 아니다. 실험 시작 전에 기록하고 결과 확인 후 소급 변경하지 않는다. 변경 시 새 실험 버전과 사유를 남긴다.
 - 환경: 개발용 Docker Compose 및 승인된 별도 테스트 클라우드/Discord 애플리케이션·테스트 서버. 실제 학생·운영 데이터 대신 합성 데이터 사용. 외부 요청 실험은 소유 또는 명시적 허용 테스트 대상만 사용한다. 실제 내부 시스템·클라우드 metadata·제3자 시스템을 공격하거나 접근 시도하지 않는다.
 - 비용: 결제 유발 설정이나 계정/권한 생성은 별도 승인 경계 준수. 무료 조건 확인 후 실험하며 약관 우회 금지. 계정/권한 부재는 테스트 단계에서 BLOCKED로 기록한다.
@@ -21,16 +21,16 @@ P0은 제품을 완성하는 단계가 아니라, 아키텍처를 뒤집을 수 
 
 | ID | 실험 | 시점 | 주요 요구/TBD | 상태 |
 |---|---|---|---|---|
-| SP-01 | 무료 후보·휴면·초기 화면 성능 | P0 필수 | NFR-01~03, OPS-05, TBD-01/09 | NOT_RUN |
-| SP-02 | DB·작업 스케줄링·이식성 | P0 필수 | NFR-04, PUB-03, OPS-01~05, TBD-01/09 | NOT_RUN |
-| SP-03 | 정적 발행과 일관성 | P0 필수 | PUB-01~03/06, WRK-06/08/10, GAL-01/02/07, TBD-02/08/10 | NOT_RUN |
-| SP-04 | 긴급 제거·캐시·우회 경로 | P0 필수 | PUB-04/05, WRK-09/11, MOD-04/06, AUTH-06, OPS-06, TBD-02/10 | NOT_RUN |
-| SP-05 | Discord 인증·세션·익명 신고 쿠키 | P0 필수 | AUTH-01~07, MOD-01/02/06, STA-01, SEC-01, TBD-03/06/07 | NOT_RUN |
-| SP-06 | URL 정규화·접속 가능 판정 | P0 필수 | WRK-04/05/08/11, SEC-03, TBD-04/10 | NOT_RUN |
-| SP-07 | P1 외부 요청 격리 | P0 필수 | SEC-03/04, WRK-04, TBD-05 | NOT_RUN |
+| SP-01 | 무료 후보·휴면·초기 화면 성능 | P0 필수 | NFR-01~03, OPS-05, TBD-01/09 | IN_PROGRESS |
+| SP-02 | DB·작업 스케줄링·이식성 | P0 필수 | NFR-04, PUB-03, OPS-01~05, TBD-01/09 | IN_PROGRESS (격리 PG17 8/8) |
+| SP-03 | 정적 발행과 일관성 | P0 필수 | PUB-01~03/06, WRK-06/08/10, GAL-01/02/07, TBD-02/08/10 | IN_PROGRESS (로컬 발행 13/13) |
+| SP-04 | 긴급 제거·캐시·우회 경로 | P0 필수 | PUB-04/05, WRK-09/11, MOD-04/06, AUTH-06, OPS-06, TBD-02/10 | IN_PROGRESS (로컬 안전 회귀 11/11, 과거 Pages 고유 URL 30회 읽기 전용 진단 PASS; 실제 원격 삭제 BLOCKED_AUTH) |
+| SP-05 | Discord 인증·세션·익명 신고 쿠키 | P0 필수 | AUTH-01~07, MOD-01/02/06, STA-01, SEC-01, TBD-03/06/07 | IN_PROGRESS (로컬 mock 15/15) |
+| SP-06 | URL 정규화·접속 가능 판정 | P0 필수 | WRK-04/05/08/11, SEC-03, TBD-04/10 | IN_PROGRESS (오프라인 46/46) |
+| SP-07 | P1 외부 요청 격리 | P0 필수 | SEC-03/04, WRK-04, TBD-05 | IN_PROGRESS (로컬 격리 canary 19/19) |
 | SP-08 | 업로드·렌더링·기본 UX 기술 | P0 후보 실험, P1 전 필수 | IMG-01/02, SEC-02/05/08, UI-02/03/04/06, TBD-08 | NOT_RUN |
-| SP-09 | DB·이미지 백업 및 삭제 보존 복구 | P0 필수 | OPS-02/03/04/06, AUTH-06, PUB-04, NFR-04, TBD-07/09 | NOT_RUN |
-| SP-10 | CI·배포·롤백·운영 감지 | P0 후보 실험, P1 전 필수 | D80, SEC-06/07, OPS-01/06/08, PUB-04, TBD-09 | NOT_RUN |
+| SP-09 | DB·이미지 백업 및 삭제 보존 복구 | P0 필수 | OPS-02/03/04/06, AUTH-06, PUB-04, NFR-04, TBD-07/09 | IN_PROGRESS (대용량 합성 PG17 스트림 복원 2회 각 13/13, 복구키 재래핑 19/19, 역할 격리 8/8, AEAD 14/14, checkpoint/경계/예약 29/29; 실제 오프호스트 BLOCKED) |
+| SP-10 | CI·배포·롤백·운영 감지 | P0 후보 실험, P1 전 필수 | D80, SEC-06/07, OPS-01/06/08, PUB-04, TBD-09 | IN_PROGRESS (GitHub CI #46438842655 회귀 226 PASS/2 SKIP·Django 검사·합성 HEAD/SHA 일치, `main` protected + 두 required Actions check PASS, Cloudflare 실제 rollback 30/30, 합성 PG17 schema migration/rollback 13/13, 외부 감지·합성 알림 13/13; **provider 직접 Pages Write 우회 FAIL**, 실제 권한 제한·제품 migration/Discord 알림 미완료) |
 | SP-11 | 비차단 클릭·정렬·수집 한계 | P2 전 필수 | STA-01~06, GAL-04~06, TBD-03/07/09 | NOT_RUN |
 | SP-12 | 자동 캡처 격리·자원 비용 | P2 전 필수 | IMG-01/03~05, SEC-04, TBD-05/08 | NOT_RUN |
 
@@ -74,7 +74,7 @@ SP-08/10은 P0에서 위험한 부분을 우선 확인하고 전체 구현에 �
 | 측정 | 원시 데이터(UTC timestamp, run ID, duration, HTTP status, 결과), 성공/실패 포함, 표본 수와 p50/p95/max; p95는 nearest-rank 등 사전 결정 |
 | 시간 기준 | 단조 시계로 elapsed 측정, UTC 로그 상관 ID 연결. 시계 차이 확인. 24시간/7일/30분 등 경계는 가상 시계와 실제 환경 시험 구분 |
 | 격리 | 테스트 DB, 테스트 계정/키, 안전한 네트워크 fixture. 로그/스크린샷/trace에서 토큰·쿠키·계정 실제 ID 마스킹 |
-| 증거 위치 | `spikes/<id>/` 소스, `spikes/<id>/evidence/<run-id>/` 결과(민감 데이터는 비공개 저장), Markdown 요약 및 실제 링크. 현재 미생성 |
+| 증거 위치 | `spikes/<id>/` 소스, `spikes/<id>/evidence/<run-id>/` 결과(민감 데이터는 비공개 저장), Markdown 요약 및 실제 링크. SP-01은 `spikes/sp-01/evidence/`에 local-001/local-002/cloud-001~cloud-014 증거를 보존 중 |
 
 기본 성능 반복수 제안: 조합당 정상/warm 30회, 실제 휴면/cold 10회 이상(제공업체 제한 내), 공개 제거는 대표 조건별 5회 이상. 실패·타임아웃을 버리지 않는다. 적은 표본의 p95는 탐색 값이며 실제 장기 SLA를 보장하지 않는다. 필요하면 표본과 환경 확대 후 재판정한다. 클라우드 계측은 정상 허용 사용량 내에서만 수행한다. 모의 휴면(강제 재시작)과 제공업체의 실제 휴면을 구분한다.
 
@@ -111,12 +111,17 @@ spikes/
 | 01-C | 백엔드를 허용된 절전 조건까지 유휴 상태로 둔 뒤 실제 휴면 증거 확인, 첫 보호 페이지 응답과 후속 warm 요청 계측. 인간의 Discord 승인 시간 분리 | 시작 지연 5~10초 정도 목표; 실험 제안 cold p95 10초 이하. 30초 이상 발생 시 기록·원인/대안 검토, 30~60초 반복이면 후보 보류. warm 지연 별도 기록 |
 | 01-D | 백엔드 OFF/DB 불가/Discord 실패 상태에서 두 목록·링크·정적 이미지 탐색. 공개 안전 제어는 정상 상태로 유지 | 모든 공개 정상 케이스 성공, 안전 상태를 확인하지 못하면 SP-04 정책에 따라 점검 화면. 집계 장애로 이동 지연 없음 |
 | 01-E | 자원 소비와 무료 한도 계산, 운영 경보·제한·이전 검토 | 기본·성장 부하 시나리오의 비용 산식, 무료 한도 및 병목 파악, 필수 안전 기능 생략 없는 대응 가능 |
+| 01-F (D-003 신규) | AWS Free Plan 계정/기존 자원·비용·권한 확인 후 EC2 합성 Django API 일반 30회 이상·장시간 유휴 후 최초 요청·Neon 연결·재시작을 Render와 비교; 로컬 이식 리허설은 T-005에서 별도 | 적격 인스턴스/예상 비용 확인, 무단 과금·비밀 노출 없음, HTTP·지연·자원·비용 증거. **IN_PROGRESS**: 합성 EC2·터널 warm API 90회·재부팅 복귀 PASS; 유휴·실제 Neon·외부 HTTPS·청구 비용 NOT_RUN. 기존 01-C FAIL은 유지 |
 
 **측정:** `navigation start → LCP`, 카드 링크 활성 시각, TTFB, 동적 시작 요청 elapsed, 5xx/timeout, 이미지 크기 및 전송량, 실제 휴면 확인 로그. 일반 네트워크와 동일 모바일 제한 프로필을 기록한다. 화면 측정에 OAuth 사람 응답 시간은 포함하지 않으며, OAuth 자체 왕복은 SP-05에서 별도 측정한다. 백엔드 부팅/DB 연결 지연은 분리 가능한 경우 분해한다.
 
 **비용 산정 입력(제안):** 일간 방문 브라우저 50/200/1000, 작품 25/100/1000개, 일간 등록·수정 5/20/100건, 평균 이미지 크기는 실제 SP-08 측정값, 클릭/신고/작업량 별도 가정. `방문수 × 페이지당 전송 바이트`, `변경수 × 발행량`, `DB 활성 시간 + 저장량`, `이미지 용량 + 백업 × 보관일`, `외부 검사 CPU·egress`, `예약 작업 실행량`, `CDN 제거/배포 호출 횟수`를 실제 공급자 청구 단위와 비교한다. 중복 cache hit 및 여유분을 따로 명시한다. 경보 임계치 70/90%는 잠정 제안(TBD-09).
 
-**실패 시:** 호스팅 조합 교체, 이미지/HTML 경량화, 공개/관리 분리 재검토, 약관에 맞는 예약 방법, 승인된 로컬 이전. 비용 또는 2초/휴면 독립성 기준을 충족할 수 없으면 임의로 요구를 완화하지 않고 TBD-01/09 재검토. **증거:** 공식 URL·확인일, 비용표, raw timing, 브라우저 trace, 실제 휴면 로그, 후보별 결과. **후속 ADR:** 호스팅/도메인/비용/이전. 결과 NOT_RUN.
+**실패 시:** 호스팅 조합 교체, 이미지/HTML 경량화, 공개/관리 분리 재검토, 약관에 맞는 예약 방법, 승인된 로컬 이전. 비용 또는 2초/휴면 독립성 기준을 충족할 수 없으면 임의로 요구를 완화하지 않고 TBD-01/09 재검토. **증거:** 공식 URL·확인일, 비용표, raw timing, 브라우저 trace, 실제 휴면 로그, 후보별 결과. **후속 ADR:** 호스팅/도메인/비용/이전. 결과 **IN_PROGRESS**. 정적 공개면 01-B는 실측 기준을 충족했고 Render 자연 cold 10회의 01-C 제안 기준은 p95 **12,703.63ms**로 FAIL이다. Neon scale-to-zero 5회는 총 응답 p50 **3,221.84ms**, p95 **3,258.74ms**를 확인했다. 실제 DB 실패·01-E 잔여 검증이 남았다. 로컬·cloud-001~cloud-014 진행 결과는 [SP-01 RESULT](../spikes/sp-01/RESULT.md)에 기록한다.
+
+2026-11-30 [D-003](DECISIONS.md)에 따라 01-F AWS 후보를 추가했다. AWS 계정의 Free Plan·서울 리전 EC2 0개는 읽기 전용으로 확인했지만 EC2 생성·API 배포·성능 측정은 **NOT_RUN**. [임시 AWS→로컬 이전 실행계획](AWS_TO_LOCAL_PLAN.md)에서 적격·비용·보안 게이트, 로컬 HTTPS 진입 및 이전 검증을 관리한다.
+
+이후 사용자 승인 범위에서 AWS EC2 1대를 실제 생성하고 합성 Docker API 90회 및 재부팅 복귀를 검증했다. 최초 부트스트랩 실패와 수정 재실행은 구분하여 기록했고, 기존 Neon 연결·공개 HTTPS·장시간 자연 유휴 비교는 미실행이다. [aws-001 원본 증거](../spikes/sp-01/evidence/aws-001/summary.md).
 
 ### SP-02 — DB·스케줄러·작업 재시도 및 이식성
 
@@ -132,7 +137,7 @@ spikes/
 | 02-D | 실패 job의 backoff·상한·운영자 알림 중복 제한, 전체 앱 OFF 상태 감지 | 합성 실패 상태 추적, 외부 감지 후보 작동, 신고/발행 데이터 보존 |
 | 02-E | 동일 앱을 새 로컬 Compose 환경에서 DB/이미지 adapter와 환경 설정 전환, 정상/오류 smoke test | 코드 수정 없이 지원 설정 변경으로 실행, 이식 절차와 데이터 복원 연결 확인 |
 
-**조건:** 발행·삭제 즉시 처리 요구를 장주기 cron만으로 해결했다고 간주하지 않는다. 변경 요청 직후 작업 시작, durable outbox, 스케줄러 재시도 및 독립 긴급 경로를 SP-03/04와 함께 검증한다. 소규모 작업 큐의 잠정 재시도 5/15/60/300초와 alert 상한은 실행 가능성을 측정한 후 확정한다. **실패 시:** 공급자 교체, 지원되는 별도 제한 실행기/작업 큐 비교, 과금이 필요한 구성은 승인 전 제외. **증거:** transaction assertion, DB unique 제약, scheduler 로그, 중복 실행 및 종료 후 결과, Compose smoke test 기록. **후속 ADR:** DB/작업/운영 수치. 결과 NOT_RUN.
+**조건:** 발행·삭제 즉시 처리 요구를 장주기 cron만으로 해결했다고 간주하지 않는다. 변경 요청 직후 작업 시작, durable outbox, 스케줄러 재시도 및 독립 긴급 경로를 SP-03/04와 함께 검증한다. 소규모 작업 큐의 잠정 재시도 5/15/60/300초와 alert 상한은 실행 가능성을 측정한 후 확정한다. **실패 시:** 공급자 교체, 지원되는 별도 제한 실행기/작업 큐 비교, 과금이 필요한 구성은 승인 전 제외. **증거:** transaction assertion, DB unique 제약, scheduler 로그, 중복 실행 및 종료 후 결과, Compose smoke test 기록. **후속 ADR:** DB/작업/운영 수치. **IN_PROGRESS:** [SP-02 local-atomic-004](../spikes/sp-02/RESULT.md) 격리 PG17 동시 등록·업데이트/트랜잭션 8/8. 실제 scheduler·lease·장애·이식 02-B~E NOT_RUN.
 
 ### SP-03 — 정적 발행의 원자성 및 공개 완료 의미
 
@@ -151,7 +156,7 @@ spikes/
 | 03-E | 합성 내부 ID·통계·비밀 sentinel 및 비공개 작품을 원본에 넣고 HTML/JSON/sitemap/메타데이터/오류/이미지 목록 검사 | 금지 필드·비공개 작품 누출 0건, 링크 안전 속성, P1 공개 카드 렌더·기본/빈 상태 정상 |
 | 03-F | 25/100/1000개 규모에서 최소 30회 공개 일반 발행, DB commit/업로드/활성화/공개 확인 시간 분해 | 잠정 기준 p95 15초 이내, 정상 조건 max 60초 이내(제안, TBD-02/09). 측정 조건·실패 포함. 완료 오표시 0건은 필수 |
 
-**증거:** DB/outbox 전이, 스냅샷 버전·체크섬, 실제 공개 URL 응답과 screenshot/trace, 경합 순서 로그, 발행 지연 raw CSV. **실패 시:** 발행 단위(완전 HTML generation vs catalog+HTML), 공급자 API의 CAS/atomic deploy, 직렬 실행 및 조건 확인 방식 변경. 단순 Git 공개 커밋으로 운영 데이터를 배포하지 않는다. **후속 ADR:** 공개 계약, 버전, outbox, 일반 발행 시간. 결과 NOT_RUN.
+**증거:** DB/outbox 전이, 스냅샷 버전·체크섬, 실제 공개 URL 응답과 screenshot/trace, 경합 순서 로그, 발행 지연 raw CSV. **실패 시:** 발행 단위(완전 HTML generation vs catalog+HTML), 공급자 API의 CAS/atomic deploy, 직렬 실행 및 조건 확인 방식 변경. 단순 Git 공개 커밋으로 운영 데이터를 배포하지 않는다. **후속 ADR:** 공개 계약, 버전, outbox, 일반 발행 시간. **IN_PROGRESS:** [SP-03 local-publish-001](../spikes/sp-03/RESULT.md) 단일 프로세스의 로컬 HTTP/원자적 manifest·실패/경합 13/13. 실제 DB 발행 연계, Cloudflare CDN, 다중 배포 환경 및 03-A~F 잔여 NOT_RUN.
 
 ### SP-04 — 긴급 삭제·숨김·차단·캐시 안전성
 
@@ -174,7 +179,7 @@ spikes/
 
 **수치 제안(TBD-02/09):** `t_block - t0` 및 `t_verified - t0` 각각 max 60초 이내를 초기 후보 기준으로 두며 가능한 짧게 측정한다. 차단 확인 뒤 재노출 0건이 안전 불변식이다. 직접 삭제 완료 표시 전에는 반드시 제거 확인. 모든 새 요청에 대한 즉시 회수를 보장한다고 주장하지 않는다. 캐시와 경로에 따른 허용 잔존 시간은 P1 공개 전에 사용자 검토/승인 및 실제 증거로 확정한다. 미확정 상태의 제안 수치만으로 P1 공개를 허용하지 않는다.
 
-**실패 시:** 공개 경로 앞 안전 제어, 비공개 origin, 버전 선택 및 캐시 정책 변경, 전체 영향 경로 중단 후보 비교. 과거 artifact가 영구 공개되는 제공업체는 우회 차단 대안 입증이 없는 한 탈락. 런북에 발동 조건/권한/확인/실패/재개 조건을 기록한다. **증거:** 실제 공급자 설정과 purge 결과(비밀 제외), 캐시 응답 헤더, 모든 URL 검증 매트릭스, 시간 기록, 안전 fallback/롤백 재현. **후속 ADR:** 제거 메커니즘·캐시 및 SLA. 결과 NOT_RUN.
+**실패 시:** 공개 경로 앞 안전 제어, 비공개 origin, 버전 선택 및 캐시 정책 변경, 전체 영향 경로 중단 후보 비교. 과거 artifact가 영구 공개되는 제공업체는 우회 차단 대안 입증이 없는 한 탈락. 런북에 발동 조건/권한/확인/실패/재개 조건을 기록한다. **증거:** 실제 공급자 설정과 purge 결과(비밀 제외), 캐시 응답 헤더, 모든 URL 검증 매트릭스, 시간 기록, 안전 fallback/롤백 재현. **후속 ADR:** 제거 메커니즘·캐시 및 SLA. **IN_PROGRESS:** [SP-04 local-block-001 및 remote-history-002](../spikes/sp-04/RESULT.md) 로컬 안전 경합 11/11과 **실제 기존 Pages 고유 URL 잔존 30회 HTTP 200**을 확인. 이미지 200 HTML fallback 위험도 확인. 별도 Pages 프로젝트에서 실제 제거·purge/캐시·복구는 **BLOCKED_AUTH/NOT_RUN**.
 
 ### SP-05 — Discord OAuth·권한·세션·신고 쿠키
 
@@ -194,7 +199,7 @@ spikes/
 
 **정책 결정표 산출:** Discord 본인 인증 유무 / 서버 가입(확인 성공·실패) / 등록 제한 / 소유자 / 관리자 조합별 등록·수정·수동 갱신·작품 삭제·계정 삭제·관리 접근 예상 권한을 작성한다. 기준선에서 미확정인 셀은 사용자 정책 판단으로 남기고 구현 기본값을 확정으로 간주하지 않는다. 인증·토큰 보관·삭제 후 제한 정보에 대해 목적, 최소 정보, 보존기간, 삭제 동작을 TBD-07과 연결한다.
 
-**측정 및 증거:** OAuth scope 설정과 callback 동작, 마스킹된 요청/응답·시간(사람 승인 시간 제외), 권한 자동 테스트, cookie/CSRF/CORS 설정 및 브라우저 테스트, 정책 결정표. **실패 시:** 공식 API 범위 안에서 가입 검증 방식 또는 배포 origin 변경, 자기 삭제 별도 재인증 흐름 검증. 불명확한 권한은 임의 허용하지 않는다. **후속 ADR:** OAuth·origin·세션; 정책 판단 TBD-06/07 별도. 결과 NOT_RUN.
+**측정 및 증거:** OAuth scope 설정과 callback 동작, 마스킹된 요청/응답·시간(사람 승인 시간 제외), 권한 자동 테스트, cookie/CSRF/CORS 설정 및 브라우저 테스트, 정책 결정표. **실패 시:** 공식 API 범위 안에서 가입 검증 방식 또는 배포 origin 변경, 자기 삭제 별도 재인증 흐름 검증. 불명확한 권한은 임의 허용하지 않는다. **후속 ADR:** OAuth·origin·세션; 정책 판단 TBD-06/07 별도. **IN_PROGRESS:** [SP-05 origin-001](../spikes/sp-05/RESULT.md) 로컬 합성 15/15, 실제 Discord·브라우저·가입·신고는 NOT_RUN.
 
 ### SP-06 — URL 동일성 및 접속 가능 판정
 
@@ -213,7 +218,7 @@ spikes/
 
 **합격:** 확정된 판정표의 정상·경계·실패 케이스 전부 일치, 차단/중복 우회 0건, 정상 로그인 화면 허용, 의미 있는 서로 다른 경로/쿼리/해시의 보존 정책 검증. 미확정 케이스는 대안별 결과 기록 후 결정 전 전체 PASS 금지. 응답 판정의 한계(서버에서 접속 확인 가능 != 방문자의 성공 또는 안전 보증)를 명시한다.
 
-**실험 입력 제안:** 안전한 fixture 서버에서 HTTP 응답·리다이렉트·타임아웃 재현; 응답 크기/redirect hop/시간의 상한은 SP-07과 함께 설정한다. **증거:** normalization CSV, DB 동시성 assertion, 응답 판정표와 테스트 로그. **실패 시:** URL 파서·키 정책 수정 후 회귀, 필요 시 모호한 유형 제한의 정책 승인. **후속 ADR:** URL 정규화·판정·버전 정책. 결과 NOT_RUN.
+**실험 입력 제안:** 안전한 fixture 서버에서 HTTP 응답·리다이렉트·타임아웃 재현; 응답 크기/redirect hop/시간의 상한은 SP-07과 함께 설정한다. **증거:** normalization CSV, DB 동시성 assertion, 응답 판정표와 테스트 로그. **실패 시:** URL 파서·키 정책 수정 후 회귀, 필요 시 모호한 유형 제한의 정책 승인. **후속 ADR:** URL 정규화·판정·버전 정책. **IN_PROGRESS:** [SP-06 url-001](../spikes/sp-06/RESULT.md) 오프라인 46/46, 실제 접속·DB·마이그레이션은 NOT_RUN.
 
 ### SP-07 — 외부 URL 접속 검증의 실제 격리 (P1 공개 차단)
 
@@ -234,7 +239,7 @@ spikes/
 
 **상한 제안(실험 전 조정 가능):** 일반 등록 확인 연결 제한 3초, 전체 10초, redirect 최대 5회, 수신 최대 1MiB, 동시 실행 2개로 시작해 정상 fixture 및 비용과 비교한다. 이미지 캡처의 한도와 별개다. 허용되는 포트/프로토콜과 정상 사이트 허용률은 SP-06에서 조정한다. 이 수치는 사용자 합의가 아니며 임의로 5~10초 백엔드 시작 지연과 합산하여 기존 목표를 바꾸지 않는다. 등록 전체 elapsed도 별도 측정한다.
 
-**필수 안전 기준:** 허용되지 않은 연결·canary 접근·권한 노출 0건, 실제 배포 예정 경계에서도 전 케이스 성공. 보호 설정 검증 불가 또는 권한 부족은 BLOCKED, 실패는 FAIL. **실패 시:** 격리 제공업체/실행 방식 변경, 필요한 네트워크 제어가 가능할 때까지 P1 등록 및 공개 보류. 단순 URL 구문 검사로 대체하거나 P2 캡처까지 미루지 않는다. **증거:** 네트워크 설정(비밀 제외), canary 수신 기록, 자원·종료 로그, 실제 환경별 테스트 보고서. **후속 ADR:** P1 외부 접속 격리와 자원 제한. 결과 NOT_RUN.
+**필수 안전 기준:** 허용되지 않은 연결·canary 접근·권한 노출 0건, 실제 배포 예정 경계에서도 전 케이스 성공. 보호 설정 검증 불가 또는 권한 부족은 BLOCKED, 실패는 FAIL. **실패 시:** 격리 제공업체/실행 방식 변경, 필요한 네트워크 제어가 가능할 때까지 P1 등록 및 공개 보류. 단순 URL 구문 검사로 대체하거나 P2 캡처까지 미루지 않는다. **증거:** 네트워크 설정(비밀 제외), canary 수신 기록, 자원·종료 로그, 실제 환경별 테스트 보고서. **후속 ADR:** P1 외부 접속 격리와 자원 제한. **IN_PROGRESS:** [SP-07 AWS 직접 DNS·안전 redirect](../spikes/sp-07/evidence/aws-07f-010/summary.md) **28/28**, [AWS 제어 DNS 재바인딩·취소](../spikes/sp-07/evidence/aws-rebind-001/summary.md) **26/26 부분 PASS**, [로컬 Linux 시간·크기·동시성](../spikes/sp-07/evidence/limits-local-002/summary.md) **10/10**, [로컬 IPv4/IPv6·합성 DB 이중망](../spikes/sp-07/evidence/ipv6-internal-003/summary.md) **26/26**, [실제 절대 HTTPS 302 및 합성 사설 DNS 목적지](../spikes/sp-07/evidence/absolute-local-001/summary.md) **12/12 PASS**. AWS 동일 시간·동시성 실행은 도구 보안 통제로 BLOCKED; 공인 권한 DNS·절대 사설 redirect·다른 VPC/metadata/IPv6·전체 07-F는 미완료.
 
 ### SP-08 — 안전한 이미지 업로드와 공개 UI 기술
 
@@ -267,7 +272,13 @@ spikes/
 
 **측정:** 복원 가능한 최종 백업 시점, 변경 시점, 안전 기록 버전, 백업/복원 시작·종료 시각, 검증 완료 및 공개 가능 시점, 파일/행 체크섬, 실패 수. RPO/RTO는 아직 합의된 값이 아니며 제공업체 실측과 운영자 검토로 TBD-09에서 확정한다. 일일 백업만으로 삭제 이후 데이터 재노출 방지가 보장된다고 가정하지 않는다.
 
-**복구 절차 후보:** 공개 차단 → 별도 환경 복구 → 무결성/보관 정리 → 최신 삭제·차단·제한 기록 적용 → 새 공개 세대 생성 → 독립 제거/권한 smoke test → 정상 확인 뒤 공개 재개. 기록을 읽을 수 없으면 중지한다. **실패 시:** 백업 저장소·snapshot 정합성 방식·안전 상태 복원 방법 변경; 정책 미확정이면 P1 공개 보류. **증거:** backup manifest, 분리 저장소 설정, 복구 실행 로그, 복구 전후 assertion 및 RPO/RTO raw 측정, 런북 초안. **후속 ADR:** 저장소/복구, 개인정보 수명·안전 기록. 결과 NOT_RUN.
+**암호화 후속 증거:** [SP-09 sealed-local-001](../spikes/sp-09/evidence/sealed-local-001/summary.md)에서 별도 합성 PostgreSQL17 덤프/이미지 묶음의 AES-256-GCM 암호화→인증 복호화→새 DB 복원→신뢰 checkpoint 재적용 **14/14 PASS**, AEAD 단위 21/21, 전체 85 PASS/1 SKIP. 실제 운영 키 보관·KMS/복구·오프호스트 저장소 ACL·불변성·대용량 스트리밍 및 반복 일일/월간 복원은 미검증. 기존 원격 전송은 BLOCKED_TOOL_SAFETY이고 [D-007](DECISIONS.md) 설계 후보는 PROPOSED.
+
+**키 회복 및 로컬 마운트 후속 증거:** [SP-09 sealed-key-004](../spikes/sp-09/evidence/sealed-key-004/summary.md)에서 래핑 DEK를 새 KEK로 재암호화하고 이전 데이터 암호문 그대로 새 PG17에 복원 **19/19 PASS**. [key-scope-002](../spikes/sp-09/evidence/key-scope-001/summary.md)는 Docker 역할별 읽기 전용·상호 비노출/원본 해시 유지 **8/8 PASS**. 전체 단위 **109 PASS/1 SKIP**, 별도 프로세스 키 복구 1건 포함. 이 결과로 실제 오프호스트 ACL·물리 장애 도메인, 영구 KEK/복구키 수탁 및 별도 장치 재해 복원은 통과하지 않았다. 원격 전송 BLOCKED 유지.
+
+**대용량 청크 복원 후속 증거:** [SP-09 stream-pg-001/002](../spikes/sp-09/evidence/stream-pg-001/summary.md) 실제 일회용 PostgreSQL17 pg_dump→청크 AES-256-GCM→새 PG17 pg_restore **2회 각 13/13 PASS**, 약 5.56MB 덤프·256KiB 22청크, 합성 bytea 135,000행 복구와 최신 삭제/차단 재적용 확인. [청크 회귀](../spikes/sp-09/tests/test_stream_backup.py) 29/29, 총 138 PASS/1 SKIP. **최종 인증 이전의 출력은 격리 staging 전용**이므로 운영 DB에 직접 스트리밍 금지. DB+실운영 이미지의 전체 원자 snapshot, 독립 스토리지/키/ACL, 지속 스케줄러와 실 RPO/RTO는 미충족. [D-008](DECISIONS.md) PROPOSED, 원격 BLOCKED 유지.
+
+**복구 절차 후보:** 공개 차단 → 별도 환경 복구 → 무결성/보관 정리 → 최신 삭제·차단·제한 기록 적용 → 새 공개 세대 생성 → 독립 제거/권한 smoke test → 정상 확인 뒤 공개 재개. 기록을 읽을 수 없으면 중지한다. **실패 시:** 백업 저장소·snapshot 정합성 방식·안전 상태 복원 방법 변경; 정책 미확정이면 P1 공개 보류. **증거:** backup manifest, 분리 저장소 설정, 복구 실행 로그, 복구 전후 assertion 및 RPO/RTO raw 측정, 런북 초안. **후속 ADR:** 저장소/복구, 개인정보 수명·안전 기록. **IN_PROGRESS:** [SP-09 서명 원장·신뢰 checkpoint 합성 PG17 복원 29/29](../spikes/sp-09/evidence/local-recovery-004/summary.md), [PG 스냅샷 중 DB/이미지 변경·로컬 저장소 장애·가상 보관 경계 29/29](../spikes/sp-09/evidence/boundary-local-003/summary.md), [Windows 실제 합성 PG 백업/복원 예약 작업 26/26 부분 PASS](../spikes/sp-09/evidence/scheduler-pg-001/summary.md). 단위 64 PASS/1 SKIP. 오프호스트 별도 저장소·실제 권한/영구 키·암호화·일별/월별 자동화·실제 기간 경과·운영 이미지/CDN 및 복구는 NOT_RUN. 원격 백업 전송은 BLOCKED_TOOL_SAFETY. [D-005/D-006](DECISIONS.md) 후보.
 
 ### SP-10 — CI·배포·롤백 및 장애 감지
 
@@ -280,7 +291,9 @@ spikes/
 | 10-C | 테스트 배포 후 공개면·동적 보호 요청·링크·삭제 smoke, 이전 코드로 롤백 및 호환되지 않는 스키마 후보 | 실제 경로 smoke 성공, 최신 안전 상태 유지, 호환성 불가 롤백 차단 및 점검 대응(SP-04/09) |
 | 10-D | 발행 실패/신규 신고/무료 한도 접근/백엔드 정지 합성 이벤트, Discord 알림 실패 및 반복 | 이벤트 누락 없이 기록, 중복 알림 제한, 전체 앱 OFF는 외부 감지 경로 검증 |
 
-**증거:** CI run ID, tested/deployed commit 및 digest, 실제 테스트 주소 응답, smoke·rollback 로그, 알림 증거(마스킹), 설정 검토. **실패 시:** 파이프라인 또는 공급자 변경, 안전한 롤백이 불가능하면 점검 후 전진 수정·복구 방법 검증. 실제 제품 P1 CI와 배포 결과는 별도 릴리스 체크리스트에 기록한다. **후속 ADR/문서:** 배포 구조 및 롤백, DEPLOYMENT, OPERATIONS. 결과 NOT_RUN.
+**증거:** CI run ID, tested/deployed commit 및 digest, 실제 테스트 주소 응답, smoke·rollback 로그, 알림 증거(마스킹), 설정 검토. **실패 시:** 파이프라인 또는 공급자 변경, 안전한 롤백이 불가능하면 점검 후 전진 수정·복구 방법 검증. 실제 제품 P1 CI와 배포 결과는 별도 릴리스 체크리스트에 기록한다. **후속 ADR/문서:** 배포 구조 및 롤백, DEPLOYMENT, OPERATIONS. **IN_PROGRESS:** [SP-10 결과](../spikes/sp-10/RESULT.md)에서 로컬 안전 릴리스·롤백, 최신 GitHub CI, Django 배포 검사, `main` 보호 규칙과 두 required check, 실제 전용 Cloudflare production rollback, 합성 PG17 schema migration/rollback과 외부 합성 감지까지 부분 검증했다. 로컬 SP-03/04/09/10 회귀 **234 PASS / 1 SKIP**, 외부 알림 후보 **13/13 PASS**. 공급자 직접 쓰기 우회 경계는 실제 FAIL이며 권한 제한·제품 Django migration·durable monitor·Discord 실제 전달은 미완료다. [D-009](DECISIONS.md) PROPOSED.
+
+**GitHub/Cloudflare 후속 실증:** [GitHub Actions run #46438842655](../spikes/sp-10/evidence/github-actions-002/summary.md)는 HEAD `d01a4aa`의 테스트·Django 배포 검사·합성 후보 job 모두 success, Ubuntu **226 PASS/2 SKIP**와 후보 digest 일치를 확인했다. [main 보호 규칙](../spikes/sp-10/evidence/branch-protection-001/summary.md)은 `protected=true`와 두 required Actions check 적용을 확인했다. [Cloudflare 실제 격리 rollback](../spikes/sp-10/evidence/cloud-release-001/summary.md)은 동일 안전 후보 두 production deployment의 rollback 뒤 **30/30** 바이트 일치 PASS. 반면 [provider-bypass-001](../spikes/sp-10/evidence/provider-bypass-001/summary.md)은 GitHub commit에 없는 로컬 바이트를 기존 `main` SHA Source로 직접 production 배포해 **provider CI 우회 FAIL**을 확인했다. [schema-migration-002](../spikes/sp-10/evidence/schema-migration-002/summary.md)는 실제 합성 PG17 v2↔v3 migration/rollback·실패 원상복구·구버전 앱 차단 **13/13 PASS**. [외부 감지 003](../spikes/sp-10/evidence/ops-monitor-003/summary.md)은 **13/13 PASS**. 실제 Pages Write 권한 제한·제품 migration·전체 앱 OFF·Discord 실전 알림은 미완료다.
 
 ## 5. P2 전에 수행할 확장 실험 (P1 공개 요건을 대체하지 않음)
 
@@ -355,7 +368,7 @@ ADR 제목 후보: 호스팅 및 도메인 구조, DB·작업 실행 방식, 공
 - 예상 / 실제 / 차이:
 - 원시 증거 경로 또는 URL:
 - 측정: n, 성공, 실패, p50, p95, max, 단위:
-- 케이스별 상태: PASS | FAIL | NOT_RUN | BLOCKED
+- 케이스별 상태: PASS | FAIL | IN_PROGRESS | NOT_RUN | BLOCKED
 - 전체 상태 및 판정 근거:
 - 실패·누락·제약·재현 방법:
 - 결정에 미치는 영향 / ADR 후보:
@@ -394,13 +407,14 @@ P0의 안전 핵심 실패/미실행을 방치한 채 상세 설계를 최종 �
 - 요구사항 v1.1 §4~9: 발행, 모델·인터페이스 후보, URL 보안, 운영, 주기. §10~13: 단계, 테스트, TBD 및 추적 매트릭스.
 - 인터뷰 v1.1 D04–D11, D15–D18, D44–D48, D49–D67, D71–D80: 인증·등록·통계·운영 합의와 제안 구분.
 - 첨부 심층 조사 보고서 「P0, 로컬 MVP, 공개 P1 실행 로드맵」: 무료/휴면, 긴급 제거, 안전 URL 검증, 인증, 복구의 선행 실험. 유사 공개 프로젝트는 참고이며 본 실험의 성공 증거로 사용하지 않는다.
-- 0.1: SP-01~12, 실험 절차, 합격 기준, 실패 대안, 증거 기록 방식 및 게이트 초안 작성. 실행 결과 없음.
+- 0.1: SP-01~12의 실험 절차·합격 기준·기록 방식 초안. SP-01 클라우드·Tailscale 실측 이후 2026-11-30에 SP-02~07의 로컬 합성·오프라인 일부 검증 증거를 추가했다. SP-08~12는 아직 실행하지 않았다.
 
 | 집계 | 건수 |
 |---|---:|
 | PASS | 0 |
 | FAIL | 0 |
-| NOT_RUN | 12 |
+| IN_PROGRESS | 7 |
+| NOT_RUN | 5 |
 | BLOCKED | 0 |
 
-**현재 판정:** 실험 계획 작성 완료. 기술적 실현 가능성 및 운영 공개 준비는 미검증. 공급자 선정/계정/실험 환경 준비가 다음 작업이며 실제 인증·결제·배포 권한이 필요하면 그 시점에 승인 경계를 적용한다.
+**현재 판정:** SP-01의 Render 자연 cold 01-C 제안 기준 FAIL을 유지한다. SP-02~07·09·10은 각 로컬/격리 클라우드·합성 범위 일부만 PASS이며 실제 Discord OAuth·회원 확인, 공인 인터넷 egress 일부, 독립 오프호스트 백업, 보호 브랜치 확정, 실제 schema rollback·운영 알림 등 필수 게이트는 미완료다. SP-08·11·12는 NOT_RUN. [SP-01](../spikes/sp-01/RESULT.md) · [SP-02](../spikes/sp-02/RESULT.md) · [SP-03](../spikes/sp-03/RESULT.md) · [SP-04](../spikes/sp-04/RESULT.md) · [SP-05](../spikes/sp-05/RESULT.md) · [SP-06](../spikes/sp-06/RESULT.md) · [SP-07](../spikes/sp-07/RESULT.md) · [SP-09](../spikes/sp-09/RESULT.md) · [SP-10](../spikes/sp-10/RESULT.md).

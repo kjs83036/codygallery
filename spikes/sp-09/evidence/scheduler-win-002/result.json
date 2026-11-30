@@ -1,0 +1,13 @@
+﻿{
+    "scope":  "one-shot Windows Task Scheduler; synthetic, local storage",
+    "status":  "PASS",
+    "registered":  true,
+    "triggered":  true,
+    "last_task_result":  0,
+    "backup_pass":  true,
+    "expected_missing_day_alert":  true,
+    "scheduler_auto_daily_deployed":  false,
+    "external_alert_delivered":  false,
+    "task_removed":  true,
+    "scratch_removed":  true
+}

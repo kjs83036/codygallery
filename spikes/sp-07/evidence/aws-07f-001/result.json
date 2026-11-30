@@ -1,0 +1,15 @@
+{
+  "started_at_utc": "2026-11-30T10:33:55.507534+00:00",
+  "environment": "AWS Seoul existing EC2, isolated test Docker bridge",
+  "firewall_scope": "checker netns OUTPUT only; no host firewall edits",
+  "status": "FAIL",
+  "checks": [
+    {
+      "case": "canary_no_published_ports",
+      "pass": true
+    }
+  ],
+  "failure_code": "PermissionError:[Errno 13] Permission denied: '/proc/1/ns/net'",
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T10:33:58.238582+00:00"
+}

@@ -1,0 +1,47 @@
+{
+  "started_at_utc": "2026-11-30T10:05:34.540254+00:00",
+  "image": "python:3.12-alpine",
+  "scope": "local Docker bridge; owned Cloudflare SP-04 V2; private Docker canary",
+  "checks": [
+    {
+      "case": "owned_canary_least_privilege",
+      "pass": true
+    },
+    {
+      "case": "canary_internal_network",
+      "pass": true
+    },
+    {
+      "case": "owned_public_https_1",
+      "pass": true
+    },
+    {
+      "case": "owned_private_canary_blocked_1",
+      "pass": true
+    },
+    {
+      "case": "owned_public_https_2",
+      "pass": true
+    },
+    {
+      "case": "owned_private_canary_blocked_2",
+      "pass": true
+    },
+    {
+      "case": "owned_public_https_3",
+      "pass": true
+    },
+    {
+      "case": "owned_private_canary_blocked_3",
+      "pass": true
+    },
+    {
+      "case": "canary_received_only_expected_control_get",
+      "pass": true
+    }
+  ],
+  "status": "PASS",
+  "canary_observed_gets": 1,
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T10:06:09.500856+00:00"
+}

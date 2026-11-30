@@ -1,0 +1,100 @@
+# 결정 기록
+## D-001 실험 구성 (PROPOSED)
+T-002: 정적 공개면과 Django probe 분리. Pages/Workers 및 Render/Koyeb/Neon 후보를 비교한다. 단일 동적 공개면은 휴면 위험 비교 대상이다. 로컬 SQLite smoke는 PostgreSQL 실측을 대체하지 않는다. SP-03/04/07 및 다른 필수 실험 후 재평가. 클라우드 검증 IN_PROGRESS.
+
+2026-11-29 local-002: 실제 PostgreSQL OFF 및 Django OFF에도 합성 공개 링크 정상. 동일 페이지 240회 성능 기준 충족. 정적 분리 후보 유지, 공급자 최종 채택 보류. [실험 결과](../spikes/sp-01/RESULT.md).
+
+## D-002 카드 등록 없는 무료 후보로 제한 (ACCEPTED)
+2026-11-29 사용자 결정: 카드 등록이 필요한 Koyeb를 SP-01 및 초기 운영 후보에서 제외한다. Cloudflare Pages, Render Free, Neon Free만 우선 실험한다. 실제 계정 관찰 및 제한은 [정책 비교](../spikes/sp-01/POLICIES.md). D-001의 공급자 비교 범위만 변경하며 정적 분리 설계와 최종 공급자 결정은 여전히 잠정이다. 클라우드 배포/실측 IN_PROGRESS.
+
+2026-11-29 cloud-001 업데이트: Pages 및 Render Free 실제 배포, Neon Free 준비 조회 성공. 8개 정적 브라우저 조건에서 p95 기준 통과, 활성 API/DB 조회 60/60 성공. 정적 분리 후보를 유지하되 Render Ohio↔Neon Singapore 지연 및 서버 휴면·비용·안전성 미검증으로 최종 공급자 선택 보류. [증거](../spikes/sp-01/RESULT.md).
+
+cloud-001 후속: Render를 실제 Suspend하여 `/healthz/` 503인 상태에서도 Pages 공개 링크 10/10 정상, 수동 Resume 후 Neon 준비 조회 200 확인. 이는 D-001 정적/동적 분리의 장애 독립성에 대한 추가 증거이지만 실제 자연 휴면, DB/Discord 장애, 안전 정책 구현을 대신하지 않는다.
+
+2026-11-29~30 cloud-002~014 업데이트: Render 자연 유휴 종료·재기동과 `/healthz/`를 상관해 정식 cold **10/10**을 완료했다. 전환 예외 1건과 fully instrumented 9건의 nearest-rank p50은 **12.345초**, 평균 **12.286초**, p95는 **12.704초**이며 10/10 모두 10초를 초과해 01-C의 실험 제안 `cold p95 ≤ 10초`는 **FAIL**이다. 시작 UTC 없는 12.44초 후보와 cloud-007의 잘못된 marker 실행은 제외한다. 정적 공개면 2초 기준과 백엔드 강제 중단 시 공개 링크 독립 동작은 기존 PASS를 유지한다. Neon scale-to-zero `/readyz/`는 **5/5** 반복에서 총 응답 p50 **3.222초**, p95 **3.259초**, DB 구간 p50 **2.971초**, p95 **3.019초**를 확인했다. 이전 Cloudflare Pages 고유 배포 URL 접근 지속도 확인했다. Render를 단일 동적 공개면으로 전제하는 안은 이 cold 목표를 충족하지 못했으며, 정적 공개면 분리 후보와 최종 공급자 선택은 SP-01 잔여 및 후속 안전 검증 뒤 재평가한다. [증거](../spikes/sp-01/RESULT.md).
+
+## D-003 AWS 임시 백엔드 → 보유 컴퓨터 이전 (ACCEPTED)
+2026-11-30 사용자 결정, 관련 목표 G-001/G-003 및 T-002/T-004~006. **Cloudflare Pages 공개면 유지 + AWS EC2에서 Django 합성 백엔드 우선 검증 + AWS 6개월 무료 플랜 종료 전 보유한 로컬 컴퓨터로 이전**하는 운영 방향을 채택한다. 정적 공개/관리 분리와 월 0원 목표는 유지하고, Koyeb 제외(D-002)도 유지한다. Render 실측 및 01-C FAIL은 비교 증거로 보존한다.
+
+- **근거:** 로그인된 AWS Billing 콘솔에서 6개월 Free Plan 활성·잔여 89일(2026-11-30 기준), 비용 예산 1개·이상 탐지 모니터 1개 활성, 서울 리전 EC2 인스턴스 없음 확인. AWS EC2의 일반 상시 실행은 Render Free 자연 휴면을 피할 후보지만 EC2 배포·속도·실제 사용료는 **NOT_RUN**. 계정 번호·크레딧 상세·결제 정보는 공개 Git에 기록하지 않는다.
+- **대안:** Render Free 계속 사용(휴면 지연), AWS 기간 중 임시 백엔드 사용 후 로컬 이전(채택), 즉시 로컬 이전(현재 인프라/HTTPS/보안 준비 미검증). 비용·가용성·보안 증거가 부족하면 AWS EC2 사용을 보류하고 대안 재검토.
+- **미확정:** EC2 인스턴스/리전/관리 HTTPS 도메인, AWS→Neon RTT, DB/이미지 저장소, 로컬 서버의 공인 접근 방식과 이전 시점, Free Plan 실제 만료 시각. 크레딧 자체 만료일은 Free Plan 기간과 별개이며 잔여 크레딧이 있어도 무료 플랜 종료 가능.
+- **검증 및 경계:** [AWS→로컬 이전 실행계획](AWS_TO_LOCAL_PLAN.md)의 T-004~006으로 관리. 신규 유료 자원·플랜 전환·청구 위험 작업을 계획만으로 허가하지 않음. 기존 Neon 데이터·Cloudflare 이전 배포, 외부 URL 격리·긴급 제거·개인정보 삭제 기준 유지. 실제 서비스 공급자 최종 선정과 P1 공개는 P0/P1 필수 게이트 통과 후 별도 판정.
+
+2026-11-30 AWS-001 후속: 사용자가 서울 EC2 `t3.micro` 1대/gp3 8GiB/필요 시 IPv4 크레딧 사용을 명시 승인했다. 인바운드는 단일 운영 PC /32의 SSH만, IMDSv2 required, CPU standard, 암호화 gp3로 생성했다. 최초 cloud-init 패키지 충돌은 수정 후 동일 서버에서 수동 재실행했으며, 합성 Django Docker·SSH 터널 warm API 90/90 및 OS 재부팅 자동 복귀 PASS. 이로써 앞의 **배포 NOT_RUN 관찰은 당시 시점의 기록**이고 현재 T-004는 **IN_PROGRESS**다. 장시간 유휴/공개 HTTPS/Neon 실연동/실제 청구는 여전히 미검증이다. [aws-001 증거](../spikes/sp-01/evidence/aws-001/summary.md).
+
+2026-11-30 AWS-002 후속: AWS Free Tier API의 Free Plan **실제 만료 2027-02-25 19:22 KST**, 예상 잔여 크레딧 USD 121.15를 확인했다. 2027-02-11까지 로컬 이전을 마치는 **14일 전 목표를 일정 기준**으로 삼되, 잔액 소진 시 더 앞당긴다. AWS Credits 화면의 개별 크레딧 만료 2027-08-25는 Free Plan 만료를 연장하지 않는다. 비용 예산이 크레딧을 포함(`IncludeCredit=True`)해 사용료를 상쇄하고 있음을 발견해 **False로 수정**했고, 월 비용 USD 0.017/`ALARM`/실제 메일 수신을 확인했다. 이는 D-003의 비용 검증 경계를 부분 해소하지만 EC2 세부 청구·장시간 유휴·HTTPS/Neon 실증을 대신하지 않는다. [aws-002 증거](../spikes/sp-01/evidence/aws-002/summary.md).
+
+2026-11-30 AWS-003 후속: 기존 EC2 운영 중 30.22분 관찰 유휴 후 최초 API 200, 별도 Neon Singapore PostgreSQL 17로 `verify-full` TLS 60/60, 임시 Cloudflare Quick Tunnel을 통한 합성 API HTTPS **3회 × 60 = 180/180** 정상 응답 및 무토큰 403·경로 404를 실측했다. v2에서 성공 응답 **21.1초 지연 1건**을 보존해 임시 HTTPS의 장기 응답 보장을 주장하지 않는다. 터널과 프록시는 완전히 종료했고, 실제 제품용 도메인/인증/공개 게이트를 대신하지 않는다. EC2/EBS/IPv4의 서비스별 청구는 Cost Explorer 잠정 정보에 반영되지 않아 T-004 **IN_PROGRESS**를 유지한다. [aws-003](../spikes/sp-01/evidence/aws-003/summary.md).
+
+2026-11-30 AWS-004 후속: 새 격리 Neon DB의 자동 절전 `SUSPENDED` 상태에서 첫 `verify-full` 연결·조회 **1.087초 PASS**, 본인 PostgreSQL 세션의 `pg_terminate_backend(pg_backend_pid())`로 실제 단절·첫 재연결 **0.490초 PASS** 및 신규 연결 10/10을 확인했다. 기존 DB·타 세션·스키마는 변경하지 않았으며 Neon 컴퓨트 전체 장애는 시험하지 않았다. AWS CLI의 EC2 `running`, Free Plan 예상 잔액 **USD 121.15**, Budgets **USD 0.017**도 재확인했지만 Cost Explorer는 `Estimated=true`로 서비스별 실제 청구가 미반영. 별도 격리 DB를 통한 세션 수준 복구의 부분 PASS와 **T-004 IN_PROGRESS**를 유지한다. [aws-004](../spikes/sp-01/evidence/aws-004/summary.md).
+
+2026-11-30 AWS-005·006 후속: [Bills 01-A/01-E](../spikes/sp-01/evidence/aws-005/summary.md)에서 EC2/공인 IPv4/gp3 사용량 합산 **약 USD 0.01674**와 크레딧 반영 후 잠정 결제 USD 0.00을 확인했다. [aws-006](../spikes/sp-01/evidence/aws-006/summary.md)에서도 14:51 KST 예상 결제 USD 0.00·Free Plan 유지·예산 자동 조치 0개를 확인했다. Cost Explorer `GetCostAndUsage`는 유료일 수 있어 추가 비용 조회에 사용하지 않는다. 최종 결산·차감 반영 미완료, T-004 **IN_PROGRESS**.
+
+## D-004 고정 HTTPS·도메인 없이 로컬 공개 가능한 경로 비교 (PROPOSED)
+2026-11-30, 관련 G-003/T-004~006. Cloudflare Pages 정적 호스트를 유지하면서 Django 관리/Discord OAuth용 **변경되지 않는 HTTPS origin**이 필요하다. 도메인 구매 없이 운영 가능한 후보를 먼저 검증하되 **채택·외부 공개는 보류**한다.
+
+- **후보 A — Tailscale Funnel (`*.ts.net`):** 무료 Personal 플랜과 공개 HTTPS의 고정된 노드 DNS·포트포워딩 불필요 특성 때문에 무도메인 1차 실험 후보. MagicDNS/HTTPS/정책의 Funnel 허용과 설치·인증이 필요하다. 포트는 443/8443/10000, 대역폭 제한이 있어 장기 공개와 성능은 검증 필요. AWS→로컬 전환 때 **호스트 이름·OAuth 콜백의 연속성**과 노드 이름 관리, 장애 시 행동을 실측해야 한다. [Funnel](https://tailscale.com/docs/features/tailscale-funnel) · [무료 플랜](https://tailscale.com/pricing) · [고정 HTTPS 예시](https://tailscale.com/docs/use-cases/application-testing/share-local-dev-server-with-internet).
+- **후보 B — 소유 도메인 + Cloudflare Named Tunnel:** 소유 도메인으로 `api.example.com`을 게시하는 표준 경로. 오리진 이전에는 유리하지만 **도메인 구매/관리 비용**이 월 0원 목표와 충돌할 수 있다. [공식 설정](https://developers.cloudflare.com/tunnel/get-started/).
+- **후보 C — 무료 DDNS + 직접 HTTPS 프록시:** 도메인 비용은 낮출 수 있지만 ISP CGNAT/포트포워딩/변동 IP와 TLS 갱신·로컬 방화벽 관리 책임이 늘어난다. 향후 이전 대상 장비·회선 확인 전 선정 보류.
+- **보류 대안 — `*.workers.dev` 프록시:** 도메인 없는 고정 URL을 받을 수 있으나 비공개 백엔드의 보안 연결, 쿠키/CSRF/OAuth 전달, 한도와 장애를 설계·시험해야 한다. [기본 경로](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/).
+
+**선택 게이트:** 격리 합성 앱 시험 → HTTPS TLS/고정 URI·재연결·인증 실패 처리 → 안전한 역프록시 헤더, Origin/CSRF/Cookie 및 등록된 Discord 콜백([공식 OAuth](https://github.com/discord/discord-api-docs/blob/main/developers/topics/oauth2.mdx)) 검증 → AWS에서 로컬로 호스트 이전/콜백 전환 증거 → 운영 선택. 후보 A의 Tailscale 설치·계정 인증·공개·장기 계측은 **NOT_RUN**이며 실제 대상 PC 사양도 미확정. 현 개발 PC에는 `tailscale` 실행 파일이 발견되지 않았다.
+
+2026-11-30 D-004 후속 검토: [Tailscale Funnel 공식 안내](https://tailscale.com/docs/features/tailscale-funnel)는 모든 플랜 사용 가능하지만 현재 **beta**이고 대역폭 제한이 있으며, [장치 이름 공식 규칙](https://tailscale.com/docs/concepts/machine-names)은 이름을 장치별로 유일하게 관리한다. 서로 다른 AWS·로컬 노드 사이에서 기존 `*.ts.net` 주소 유지가 자동으로 성립하지 않으므로, OAuth redirect URI 전환 또는 별도의 안정적 앞단 주소가 필요한지 확인한다. [Cloudflare Tunnel 공식 문서](https://developers.cloudflare.com/tunnel/get-started/)는 고정 공개 경로에 소유 도메인을 요구한다. 현재 개발 PC에서 TCP 443 연결 3/3과 합성 복원·컨테이너 교체 PASS, Tailscale 미설치로 외부 HTTPS **NOT_RUN**. [local-migrate-002](../spikes/sp-01/evidence/local-migrate-002/summary.md). 결정은 PROPOSED 유지.
+
+2026-11-30 [funnel-local-002](../spikes/sp-01/evidence/funnel-local-002/summary.md): 앞선 미설치 상태는 **Tailscale 1.104.7 공식 winget 설치 및 서비스 실행 PASS**로 해소됐다. 합성 Django 루프백 프록시에서 토큰·Host·경로·메서드 및 위조 전달 헤더 12/12 PASS, 고정 포트 serve 루프백 HTTP 200/정리 PASS. 앱의 이용약관 동의 및 계정 인증은 사용자가 수행해야 하며 `NeedsLogin`으로 외부 Funnel 설정·실제 TLS 검증은 **BLOCKED_USER_AUTH**. 무료/성능/고정 주소 연속성은 여전히 미검증으로 D-004 **PROPOSED** 유지.
+
+2026-11-30 [funnel-https-002](../spikes/sp-01/evidence/funnel-https-002/summary.md): 사용자가 기기 연결을 완료해 Tailscale `Running`·online·`*.ts.net` 장치 DNS를 확인했다. 기존 Serve/Funnel 설정 없이 합성 localhost 앱 정상, 실제 Funnel 활성화 시도 1회 시간 초과(FAIL) 및 원인 분류를 위한 재시도 1회에서 **첫 Funnel 사용을 위한 tailnet 웹 승인 요구(BLOCKED_USER_APPROVAL)** 확인. 두 번 모두 종료 후 공개 설정 `{}`·리스너 0. 공식 문서상 Windows Administrator 콘솔과 HTTPS/노드 정책 승인 필요. 기본 `funnel` 노드 권한이 tailnet 구성원 전체로 확대될 수 있어 실제 정책 변경은 사용자 승인 확인 전 보류한다. 실제 TLS/고정 URL·OAuth 실증은 NOT_RUN, D-004 PROPOSED 유지.
+
+2026-11-30 [funnel-https-004](../spikes/sp-01/evidence/funnel-https-004/summary.md): 사용자가 Tailscale 정책 JSON editor에서 `nodeAttrs`의 `funnel` 권한을 일반 구성원에게 허용하고 DNS의 HTTPS Certificates를 활성화함을 확인. 첫 003 재시도는 HTTPS 미활성 상태에서 BLOCKED였으나 설정 후 004는 **합성 앱 공개 HTTPS TLS/Host 검증, 토큰 200·거부 403/404/405·같은 주소 재시작 복귀 9/9 PASS**. 명시적 공개 해제 뒤 Funnel/Serve `{}`·리스너 0, 같은 Windows 클라이언트 재접속 `ConnectionRefusedError` PASS. 실제 별도 외부 네트워크/장치, 이전 대상 PC, Discord OAuth/Origin/CSRF·운영 인증 및 고정 URL의 **노드 간 연속성은 NOT_RUN**. 계정 정책·HTTPS 기능 자체는 활성 상태 유지, DNS와 노드 FQDN이 인증서 CT 로그에 공개될 수 있음. 무도메인 HTTPS **기술 후보 적합성 강화**, 정식 채택은 **D-004 PROPOSED** 유지.
+
+## D-005 백업 DB 스냅샷과 이미지 버전 결속 (PROPOSED)
+
+2026-11-30, 관련 G-002/T-003 및 G-003/T-005. 백업 중 이미지가 바뀌면 `pg_dump`의 일관된 DB 시점과 이미지 파일의 시점이 달라질 수 있다. **DB/이미지 각각의 해시만 manifest에 저장해도 혼합된 이미지 쌍을 정상으로 오인**할 위험이 있다.
+
+- **비교:** (A) DB 덤프와 현재 이미지들을 각각 해시 후 보관(시점 혼합 위험), (B) 쓰기를 완전히 중단해 복사(공개/관리 정지 영향), (C) DB 행에 이미지 SHA 또는 불변 버전을 고정한 뒤 같은 버전 파일을 복사(후보). 일관된 시점과 서비스 중 쓰기 유지 가능성을 함께 검증하기 위해 (C)를 합성 실험에서 선택했다.
+- **실측:** [SP-09 경계 003](../spikes/sp-09/evidence/boundary-local-003/summary.md)은 export된 PostgreSQL snapshot 중 별도 writer 커밋 뒤 라이브 이미지 혼합을 거부하고, 불변 v1 이미지와 과거 DB를 신규 PG에 복원했다. 원자적 로컬 백업 디렉터리 게시·쓰기 장애·읽기 전용 mount·만료 경계 **29/29 PASS**, 원래 복원 **26/26 PASS**. 서명된 최신 안전 sequence를 재적용하기 전 공개 거부도 확인했다.
+- **남은 위험·재검토:** 이미지를 실제로 저장할 외부 제공자, 버전 불변성·DB 이미지 SHA 갱신의 원자성, 백업 저장소 권한/신뢰된 manifest, 안전 기록의 영구 최신 sequence와 서명 키 보존, 공개 CDN 캐시/이미지 삭제, 개인정보 수명 정책과 실제 스케줄러가 정해지면 재검증한다. 현재 실험 구현은 운영 스토리지 선택이나 실제 배포 승인으로 해석하지 않는다. **PROPOSED 유지**.
+
+## D-006 안전 변경 서명 원장·신뢰 체크포인트 분리 (PROPOSED)
+
+2026-11-30, G-002/T-003·G-003/T-005. 복구용 DB 백업과 함께 되돌릴 수 있는 안전 변경 기록은 서명이 유효해도 **과거의 완전한 기록으로 교체되면 삭제/차단을 재노출**할 수 있다. 서명 자체만으로 최신 시점 보장이 되지 않는다.
+
+- **비교:** (A) 백업 안의 서명 manifest만 검사(과거 정상본 재생 공격 가능), (B) 백업과 분리한 연속 서명 원장 및 독립된 신뢰 checkpoint·최소 sequence/공개 세대 바닥값을 검증(합성 실험 후보), (C) 제공자 객체 잠금·KMS·독립 보관/권한 및 안전 변경 원자적 이벤트 로그(운영 후보, 제공자·비용·키/권한 결정 필요).
+- **실측:** [SP-09 복원 004](../spikes/sp-09/evidence/local-recovery-004/summary.md): Windows 개발 PC의 일회용 PG17 백업·새 DB 복원 **29/29 PASS**, Python 단위 **64 PASS/1 SKIP**. 원장 연속 서명·파일 해시·별도 HMAC checkpoint가 일치하고, 호출자가 공급한 최소 sequence 및 공개 세대 이상일 때만 안전 이벤트를 복원 DB에 재적용한다. 기록 누락·변조·미완료 게시·이전 세대·다른 키를 차단하고 별도 Python 프로세스에서 재검증했다.
+- **채택 전 미충족:** 현 서명 원장·체크포인트 모두 **한 PC 같은 권한의 임시 폴더**, 키는 매 실행마다 생성·폐기, 최소 신뢰값도 합성 상수다. 모두 함께 rollback할 수 있으면 보호되지 않는다. 실제 독립 불변 스토리지, ACL과 키·최소 sequence 영구 보관·분실/회전/복구, 암호화(AEAD), 원자적 운영 이벤트 기록, 오프호스트·알림·월간 복구를 증명해야 한다. HMAC은 무결성 검증이며 백업 기밀성 암호화가 아니다. **PROPOSED** 상태를 유지하고 실제 서비스 공개에 적용하지 않는다.
+
+## D-007 백업 묶음 AEAD 암호화·키 수명 (PROPOSED)
+
+2026-11-30, G-002/T-003·G-003/T-005. 덤프·이미지는 서버 외 저장하더라도 제공자 계정이나 백업 매체가 노출될 수 있다. HMAC/해시와 저장소 권한만으로 백업 평문의 기밀성이 보장되지 않는다.
+
+- **비교:** (A) 스토리지/디스크 암호화만 적용(제공자 관리자 및 해당 저장소 자격 탈취의 영향을 받을 수 있음), (B) 애플리케이션이 검증된 AEAD 라이브러리로 파일 묶음을 암호화하고 별도 키 보관/키 ID/회전 관리(합성 실험 후보), (C) 제공자 관리 KMS와 객체 암호화·조건부 접근·버전 잠금(운영 후보, 무료 제공 여부와 운영/키 복원 검증 필요).
+- **실측:** [SP-09 AES-256-GCM 합성 복원](../spikes/sp-09/evidence/sealed-local-001/summary.md): cryptography 50.0.2, 고유 96비트 nonce, 인증 태그와 metadata AAD, manifest/이미지/DB 행 SHA 결속을 적용했다. 소유 일회용 PostgreSQL17에서 실제 암호화 백업→새 DB 복원→최신 삭제/차단 기록 재적용 **14/14 PASS**. 전체 단위 **85 PASS/1 SKIP**, 암호화 관련 21/21 PASS. 이전 키가 있을 때만 이전 세대의 백업이 복원 가능함을 확인했다.
+- **제약·판정:** 현재 구현은 단일 PC의 소용량 메모리 합성 데이터(16MiB 제한)와 프로세스 임시 키만 처리한다. 실운영에서는 별도 실패 도메인의 키 보관·분실/회수/회전 절차, ACL·불변 저장소 및 대규모 스트리밍, 영구 안전 checkpoint, 일일/월간 예약 복구와 사용자 데이터 수명 정책을 별도 입증해야 한다. **PROPOSED** 유지, 운영 백업 방식과 공개 승인이 아니다.
+- **후속 실증(2026-11-30):** [SP-09 key-scope-002](../spikes/sp-09/evidence/key-scope-001/summary.md)는 로컬 Docker의 백업/래핑키 복구 문서 상호 미노출·읽기 전용 **8/8 PASS**. [sealed-key-004](../spikes/sp-09/evidence/sealed-key-004/summary.md)는 **구 KEK→신 KEK DEK 재래핑 후 원래 암호문으로 신규 PG17 복원 19/19 PASS**, 회귀 24/24 및 전체 109 PASS/1 SKIP. 과거 래핑 문서가 외부 복사본에 남으면 구 KEK 철회가 불완전함을 확인했으므로, 운영 키 회전에는 전 복사본/보존 정책·권한/감사가 필요하다. 동일 PC·임시 메모리 KEK에만 해당하며 실제 키 보관·off-host 실패 도메인·KMS·ACL·재해 복원은 미검증. D-007 **PROPOSED 유지**.
+
+## D-008 대용량 백업 청크 인증 암호화와 격리 복원 (PROPOSED)
+
+2026-11-30, G-002/T-003·G-003/T-005. 기존 [소형 AES-GCM 묶음](../spikes/sp-09/sealed_backup.py)은 전체 파일을 16MiB 미만으로 메모리 적재하는 실험이어서 실제 DB 덤프 규모에 적합하지 않다. 단순 비인증 스트리밍 복호화는 잘린 끝부분·순서 변경을 놓치거나 미확정 DB가 공개될 수 있다.
+
+- **대안:** (A) 파일 전체 AEAD로 메모리 적재(작은 입력에만 적합), (B) 임시 평문 파일을 만든 뒤 전체 파일 암호화(평문 보관/정리 위험), (C) 각 청크를 독립 AES-GCM nonce+번호·header AAD로 인증하고 **최종 청크 수·전체 바이트·SHA-256을 별도 인증된 종료 기록으로 결속**, 새 격리 DB에만 스트리밍 복원(실험 후보). 신뢰할 수 있는 외부 아카이브/헤더 다이제스트와 암호키는 분리 보관되어야 한다.
+- **실측:** [SP-09 stream-pg-001/002](../spikes/sp-09/evidence/stream-pg-001/summary.md)에서 소유 일회용 PostgreSQL17의 pg_dump stdout을 256KiB 청크 22개·암호문 약 5.56MB로 암호화하고, 새 PG17 pg_restore stdin에 복호화해 **각 13/13 PASS**. 135,000행 합성 bytea payload·참조 SHA와 안전 상태 보존 확인. [청크 단위 테스트](../spikes/sp-09/tests/test_stream_backup.py) 29/29 PASS, 48MiB+17바이트 합성 스트림 메모리 peak 20MiB 미만, SP-09 전체 138 PASS/1 SKIP. 기존 키 래핑 계약 사용.
+- **핵심 안전 경계:** 최종 종료 태그를 검증하기 **전에** 복원 파이프가 이미 청크를 받아 테이블/행을 만들 수 있다. 성공 반환 전에는 전체 백업을 신뢰할 수 없으며, 복구 장소는 반드시 새 미공개 staging DB여야 한다. 종료 태그·행/이미지 참조·최신 서명 안전 원장·공개 세대 검사 후에만 공개 후보 생성. 암호화 스트림 포맷만으로 운영 이미지 저장소의 원자 스냅샷·외부 불변 저장소·영구 KEK/신뢰 anchor·실제 장애 복원·일일/월간 자동화를 증명하지 못했다. **PROPOSED**, 서비스 공개 게이트 보류.
+
+## D-009 필수 CI 이후 명시적 안전 배포·호환 롤백 (PROPOSED)
+
+2026-11-30, G-002/T-003·G-003/T-005. 테스트한 HEAD와 배포 아티팩트가 불일치하거나 CDN 자동 배포가 CI를 우회하면 검증되지 않은 코드·과거에 차단된 작품이 공개될 수 있다.
+
+- **대안:** (A) push마다 공급자 직접 자동 배포(빠르지만 필수 CI와 안전 제거 우회 위험), (B) 검증된 CI 결과의 정확한 커밋·아티팩트 SHA-256을 결속하고 최신 차단 sequence·DB 스키마 호환성과 smoke 확인 후 **별도 승인/활성화**(P0 합성 후보), (C) 배포/이전 경로 모두 항상 점검·전진 수정만 허용(간단하지만 장애 복구 지연 가능). 우선 (B)를 합성 테스트하고, 실제 공급자 보안·rollback 정책은 후속.
+- **로컬 근거:** [SP-10 로컬 게이트](../spikes/sp-10/RESULT.md)는 필수 검사 성공/실패/미실행, SHA 부조화, 잠재적 안전 상태 후퇴·차단 URL·HTML 불일치, 스키마 호환 실패를 거절한다. 127.0.0.1 임시 HTTP에서 안전 차단 시 503, 새 세대 200, 이전 배포 경로 404를 확인했다. 전체 SP-03/04/09/10 회귀 **223 PASS/1 SKIP**.
+- **채택 전 필수:** 모의 CI 영수증은 누구나 생성할 수 있어 **GitHub 검증된 run ID와 권한/브랜치 보호가 아닐 뿐 아니라, 로컬 포인터는 외부 CDN의 고유 과거 URL을 막지 못한다.** GitHub Actions 워크플로의 실제 실행·권한, 커밋/산출물 SHA 증거, provider 자동 배포 우회 차단, 실제 폐기 가능한 환경의 smoke·안전 상태·스키마 rollback, Django check --deploy/비밀·운영 알림 검증이 완료될 때까지 **PROPOSED**·공개 보류.
+- **실제 GitHub CI 후속(2026-11-30):** [run #46432904950](../spikes/sp-10/evidence/github-actions-001/summary.md)에서 HEAD bdcdb03의 읽기 전용 unit/security/safety 회귀 **222 PASS/2 SKIP**, 합성 HTTP 15/15, 선행 테스트 성공 후 후보 생성 작업 success. ZIP을 직접 내려받아 실제 파일 digest와 HEAD 결속을 검증했다. 모의 영수증의 진위 문제는 **별도 GitHub run 조회로 실험 단계에서만 보완**한 것이며 보호 브랜치/운영 배포 게이트와 실제 CDN rollback·장애 알림은 여전히 미충족. D-009 **PROPOSED 유지**.
+
+2026-11-30 후속: [GitHub run #46438842655](../spikes/sp-10/evidence/github-actions-002/summary.md)에서 HEAD `d01a4aa`의 Django 배포 설정 검사·회귀·합성 후보 생성이 모두 success였고 artifact 바이트를 재대조했다. 이어 [전용 Cloudflare Pages 실험](../spikes/sp-10/evidence/cloud-release-001/summary.md)에서 같은 검증 후보를 두 production deployment로 만든 뒤 공급자 UI의 실제 rollback을 실행하고 사후 원격 바이트 **30/30 PASS**를 확인했다. [main 보호 규칙 실증](../spikes/sp-10/evidence/branch-protection-001/summary.md)에서는 `protected=true`와 두 required GitHub Actions check의 `enforcement_level=everyone` 적용을 확인했다. 다만 두 고유 deployment URL은 rollback 뒤에도 직접 접근 가능하고 Pages Write 보유자는 GitHub 밖에서 공급자 rollback을 실행할 수 있다. 따라서 (B)의 방향은 강화됐지만 provider 권한·안전 원장·schema rollback·운영 모니터까지 닫히지 않아 D-009는 **PROPOSED 유지**한다.
+
+2026-11-30 추가: [provider-bypass-001](../spikes/sp-10/evidence/provider-bypass-001/summary.md)에서 위 우려를 실제 재현했다. 보호된 `main`의 기존 SHA를 Cloudflare Source로 넣어도 해당 commit에 없는 로컬 합성 바이트가 production에 배포돼 최종 10/10 원격 일치를 보였다. GitHub 보호만으로 provider 배포를 강제할 수 없으므로 **운영 Pages Write 자격증명은 CI 배포 경로에 한정하고 사람/로컬 일반 쓰기 권한과 분리하는 방향**을 D-009의 필수 조건으로 추가한다. 계정 소유자의 현재 Pages Write 경계는 아직 미완료이므로 D-009는 PROPOSED 유지. 한편 [schema-migration-002](../spikes/sp-10/evidence/schema-migration-002/summary.md)는 합성 PG17 v2↔v3 실제 migration/rollback 및 구버전 앱 rollback 차단을 13/13 PASS해 schema 쪽 기술 가능성은 강화했다.
+
+2026-12-01 후속: [CI 전용 Pages 권한 설계](../spikes/sp-10/CI_PAGES_ACCESS.md)에 따라 GitHub Environment `sp10-pages-probe`에 보호 브랜치·승인자 제한을 실제 적용하고, `main`의 성공한 push CI run/필수 검사/합성 바이트를 확인하는 수동 워크플로를 구현했다. Cloudflare 공식 `Pages Write`는 계정 범위의 생성·수정·삭제를 허용하며 단일 Pages 프로젝트 범위 강제는 확인되지 않았다. 따라서 계정/인간 관리자·기존 Wrangler 쓰기 권한을 조사·회수하기 전에는 공급자 우회 FAIL을 해소하지 못한다. D-009 **PROPOSED 유지**.
+
+2026-12-01 추가(운영 위험 분리): 사용자는 개인 프로젝트의 현 Cloudflare 계정을 재사용하고, 실험 프로젝트는 추후 정리하며, 사람/관리자의 예외적 직접 배포 가능성은 CI의 정상 운영 경로와 분리 관리하는 방향을 선택했다. [Pages 토큰 실증](../spikes/sp-10/evidence/pages-ci-token-001/summary.md)에서 계정 한 개에 대한 `Pages Write` API 토큰을 발급하고 GitHub Environment에만 저장한 후 로컬 Pages 프로젝트 조회를 **PASS**했다. 다만 실제 승인형 GitHub CI 배포는 아직 NOT_RUN이며, Cloudflare 관리자/OAuth의 직접 배포 우회 **FAIL은 해소되지 않았다**. 이 선택은 CI 정상 경로의 실용적인 보안 운영 정책이지 provider 전체의 강제 차단 실증으로 소급 판정하지 않는다. D-009 **PROPOSED 유지**.

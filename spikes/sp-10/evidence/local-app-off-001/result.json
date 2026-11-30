@@ -1,0 +1,66 @@
+{
+  "started_at_utc": "2026-11-30T15:19:44.208089+00:00",
+  "completed_at_utc": "2026-11-30T15:19:47.552513+00:00",
+  "scope": "isolated 127.0.0.1 Django synthetic app only; no cloud shutdown",
+  "checks": [
+    {
+      "case": "real_django_initial_200",
+      "pass": true
+    },
+    {
+      "case": "real_django_expected_health",
+      "pass": true
+    },
+    {
+      "case": "real_django_initial_bytes",
+      "pass": true
+    },
+    {
+      "case": "django_process_exited",
+      "pass": true
+    },
+    {
+      "case": "real_django_off_connection_failure",
+      "pass": true
+    },
+    {
+      "case": "real_outage_notifies",
+      "pass": true
+    },
+    {
+      "case": "real_outage_deduplicated",
+      "pass": true
+    },
+    {
+      "case": "real_django_restarted_200_same_bytes",
+      "pass": true
+    },
+    {
+      "case": "real_django_second_shutdown",
+      "pass": true
+    },
+    {
+      "case": "new_outage_after_recovery_notifies",
+      "pass": true
+    }
+  ],
+  "first_off": [
+    {
+      "status": 0,
+      "reason": "ConnectionResetError"
+    },
+    {
+      "status": 0,
+      "reason": "TimeoutError"
+    }
+  ],
+  "second_off": {
+    "status": 0,
+    "reason": "ConnectionResetError"
+  },
+  "expected_health_sha256": "08e2c358ce13cb67f94ebb35b0f67c8763190a857c0db68da6eb196dfe9da46a",
+  "actual_local_django_app_shutdown": true,
+  "actual_full_cloud_app_shutdown": false,
+  "actual_discord_delivery": false,
+  "status": "PASS"
+}

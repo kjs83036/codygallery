@@ -1,0 +1,159 @@
+{
+  "started_at_utc": "2026-11-30T12:07:18.577605+00:00",
+  "scope": "isolated PG17, synthetic immutable images, local fault injection, virtual clock",
+  "status": "PASS",
+  "checks": [
+    {
+      "case": "source_port_unpublished",
+      "pass": true
+    },
+    {
+      "case": "source_internal_only",
+      "pass": true
+    },
+    {
+      "case": "restore_port_unpublished",
+      "pass": true
+    },
+    {
+      "case": "restore_internal_only",
+      "pass": true
+    },
+    {
+      "case": "fixture_has_five_versioned_images",
+      "pass": true
+    },
+    {
+      "case": "concurrent_db_change_committed",
+      "pass": true
+    },
+    {
+      "case": "racy_db_image_pair_rejected",
+      "pass": true
+    },
+    {
+      "case": "immutable_image_version_matches_snapshot",
+      "pass": true
+    },
+    {
+      "case": "atomic_denied_before_commit",
+      "pass": true
+    },
+    {
+      "case": "atomic_disk_full_after_image",
+      "pass": true
+    },
+    {
+      "case": "unavailable_store_rejected",
+      "pass": true
+    },
+    {
+      "case": "actual_local_readonly_mount_rejects_write",
+      "pass": true
+    },
+    {
+      "case": "atomic_bundle_complete",
+      "pass": true
+    },
+    {
+      "case": "denied_read_blocks_restore",
+      "pass": true
+    },
+    {
+      "case": "missing_bundle_blocks_restore",
+      "pass": true
+    },
+    {
+      "case": "detached_store_blocks_restore",
+      "pass": true
+    },
+    {
+      "case": "pg_restore_uses_prechange_consistent_snapshot",
+      "pass": true
+    },
+    {
+      "case": "restored_db_images_match_source_version",
+      "pass": true
+    },
+    {
+      "case": "restored_retention_fixture_complete",
+      "pass": true
+    },
+    {
+      "case": "retention_just_before_boundary_deleted",
+      "pass": true
+    },
+    {
+      "case": "retention_exact_boundary_and_after_kept",
+      "pass": true
+    },
+    {
+      "case": "unresolved_report_retained",
+      "pass": true
+    },
+    {
+      "case": "future_event_retained",
+      "pass": true
+    },
+    {
+      "case": "retention_cleanup_idempotent",
+      "pass": true
+    },
+    {
+      "case": "calendar_year_retention_leap_boundary",
+      "pass": true
+    },
+    {
+      "case": "old_snapshot_publication_blocked",
+      "pass": true
+    },
+    {
+      "case": "concurrent_deletion_safety_reapplied",
+      "pass": true
+    },
+    {
+      "case": "concurrent_public_generation_advances",
+      "pass": true
+    },
+    {
+      "case": "temporary_storage_deleted",
+      "pass": true
+    }
+  ],
+  "actual_off_host_storage": false,
+  "real_acl_test": false,
+  "real_elapsed_retention": false,
+  "automatic_daily_backup": false,
+  "actual_monthly_recovery": false,
+  "snapshot_dump_bytes": 5263,
+  "snapshot_dump_seconds": 0.734,
+  "actual_local_readonly_mount": true,
+  "retention": {
+    "virtual_now_utc": "2026-11-30T12:30:00+00:00",
+    "before": 17,
+    "after": 12,
+    "expired": 5,
+    "boundary_inclusive": true,
+    "year_interval": "PostgreSQL 1 year"
+  },
+  "public_candidate": {
+    "generation": 106,
+    "safety_sequence": 105,
+    "works": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "images": [
+      "img2.bin",
+      "img3.bin",
+      "img4.bin",
+      "img5.bin"
+    ]
+  },
+  "restore_and_retention_seconds": 1.781,
+  "temporary_storage_purged": true,
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T12:07:30.183712+00:00"
+}

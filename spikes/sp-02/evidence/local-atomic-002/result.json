@@ -1,0 +1,42 @@
+{
+  "started_at_utc": "2026-11-30T07:41:24.708551+00:00",
+  "environment": "synthetic PG17 / isolated Docker --internal / no published ports",
+  "checks": [
+    {
+      "case": "20_concurrent_same_key_one_row",
+      "pass": true
+    },
+    {
+      "case": "20_concurrent_one_outbox_event",
+      "pass": true
+    },
+    {
+      "case": "replay_no_duplicate_event",
+      "pass": true
+    },
+    {
+      "case": "rollback_removes_uncommitted_work",
+      "pass": true
+    },
+    {
+      "case": "rollback_removes_uncommitted_outbox",
+      "pass": true
+    },
+    {
+      "case": "error_in_transaction_rolls_back",
+      "pass": true
+    },
+    {
+      "case": "20_concurrent_version_update_one_winner",
+      "pass": true
+    },
+    {
+      "case": "20_concurrent_update_one_event",
+      "pass": true
+    }
+  ],
+  "status": "PASS",
+  "concurrent_create_seconds": 0.875,
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T07:41:32.912832+00:00"
+}

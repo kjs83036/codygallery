@@ -1,0 +1,2 @@
+started_at_utc,condition,sample,http_status,headers_ms,duration_ms,outcome,server_timing
+2026-11-29T14:42:34.162802+00:00,neon-first-readyz-after-idle-20261129,1,200,3258.4117999995215,3258.7358000000677,ok,db;dur=3019.37

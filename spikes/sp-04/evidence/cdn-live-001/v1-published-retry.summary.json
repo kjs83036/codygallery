@@ -1,0 +1,8 @@
+{
+  "project": "codygallery-sp04-20261130a",
+  "phase": "v1_published",
+  "total": 60,
+  "passed": 60,
+  "status": "PASS",
+  "scope": "disposable Cloudflare Pages project fixture only; live HTTP GET"
+}

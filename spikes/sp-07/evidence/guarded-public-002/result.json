@@ -1,0 +1,24 @@
+{
+  "started_at_utc": "2026-11-30T10:12:51.240315+00:00",
+  "scope": "owned Cloudflare Pages SP-04 V2 gallery only",
+  "network": "actual DNS + direct socket to vetted pinned public IP",
+  "checks": [
+    {
+      "case": "owned_https_pinned_1",
+      "pass": false,
+      "reason": "transport_error_OSError_10038"
+    },
+    {
+      "case": "owned_https_pinned_2",
+      "pass": false,
+      "reason": "transport_error_OSError_10038"
+    },
+    {
+      "case": "owned_https_pinned_3",
+      "pass": false,
+      "reason": "transport_error_OSError_10038"
+    }
+  ],
+  "status": "FAIL",
+  "completed_at_utc": "2026-11-30T10:12:51.663145+00:00"
+}

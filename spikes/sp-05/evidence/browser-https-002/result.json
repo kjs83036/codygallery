@@ -1,0 +1,102 @@
+{
+  "started_at_utc": "2026-11-30T10:06:30.414040+00:00",
+  "completed_utc": "2026-11-30T10:06:33.135796+00:00",
+  "environment": "local HTTPS self-signed certificate; Edge headless",
+  "scope": "synthetic Discord OAuth only; single process; no real provider",
+  "checks": [
+    {
+      "case": "unsafe_return_rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "oauth_start_http",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "oauth_scope_minimal",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "oauth_wrong_state_rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "oauth_state_callback",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "oauth_replay_rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "browser_manage_authenticated",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "session_cookie_secure_httponly_lax",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "csrf_cookie_secure_httponly_lax",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "browser_js_cookie_inaccessible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "csrf_token_issued",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "cross_origin_post_rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "missing_csrf_rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "same_origin_csrf_post_accepted",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "idle_29_59_allowed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "idle_30_00_rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "new_browser_context_no_login",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "logout_invalidates_session",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "total": 18,
+  "passed": 18,
+  "status": "PASS",
+  "local_https_listener_closed": true
+}

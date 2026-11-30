@@ -1,0 +1,3 @@
+started_at_utc,route,http_status,cards,image_loaded,destination_url,outcome
+2026-11-29T13:30:07.681562+00:00,/,200,25,True,https://codygallery-sp01.pages.dev/destination,ok
+2026-11-29T13:30:08.080296+00:00,/gallery/,200,25,True,https://codygallery-sp01.pages.dev/destination,ok

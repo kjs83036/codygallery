@@ -1,0 +1,76 @@
+{
+  "started_at_utc": "2026-11-30T15:27:58.568937+00:00",
+  "environment": "disposable PG17, host 127.0.0.1 bound only, isolated synthetic fixture",
+  "checks": [
+    {
+      "case": "postgres_port_only_on_loopback",
+      "pass": true
+    },
+    {
+      "case": "django_initial_migration_recorded",
+      "pass": true
+    },
+    {
+      "case": "django_initial_columns",
+      "pass": true
+    },
+    {
+      "case": "django_initial_three_rows",
+      "pass": true
+    },
+    {
+      "case": "django_forward_migration_recorded",
+      "pass": true
+    },
+    {
+      "case": "django_forward_status_column",
+      "pass": true
+    },
+    {
+      "case": "django_forward_default_visible",
+      "pass": true
+    },
+    {
+      "case": "django_forward_preserves_rows",
+      "pass": true
+    },
+    {
+      "case": "django_models_match_migrations",
+      "pass": true
+    },
+    {
+      "case": "django_backward_migration_recorded",
+      "pass": true
+    },
+    {
+      "case": "django_backward_drops_status",
+      "pass": true
+    },
+    {
+      "case": "django_backward_preserves_rows",
+      "pass": true
+    },
+    {
+      "case": "failed_migration_has_no_partial_column",
+      "pass": true
+    },
+    {
+      "case": "failed_migration_keeps_django_history",
+      "pass": true
+    },
+    {
+      "case": "failed_migration_preserves_rows",
+      "pass": true
+    },
+    {
+      "case": "django_new_schema_blocks_old_release",
+      "pass": true
+    }
+  ],
+  "status": "PASS",
+  "actual_product_django_migration": false,
+  "initial_rows_sha256": "0a192dca68867655f2076f6c1571383575d90d7230084b0b501895845e30dbc0",
+  "final_django_migration": "0002_status",
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T15:28:01.982567+00:00"
+}

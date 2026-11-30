@@ -1,11 +1,11 @@
 # 코디갤러리 — P0 기술 검증 실행 전략 및 실험 가이드
 
-- 버전: 0.1 (실행 준비 제안)
+- 버전: 0.1 (실행 전략 기준선; 현재 진행 상태는 아래와 인계 문서 참조)
 - 기준일: 2026-11-29
 - 저장 위치: `docs/P0_EXECUTION_PLAN.md`
 - 기준선: 기획 인터뷰 v1.1, 요구사항 v1.1, 심층 리서치, ARCHITECTURE.md v0.1, TECHNICAL_VALIDATION.md v0.1
-- 상태: SP-01~12 모두 NOT_RUN. 저장소 생성, 계정 가입, 배포, 실측은 수행하지 않음.
-- 이 파일은 앞선 대화의 실행 전략을 후속 작업용으로 재구성한 Markdown이며 원문 그대로의 전사본은 아니다. 기존 기술 검증 계획서의 케이스·합격 기준을 대체하지 않는다. 아래 공식 URL은 재확인 대상이며 이 파일 생성 시점에는 제공업체 정책을 독립적으로 재검증하지 않았다.
+- 현재 상태(2026-11-30): P0-00 DONE, **SP-01~07 IN_PROGRESS**, SP-08~12 NOT_RUN. SP-01의 Cloudflare Pages·Render Free·Neon Free·AWS/Tailscale 실측은 [`SP-01 RESULT`](../spikes/sp-01/RESULT.md), SP-02~07의 일부 로컬 합성 검증은 각 [`spikes/`](../spikes/) 결과를 따른다. 최신 우선순위는 [`NEXT_SESSION.md`](NEXT_SESSION.md).
+- 이 파일은 실행 전략을 재구성한 Markdown이며 기존 기술 검증 계획서의 케이스·합격 기준을 대체하지 않는다. 최초 작성 시점의 공급자 정책과 실행 가정은 이후 [`spikes/sp-01/POLICIES.md`](../spikes/sp-01/POLICIES.md)에서 별도 검증했다.
 
 ## 1. 검토 결과 및 결정 경계
 
@@ -39,6 +39,8 @@ Django 5.2 LTS, Python 3.12, PostgreSQL, Tailwind(또는 단순 CSS), S3 호환 
 ## 2. 실행 로드맵
 
 SP-01부터 시작하되 최종 호스팅 확정과 초기 비교를 분리한다. 실제 휴면을 기다리는 동안 로컬 SP-02/06/08 및 CI 준비를 수행한다.
+
+2026-11-30 **D-003 전환 계획 추가**: 기존 Cloudflare Pages 공개면은 유지하고 AWS Free Plan의 EC2를 **새로운 임시 Django 백엔드 후보**로 우선 검증한다. 보유 컴퓨터로 무료 플랜 종료 전에 이전한다. 신규 EC2·도메인·DB·스토리지의 비용/보안/실제 응답은 아직 미검증이며, 자세한 실행·이전·롤백 계약은 [AWS→로컬 이전 실행계획](AWS_TO_LOCAL_PLAN.md)을 따른다. 기존 Render 01-C FAIL 및 SP-04 긴급 제거, SP-07 격리 등 필수 게이트는 삭제하거나 소급 완화하지 않는다.
 
 ```mermaid
 flowchart TD
@@ -97,21 +99,31 @@ flowchart TD
 
 | 실험 | 우선순위 | 난이도 | 능동 작업량 추정 | 시점 | 상태 |
 |---|---|---|---|---|---|
-| P0-00 | 최우선 | 하 | 2~4h | P0 | NOT_RUN |
-| SP-01 | 최우선 | 중 | 4~8h | P0 | NOT_RUN |
-| SP-02 | 높음 | 중 | 4~8h | P0 | NOT_RUN |
-| SP-03 | 최우선 | 중상 | 5~10h | P0 | NOT_RUN |
-| SP-04 | 최우선 | 상 | 6~12h | P0 | NOT_RUN |
-| SP-05 | 높음 | 중상 | 5~10h | P0 | NOT_RUN |
-| SP-06 | 높음 | 중 | 3~6h | P0 | NOT_RUN |
-| SP-07 | 최우선 | 상 | 6~16h | P0 | NOT_RUN |
+| P0-00 | 최우선 | 하 | 2~4h | P0 | DONE |
+| SP-01 | 최우선 | 중 | 4~8h | P0 | IN_PROGRESS |
+| SP-02 | 높음 | 중 | 4~8h | P0 | IN_PROGRESS (격리 PG17 8/8·outbox 연계 28/28 일부) |
+| SP-03 | 최우선 | 중상 | 5~10h | P0 | IN_PROGRESS (PG17 outbox→로컬 HTTP 28/28·공유 로컬 프로세스 경합 회귀 26/26) |
+| SP-04 | 최우선 | 상 | 6~12h | P0 | IN_PROGRESS (로컬 HTTP 경합 11/11, 실제 전용 Pages V1/V2·구 deployment/preview 제거·강화·Edge 검증 PASS; 타 PoP·정확한 제거 시간·원격 경합 미완료) |
+| SP-05 | 높음 | 중상 | 5~10h | P0 | IN_PROGRESS (합성 Origin 15/15, 로컬 HTTPS/Edge OAuth state·Origin/CSRF·세션 18/18; 실제 Discord 앱/가입 NOT_RUN) |
+| SP-06 | 높음 | 중 | 3~6h | P0 | IN_PROGRESS (오프라인 URL 46/46) |
+| SP-07 | 최우선 | 상 | 6~16h | P0 | IN_PROGRESS (AWS 직접 DNS·안전 redirect 28/28, 제어 DNS rebind·취소 26/26 일부, 로컬 자원 10/10·IPv4/IPv6·합성 DB 내부망 26/26·절대 HTTPS 302/사설 DNS 목적지 12/12; AWS 동일 자원 BLOCKED·공인 DNS/타 VPC 미검증) |
 | SP-08 | 보통 | 중 | 2~5h(축소) | P0/P1 | NOT_RUN |
-| SP-09 | 높음 | 상 | 5~10h | P0 | NOT_RUN |
-| SP-10 | 높음 | 중 | 3~6h(축소) | P0/P1 | NOT_RUN |
+| SP-09 | 높음 | 상 | 5~10h | P0 | IN_PROGRESS (실제 합성 PG17 대용량 청크 암호화·복원 2회 각 13/13, 복구키 재래핑 19/19, Docker 읽기 역할 분리 8/8, AEAD 소형 묶음 14/14, checkpoint/경계 29/29 및 Windows 일회용 예약 복원 PASS; 실제 오프호스트 전송/복원 BLOCKED_TOOL_SAFETY, 영구 키·외부 ACL·DB/이미지 전체 원자 백업·지속 자동화/실 복구 NOT_RUN) |
+| SP-10 | 높음 | 중 | 3~6h(축소) | P0/P1 | IN_PROGRESS (GitHub CI/`main` 보호·두 required Actions check PASS, Cloudflare 실제 rollback 30/30, 합성 PG17 schema migration/rollback 13/13, 외부 감지·합성 알림 13/13; provider 직접 Pages Write 우회 **FAIL**, 실제 권한 제한·제품 migration·Discord 전달 미완료) |
 | SP-11 | 보통 | 중 | 4~8h | P2 전 | NOT_RUN |
 | SP-12 | 보통 | 상 | 6~12h | P2 전 | NOT_RUN |
 
 작업량은 계획 가정이며 실제 경과 시간이나 완료 약속이 아니다. 휴면·일별 작업·보관 관찰 및 재실험 시간은 별도이다. SP-08/10의 전체 제품 검증은 P1 전, SP-11/12는 P2 전, 주기 접속 검사와 고도화 통계는 P3 전 수행한다.
+
+### 2.1 AWS Free Plan 만료 전 로컬 이전 병행 트랙
+
+| 작업/목표 | 진행 시점 | 완료 조건 | 현재 상태 |
+|---|---|---|---|
+| T-004 AWS 계정·비용/자원 게이트 및 합성 EC2 성능 비교 | 즉시, SP-01과 병행 | 기존 자원·크레딧/비용 상한·보안 확인 후 동일 fixture로 30회 이상 API 계측 및 Render 비교 | IN_PROGRESS (일부 콘솔 읽기 전용 점검 완료) |
+| T-005 로컬 하드웨어·HTTPS 도메인·Docker/DB/이미지 이전 리허설 | P0 중, 만료 전 충분한 여유 확보 | 안전한 외부 접속, DB/이미지 복원, OAuth/CSRF, 발행·긴급 삭제·격리·알림 E2E | IN_PROGRESS (개발 PC 합성 DB 복원·Funnel HTTPS·Origin 모형 부분 PASS; 별도 이전 PC 미확인) |
+| T-006 최종 이전·복귀/정리 | AWS 무료 플랜 종료 최소 14일 전 완료 목표 | 단일 writer 전환, 공개/관리/복구 검증, 과금 위험 AWS 자원 목록·정리 증거 | PLANNED |
+
+AWS Billing에서 2026-11-30 Free Plan 잔여 **89일**을 확인했고 서울 리전 EC2 인스턴스는 없었다. 실제 종료 시각은 콘솔에서 다시 확인한다. **크레딧 자체 만료일과 Free Plan 종료일을 혼동하지 않는다.** 다른 리전 자원, EC2 사양·사용료, 보유 컴퓨터의 인터넷 접근 방식은 아직 미확정이다. 계정 ID·크레딧 잔액·비밀값은 공개 저장소에 남기지 않는다. 비용·운영 위험이 남으면 EC2 생성/배포를 보류하고 실행 가능한 대안을 기록한다.
 
 ## 3. 공통 환경·판정 규약
 
@@ -133,6 +145,8 @@ Git, Python, Docker/Compose, PostgreSQL, Django, Gunicorn, pytest/pytest-django,
 ### SP-01 — 무료 호스팅·휴면·성능
 
 목적/가설: 정적 공개면이 Django/DB 휴면과 독립적으로 빠르게 제공되고 전체 무료 조합이 가능하다. NFR-01~04, OPS-05, TBD-01/02/09. 후보 및 실행 세부 사항은 §5 참조. 동일 정적 페이지, Django probe, DB 최소 조회, 계측 스크립트 작성. 정책·성능·휴면·OFF·DB 장애·비용·한도 초과 및 이용 조건 검증. 공개 p95 LCP/첫 카드/링크 활성 각각 2초, cold p95 10초 이하 제안. 30~60초 반복은 보류. 증거: 정책 URL, CSV, trace, 휴면 로그, 비용표. 실패 시 공급자·발행 방식 변경 또는 승인된 로컬 이전. ADR: 호스팅/도메인/비용. SP-01a/b는 예비 결론, SP-01c에서 SP-02/03/04/05/07/09/10의 결과를 반영해 최종 판정.
+
+D-003에 따라 **01-F AWS EC2 상시 실행 후보 비교**를 새로 추가한다. 기존 Cloudflare Pages·Render·Neon 실험을 대체하지 않고 AWS Free Plan 적격·비용·기존 자원 확인 후 합성 API의 warm/유휴 이후 최초 요청, Neon DB 연결, 서버 재시작, CPU/RAM·전송량을 측정한다. AWS 비휴면은 Render 자연 cold FAIL을 무효화하지 않으며 EC2 운영 자체는 비용·권한 검증 후 별도로 진행한다. 세부 작업은 [AWS→로컬 이전 실행계획](AWS_TO_LOCAL_PLAN.md).
 
 ### SP-02 — DB·작업·이식성
 
@@ -247,6 +261,7 @@ P3: 예약·격리 구조를 재검증하고 24시간 주기, 연속 2회 실패
 | 후보 | 이전 답변의 비교 가정 (재확인 필수) | 공식 확인 경로 |
 |---|---|---|
 | Render Free | 15분 유휴, 시작 약 1분, 750시간/월, 512MB, 임시 디스크, 무료 DB 30일 만료; Docker 지원 | https://render.com/docs/free |
+| AWS EC2 (D-003 신규 후보) | 현재 사용자 6개월 Free Plan, 잔여 89일(2026-11-30 확인); EC2 인스턴스 적격/상시 비용·EBS/IPv4·egress 및 다른 리전 자원 별도 확인 필요 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-free-tier-usage.html ; https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html |
 | Render Static | 원자적 배포·캐시 갱신; 전송/빌드 한도 공유 여부 | https://render.com/docs/static-sites |
 | Koyeb Free | 60분 유휴, 일반 deep sleep VM 기동 1~5초(앱/DB 전체 아님), 0.1 vCPU/512MB, 리전 제한; 가입/카드/플랜 과금 위험 | https://www.koyeb.com/docs/run-and-scale/scale-to-zero ; https://www.koyeb.com/pricing |
 | Neon Free | 100 CU-hours/월, 1GB/프로젝트, 5분 휴면, 전송/복구 제한 | https://neon.com/docs/introduction/plans |
@@ -613,12 +628,14 @@ CSV: `run_id,case_id,environment,condition,started_at_utc,duration_ms,http_statu
 - [ ] 필수 기술 TBD·ADR 및 사용자 정책 미결 사항 정리
 - [ ] SP-08/10의 P1 잔여 케이스 및 P2/P3 후속 실험 기록
 
-필수 안전 가정의 FAIL/NOT_RUN/BLOCKED를 방치한 채 최종 설계 확정/공개하지 않는다. 비공개 합성 실험은 가능하다. P0 종료와 P1 전체 인수 테스트·실제 공개 승인을 구분한다. 현재 모든 항목 미완료이다.
+필수 안전 가정의 FAIL/NOT_RUN/BLOCKED를 방치한 채 최종 설계 확정/공개하지 않는다. 비공개 합성 실험은 가능하다. P0 종료와 P1 전체 인수 테스트·실제 공개 승인을 구분한다. P0-00은 완료했지만 P0 종료 게이트는 아직 미완료다.
 
 ## 9. 다음 대화 전달용 실행 요청
 
-첨부한 인터뷰, 요구사항, 아키텍처, 기술 검증 계획서 및 이 실행 전략을 기준으로 P0-00과 SP-01a/b를 실제 실행한다. 기존 정책을 유지하며 현재 저장소와 로컬 환경을 확인하고, 승인 범위 내에서 저장소 초기화·합성 정적 페이지·최소 Django Docker 앱·측정 스크립트·자동 테스트를 작성한다. 공식 정책을 재확인하고 청구/권한 위험을 확인한 뒤 승인된 무료 환경만 배포한다. 로컬 검증과 실제 휴면/활성/OFF/DB 장애 실측을 구분하며 실패도 기록한다. 정적 발행·긴급 제거·격리의 예비 가능성을 조사하고 SP-01c는 관련 후속 실험 이후 최종 판정한다. 결과와 증거는 `spikes/sp-01/RESULT.md` 및 evidence에 남기고 목표·상태·ADR 후보·다음 실행을 갱신한다. 실제 서비스 전체를 구현하지 않는다. 권한이나 환경 부족은 BLOCKED, 아직 하지 않은 시험은 NOT_RUN으로 보고한다.
+새 대화에서는 저장소 루트 `AGENTS.md`와 [`NEXT_SESSION.md`](NEXT_SESSION.md)를 먼저 읽고 Git HEAD와 미완료 작업을 재확인한다. SP-01 01-D의 실제 DB 장애 실험 가능 범위를 확인하고, 01-E 비용·한도 잔여 근거를 수집한다. Render 자연 cold 10회의 01-C 실패 판정과 Neon 복귀 5회 기록을 유지한다. 세부 실행 기준과 새로운 결과는 `spikes/sp-01/RESULT.md` 및 evidence에 남기고 관련 목표 상태와 결정 기록을 갱신한다. P0 완료 또는 실제 제품 공개는 별도 검증을 요구한다.
+
+D-003 이후에는 [AWS→로컬 이전 실행계획](AWS_TO_LOCAL_PLAN.md)을 함께 읽고 T-004 계정·비용 게이트/EC2 후보 평가와 T-005 로컬 인프라·도메인 조사를 병행한다. AWS 무료 플랜 만료 전 전환이 별도 필수 일정이며, 이번 계획 변경을 EC2 생성·서비스 배포 승인이나 완료로 취급하지 않는다.
 
 ## 10. 현재 한계
 
-이 문서는 앞선 답변을 재구성한 실행용 문서이며 인터랙티브 계산기/시각화 대신 계산식, 표와 Mermaid를 사용했다. 공식 제공업체 정책의 최신성·실제 계정 요금·배포·실측·격리·제거·복구는 이 파일 생성 단계에서 검증하지 않았다. 예시 코드는 실행되지 않았다. 추가 순서, 작업량, 기준 수치, 후보 및 디렉터리 구조는 제안으로 유지한다. 기존 사용자 합의 및 원본 5종은 변경하지 않았다.
+이 문서는 당시 실행 전략을 정리한 기준선이다. 이후 공식 정책·일부 계정 요금 화면·실제 클라우드 배포와 성능은 SP-01의 정책·배포 게이트·증거 문서에서 별도로 확인했다. 격리·긴급 제거·복구 및 남은 비용 검증은 아직 끝나지 않았다. 추가 순서, 작업량, 기준 수치, 후보 및 디렉터리 구조는 제안으로 유지하며 기존 사용자 합의 및 원본 요구사항을 변경하지 않는다.

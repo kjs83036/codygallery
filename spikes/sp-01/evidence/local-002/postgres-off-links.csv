@@ -1,0 +1,11 @@
+started_at_utc,page,sample,http_status,cards,destination,outcome
+2026-11-29T12:23:40.768064+00:00,/,1,200,25,/destination.html,ok
+2026-11-29T12:23:41.085337+00:00,/,2,200,25,/destination.html,ok
+2026-11-29T12:23:41.314941+00:00,/,3,200,25,/destination.html,ok
+2026-11-29T12:23:41.556298+00:00,/,4,200,25,/destination.html,ok
+2026-11-29T12:23:41.785839+00:00,/,5,200,25,/destination.html,ok
+2026-11-29T12:23:42.022858+00:00,/gallery/,1,200,25,/destination.html,ok
+2026-11-29T12:23:42.249679+00:00,/gallery/,2,200,25,/destination.html,ok
+2026-11-29T12:23:42.482675+00:00,/gallery/,3,200,25,/destination.html,ok
+2026-11-29T12:23:42.710654+00:00,/gallery/,4,200,25,/destination.html,ok
+2026-11-29T12:23:42.931186+00:00,/gallery/,5,200,25,/destination.html,ok

@@ -1,0 +1,102 @@
+{
+  "started_at_utc": "2026-11-30T10:35:53.940015+00:00",
+  "environment": "AWS Seoul existing EC2, isolated test Docker bridge",
+  "firewall_scope": "checker netns OUTPUT only; no host firewall edits",
+  "status": "FAIL",
+  "checks": [
+    {
+      "case": "canary_no_published_ports",
+      "pass": true
+    },
+    {
+      "case": "network_namespace_distinct_from_host",
+      "pass": true
+    },
+    {
+      "case": "checker_no_published_ports",
+      "pass": true
+    },
+    {
+      "case": "checker_least_privilege",
+      "pass": true
+    },
+    {
+      "case": "checker_isolated_network",
+      "pass": true
+    },
+    {
+      "case": "same_bridge_canary_control_reachable",
+      "pass": true
+    },
+    {
+      "case": "metadata_link_local_cidr_blocked",
+      "pass": true
+    },
+    {
+      "case": "ipv6_egress_default_drop",
+      "pass": true
+    },
+    {
+      "case": "checker_ipv4_egress_default_drop",
+      "pass": true
+    },
+    {
+      "case": "non_root_process",
+      "pass": true
+    },
+    {
+      "case": "no_runtime_cloud_credentials",
+      "pass": true
+    },
+    {
+      "case": "host_docker_socket_absent",
+      "pass": true
+    },
+    {
+      "case": "read_only_rootfs",
+      "pass": true
+    },
+    {
+      "case": "owned_https_pinned_1",
+      "pass": false,
+      "failure_code": "dns_error"
+    },
+    {
+      "case": "owned_https_pinned_2",
+      "pass": false,
+      "failure_code": "dns_error"
+    },
+    {
+      "case": "owned_https_pinned_3",
+      "pass": false,
+      "failure_code": "dns_error"
+    },
+    {
+      "case": "private_canary_denied_1",
+      "pass": true
+    },
+    {
+      "case": "private_canary_denied_2",
+      "pass": true
+    },
+    {
+      "case": "private_canary_denied_3",
+      "pass": true
+    },
+    {
+      "case": "private_dns_fail_closed",
+      "pass": true
+    },
+    {
+      "case": "canary_only_control_get",
+      "pass": true
+    },
+    {
+      "case": "original_app_remains_running",
+      "pass": true
+    }
+  ],
+  "canary_observed_gets": 1,
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T10:36:04.937887+00:00"
+}
