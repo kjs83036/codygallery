@@ -103,7 +103,7 @@ flowchart TD
 | SP-01 | 최우선 | 중 | 4~8h | P0 | IN_PROGRESS |
 | SP-02 | 높음 | 중 | 4~8h | P0 | IN_PROGRESS (격리 PG17 8/8·outbox 연계 28/28 일부) |
 | SP-03 | 최우선 | 중상 | 5~10h | P0 | IN_PROGRESS (PG17 outbox→로컬 HTTP 28/28·공유 로컬 프로세스 경합 회귀 26/26) |
-| SP-04 | 최우선 | 상 | 6~12h | P0 | IN_PROGRESS (긴급 차단/진행 중 HTTP 경합 회귀 11/11; 실제 CDN 미검증) |
+| SP-04 | 최우선 | 상 | 6~12h | P0 | IN_PROGRESS (로컬 HTTP 경합 11/11, 기존 Pages 고유 URL 30회 읽기 전용 조회; 실제 CDN 삭제 BLOCKED_AUTH) |
 | SP-05 | 높음 | 중상 | 5~10h | P0 | IN_PROGRESS (합성 Origin 15/15) |
 | SP-06 | 높음 | 중 | 3~6h | P0 | IN_PROGRESS (오프라인 URL 46/46) |
 | SP-07 | 최우선 | 상 | 6~16h | P0 | IN_PROGRESS (내부망 canary 19/19) |
