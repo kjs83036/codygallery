@@ -7,6 +7,8 @@
 
 ## 실행 및 안전 범위
 
+후속 [guarded-canary-001](evidence/guarded-canary-001/summary.md)은 [실험용 IP 고정 HTTP 요청기](guarded_http.py)에 대한 pytest 44개, 동일 Docker bridge에서 도달 가능한 자체 canary 7/7, 소유 Cloudflare V2 실제 HTTPS **Windows 3/3 + 최소권한 Docker 3/3 PASS**를 기록했다. 로컬 회귀는 기존 개발 가상환경에서 Python pytest의 spikes/sp-07/tests를 실행한다. [자체 canary 실행기](run_guarded_canary.py)와 [소유 V2 통신 실행기](run_guarded_live.py)는 각각 미존재 evidence 폴더의 result.json을 출력으로 지정하며 기존 결과를 덮어쓰지 않는다. 운영 네트워크 전체 차단 및 AWS 07-F는 **NOT_RUN**이다.
+
 프로젝트 루트에서 설치된 Python 3.12 및 Docker Desktop으로 `python spikes/sp-07/run_local_canary.py --output spikes/sp-07/evidence/<new-run>/result.json`을 실행한다. 결과 경로가 이미 있으면 중단하며 현재 증거를 덮어쓰지 않는다.
 
 canary는 다른 내부 네트워크에서만 접근 가능하고, HEAD로 양쪽 서버 준비를 확인한 뒤 GET 양성 대조 1회로 서버 작동을 확인한다. 시스템 프록시는 사용하지 않으며, 허용망 fixture 5회 성공·다른 네트워크 canary 5회 거부·각 시도 시 원래 네트워크 canary 생존 5회·수신 로그의 GET 1건을 확인한다. 종료 후 모든 자체 생성 컨테이너/네트워크 제거를 확인한다. [실행 결과](RESULT.md)를 참조한다.

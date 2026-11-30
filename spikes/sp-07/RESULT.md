@@ -1,5 +1,12 @@
 # SP-07 결과 — 진행 중
 
+## guarded-canary-001 / guarded-public-001~006 — DNS 고정·우회·상한 검증 (2026-11-30 KST)
+
+- [종합 증거](evidence/guarded-canary-001/summary.md): 비공인·IPv4-mapped IPv6·멀티캐스트·혼합 DNS 거부, 리다이렉트마다 공인 IP 재검증과 직접 연결, 최대 5회 redirect·1MiB 응답·10초·동시 2개 제한의 실험용 요청기. pytest **44/44 PASS**(실제 소유 루프백 HTTP의 느린/과대 응답 포함).
+- [자체 canary 7/7 PASS](evidence/guarded-canary-001/result.json): 같은 bridge에서 일반 HTTP는 canary에 도달했지만 요청기는 사설 DNS·혼합 DNS·두 번째 hop의 사설 DNS 변경을 연결 전에 거부했다. canary 양성 대조 GET 1건, 비허용 GET 0건. 자원 정리 PASS.
+- [소유 Cloudflare HTTPS](evidence/guarded-public-006/result.json): 최종 Windows와 최소권한 Docker에서 **각 3/3 PASS**, 정확한 V2 fixture SHA 일치. Windows 최초 socket 정리 OSError로 **0/3 FAIL 두 번**, 멀티캐스트 주소 허용 결함을 수정한 뒤 재검증했으며 최초 실패 증거는 보존했다.
+- **부분 PASS / 전체 IN_PROGRESS:** 실제 DNS rebind/redirect 원격 재현, 전 사설망/metadata/IPv6 네트워크 차단, 운영 비밀/DB·파일 권한, 중단 후 정리 및 AWS 후보 07-F는 NOT_RUN. 일반 Docker bridge와 앱 IP 검사만으로 운영 방화벽을 충족하지 못하며, P1 외부 URL 검사 공개 BLOCKED 유지.
+
 ## owned-egress-001~003 — 실제 소유 HTTPS·자체 canary (2026-11-30 KST)
 
 - [003 결과](evidence/owned-egress-003/result.json) · [상세 한계](evidence/owned-egress-003/summary.md): 로컬 Docker 비-internal bridge에서 소유 Cloudflare Pages 합성 V2 실제 HTTPS **3/3 본문 SHA 일치**, 별도 internal 네트워크 canary 접근 **3/3 차단**, canary 수신 로그 양성 대조 1건·비허용 GET 0건, 최소권한/네트워크 설정 2건을 합쳐 **9/9 PASS**. 자원 잔존 0.
