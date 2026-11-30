@@ -8,7 +8,10 @@ SOURCE_SHA=63654cf114fa9a82f633243955761936941fd6d4
 SOURCE_DIR=/opt/codygallery-sp01
 CONTAINER_NAME=codygallery-sp01
 
-dnf install -y docker curl tar
+# AL2023 기본 curl-minimal과 curl 전체 패키지는 충돌하므로 기존 curl/tar를 사용한다.
+command -v curl
+command -v tar
+dnf install -y docker
 systemctl enable --now docker
 
 # 메모리 1GiB 환경에서 일회성 이미지 빌드의 OOM 위험을 줄이기 위한 임시 스왑.
