@@ -17,6 +17,11 @@ def test_workflow_has_read_only_checkout_and_no_deploy_command():
         assert danger not in source.lower()
 
 
+def test_workflow_supports_required_checks_for_merge_queue():
+    source = WORKFLOW.read_text(encoding="utf-8")
+    assert "  merge_group:\n    types: [checks_requested]" in source
+
+
 def test_candidate_job_requires_successful_tests():
     source = WORKFLOW.read_text(encoding="utf-8")
     tests_job = source.index("  required-tests:")
@@ -30,6 +35,7 @@ def test_candidate_job_requires_successful_tests():
 
 def test_workflow_checks_rollback_and_safety_regression():
     source = WORKFLOW.read_text(encoding="utf-8")
+    assert "python spikes/sp-01/app/manage.py check --deploy" in source
     assert "spikes/sp-03/tests spikes/sp-04/tests spikes/sp-09/tests spikes/sp-10/tests" in source
     assert "run_rehearsal.py --output" in source
     assert "retention-days: 7" in source

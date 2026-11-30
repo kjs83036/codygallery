@@ -3,7 +3,7 @@
 - Cloudflare Pages: public/ 합성 5개 파일 실제 배포·SHA-256 일치 확인. Windows ZIP 중첩 경로 문제는 POSIX 경로 ZIP 재배포로 해결. cloud-002에서 이전 고유 배포 URL이 계속 공개 접근 가능하고 잘못된 HTML fallback도 보존됨을 확인했다. 제거/차단은 SP-04.
 - Render: Docker context spikes/sp-01, PORT 공급자 설정, 비관리자 실행. Hobby 및 카드 미등록 확인; Free $0/월 인스턴스에 실제 Django 배포 완료(Ohio). Koyeb는 카드 등록 필요라는 사용자 결정에 따라 제외.
 - Neon: 기존 `codygallery` Free 프로젝트 production 브랜치 사용. 배포 전 public 테이블 0개. 마이그레이션/데이터 쓰기 없이 SELECT 1로 연결 확인. DB URL은 Render 비밀 환경변수로만 보관(TLS 필수). cloud-002와 cloud-014에서 실제 Suspend compute → Start compute와 `/readyz/`를 연결해 scale-to-zero 복귀 5회를 확보했다(총 응답 p50 3.22초, p95 3.26초). 기존 프로젝트의 실험 전용 여부가 확정되지 않아 강제 장애는 미실행.
-- SP01_ENV=cloud, DJANGO_SECRET_KEY(32자 이상), ALLOWED_HOSTS(정확한 호스트), DATABASE_URL은 공급자 비밀 설정에만 보관. 값은 저장소/로그에 기록 금지.
+- SP01_ENV=cloud, DJANGO_SECRET_KEY(50자 이상·5종 이상 문자·`django-insecure-` 접두사 금지), ALLOWED_HOSTS(정확한 호스트), DATABASE_URL은 공급자 비밀 설정에만 보관. 값은 저장소/로그에 기록 금지. 운영형 설정은 Security/CSRF/X-Frame 미들웨어, HTTPS redirect, secure cookie, 1시간 HSTS를 켠다. `check --deploy`의 HSTS 하위 도메인/브라우저 preload 경고(W005/W021)는 실제 커스텀 도메인과 모든 하위 도메인의 HTTPS 보장이 확정되기 전까지 의도적으로 보류하며, CI는 그 둘 외 `security.W*` 경고를 허용하지 않는다.
 - /healthz/ DB 독립, /readyz/ DB 실제 조회, /probe/ Django marker와 X-Spike 확인.
 - 휴면 측정은 공급자 증거와 최초 요청을 연결하고 10회 이상 확보. 모의 재시작과 실제 휴면 구분. readiness/자동 헬스체크가 DB를 깨우는지 확인. 인위적 상시 깨우기 금지.
 - 01-B: 두 페이지, PC/mobile × cold/warm 각 30회, 동일 fixture/프로필. 실제 모바일 기기와 인터넷 조건은 별도.
