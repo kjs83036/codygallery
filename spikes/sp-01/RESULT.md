@@ -119,3 +119,7 @@
 ## funnel-https-001/002 — 기기 로그인 이후 실제 Funnel 활성화 시도 (2026-11-30)
 - Tailscale 장치 `Running`/online, 실제 `*.ts.net` DNS, 기존 Serve/Funnel 구성 없음 확인. 두 번 모두 합성 로컬 HTTP 200 **PASS**, 첫 공개 시도는 구성 대기 시간 초과 **FAIL**, 두 번째에서 CLI의 첫 Funnel 기능 활성화 웹 승인 요구를 확인해 **BLOCKED_USER_APPROVAL**로 분류. 실제 공개 TLS 연결 및 외부 접근은 **NOT_RUN**.
 - 두 차례 모두 종료 후 Funnel/Serve 설정 `{}` 및 포트 18889 리스너 없음 **PASS**. 원본 DB·AWS·학생 정보·개인 DNS/토큰은 미변경/미기록. Windows 공식 관리자 콘솔 및 tailnet 정책 승인 필요 여부는 [실험 결과](evidence/funnel-https-002/summary.md). D-004 **PROPOSED**, G-003/T-005 **IN_PROGRESS**, SP-01 01-C Render FAIL 보존.
+
+## funnel-https-003/004 — 실제 Funnel HTTPS/TLS·접근 제한·공개 해제 실증 (2026-11-30)
+- 사용자가 `JSON editor`의 `funnel` 권한(`autogroup:member`, 전체 일반 구성원)과 DNS의 HTTPS Certificates를 활성화. HTTPS 비활성 상태에서 003은 합성 API 시작 PASS·Funnel **BLOCKED**, 이후 004는 합성 Django의 공개 HTTPS 연결/시스템 인증서·호스트명 검증/정상 200/무토큰·오토큰 403/미허용 404/POST 405/같은 HTTPS 주소에서 앱 재시작 복귀 **9/9 PASS**.
+- 004 종료 후 Funnel/Serve `{}`, 포트 18889 리스너 0, 동일 Windows 클라이언트에서 종료된 HTTPS 주소 접근 `ConnectionRefusedError` **PASS**. 정책 및 HTTPS 인증서 활성화 자체는 계정에 남으며, 실제 제품 공개가 아니다. 독립 외부망 클라이언트·장기 내구성·다른 PC로 이름 이전·OAuth/CSRF는 **NOT_RUN**. [증거](evidence/funnel-https-004/summary.md). D-004 **PROPOSED**, G-003/T-005 **IN_PROGRESS** 유지, Render 자연 cold FAIL 유지.

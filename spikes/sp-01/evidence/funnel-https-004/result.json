@@ -1,0 +1,62 @@
+{
+  "started_at_utc": "2026-11-30T07:00:39.241734+00:00",
+  "scope": "synthetic Django, loopback, two GET endpoints; public HTTPS short-lived",
+  "connected_tailnet": true,
+  "existing_funnel_or_serve": false,
+  "hostname_saved": false,
+  "token_saved": false,
+  "checks": [
+    {
+      "case": "local_ready",
+      "pass": true
+    },
+    {
+      "case": "funnel_configured",
+      "pass": true
+    },
+    {
+      "case": "tls_verified_health",
+      "pass": true
+    },
+    {
+      "case": "anonymous",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "case": "wrong_token",
+      "expected": 403,
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "case": "probe",
+      "expected": 200,
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "case": "unknown_route",
+      "expected": 404,
+      "actual": 404,
+      "pass": true
+    },
+    {
+      "case": "method_denied",
+      "expected": 405,
+      "actual": 405,
+      "pass": true
+    },
+    {
+      "case": "same_url_after_local_restart",
+      "pass": true
+    }
+  ],
+  "status": "PASS",
+  "funnel_reset_ok": true,
+  "funnel_config_empty_after": true,
+  "serve_config_empty_after": true,
+  "loopback_listener_closed": true,
+  "completed_at_utc": "2026-11-30T07:01:18.152764+00:00"
+}

@@ -1,0 +1,12 @@
+{
+  "check": "post_reset_https_get",
+  "method": "GET",
+  "path": "/healthz/",
+  "client": "same_windows_device",
+  "tls_certificate_validation": "default_system_trust",
+  "observed_exception": "ConnectionRefusedError",
+  "access_unavailable": true,
+  "independent_external_network_verified": false,
+  "hostname_persisted": false,
+  "token_persisted": false
+}

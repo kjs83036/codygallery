@@ -25,3 +25,8 @@ cloud-002에서 Render 공급자 로그 시계와 클라이언트 UTC의 직접 
 
 - [실제 시도·정리 결과](evidence/funnel-https-002/summary.md): 기기 연결은 완료됐지만 첫 Funnel 사용을 허용하는 **tailnet 정책 웹 승인**이 필요해 공개 TLS 검증은 BLOCKED. 기존 Serve/Funnel 구성과 시험 포트는 모두 비어 있음을 확인했다.
 - 정책 범위·Windows 관리자 실행 전제를 사용자와 확인하고, 기존 공개 설정이 없는 상태에서만 `scripts/run_funnel_https.py --output evidence/<new-run>/result.json`으로 합성 전용 E2E를 재실행한다. 실험 스크립트는 비밀 토큰과 실제 계정 DNS를 결과 파일에 저장하지 않고, 예외 경로에서도 명시적 공개 설정 해제와 로컬 리스너 종료를 확인한다.
+
+## HTTPS 활성화 후 Funnel 실증 (funnel-https-004)
+
+- [실제 HTTPS/TLS·접근제어·재시작·종료 증거](evidence/funnel-https-004/summary.md): 9/9 PASS, 공개 설정과 로컬 서버 종료 PASS, 종료 이후 동일 장치 HTTPS 재접속 `ConnectionRefusedError` 확인. Windows 관리자 세션 없이도 이번 제한된 실험은 실행됐다.
+- 계정 `JSON editor`의 `funnel` 권한(`autogroup:member`) 및 DNS HTTPS Certificates 설정은 **계속 활성화**되어 있다. 장치 이름은 인증서 발급 시 공개 CT 로그에 남을 수 있다. 실제 서비스 및 독립 외부망 검증은 아직 하지 않았다. 재실행할 때도 기존 Funnel/Serve 설정이 비어 있는지 반드시 확인한다.
