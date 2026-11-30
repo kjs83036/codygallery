@@ -1,5 +1,11 @@
 # SP-05 결과 — 진행 중
 
+## browser-https-001/002 — 로컬 TLS·Edge 실제 네트워크 경계 (2026-11-30 KST)
+
+- [browser-https-002 원시 18/18 PASS](evidence/browser-https-002/result.json) · [실험 범위·오류 기록](evidence/browser-https-002/summary.md). `127.0.0.1`의 일회용 자기서명 HTTPS와 격리 Edge headless에서 가짜 OAuth 시작/콜백/state 재사용, Origin·CSRF 거부, 세션/CSRF 쿠키 및 JS 비노출, 유휴 29:59/30:00, 새 브라우저 컨텍스트·로그아웃 후 차단을 확인했다. 임시 인증서·리스너 종료 PASS.
+- 기존의 메모리 Django Client **15/15 PASS**에 추가한 실 HTTP(S)/브라우저 검증이다. 초기 테스트 서버 HTTPS WSGI scheme 전달 누락과 HTTP 401의 Edge 탐색 실패 취급을 수정해 재검증했다.
+- **실제 Discord OAuth·서버 가입 확인·동의 화면·실제 신뢰 인증서와 Funnel, 브라우저 프로필 복원 및 신고는 NOT_RUN.** 테스트용 Discord 앱·서버 소유/구성이 확인되지 않아 SP-05 **IN_PROGRESS** 유지.
+
 ## origin-001 (2026-11-30 KST)
 
 - **PASS, 로컬 합성 범위:** Django 5.2 모형에 대한 pytest **15/15**. 증거: [`test-results.xml`](evidence/origin-001/test-results.xml), [`test_origin_probe.py`](tests/test_origin_probe.py), [`origin_probe.py`](origin_probe.py).

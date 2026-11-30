@@ -1,5 +1,11 @@
 # SP-06 결과 — 진행 중
 
+## isolated-registration-001 — 합성 PostgreSQL 정규화 키·등록 경합 (2026-11-30 KST)
+
+- [원시 결과](evidence/isolated-registration-001/result.json)와 [범위](evidence/isolated-registration-001/summary.md): 격리 PG17 **12/12 PASS**, 실험 컨테이너·볼륨·네트워크 제거 확인. 20개 동시 등록 1건·동일 표기키/숨김 중복 방지, 차단키 등록/수정 및 다른 작품 키 충돌 거부, 표기 수정/실질 URL 수정·version CAS 20개 경합을 확인했다.
+- 구버전 합성 데이터 4개 중 새로운 정규화 키에 충돌하는 **1개 그룹·2개 행**을 식별하고 자동 병합·삭제 없이 4개를 보존했다. **06-E/F 일부 PASS**. 운영 Django API 연결·차단 정책 승인·실제 DB 마이그레이션은 NOT_RUN.
+- URL 06-D의 실제 공인 DNS·redirect·HTTP 판정은 SP-07의 완전한 egress 정책이 검증될 때까지 NOT_RUN. SP-06 전체 **IN_PROGRESS** 유지.
+
 ## url-001 (2026-11-30 KST)
 
 - **로컬 오프라인 46/46 PASS:** [`test-results.xml`](evidence/url-001/test-results.xml), [`테스트`](tests/test_normalize_url.py), [`정규화 함수`](normalize_url.py). 잘못된 IDNA 펀니코드와 방향 전환·제로폭 Unicode 제어문자 입력의 거부 회귀 3건을 추가했다.

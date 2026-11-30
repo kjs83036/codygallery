@@ -1,5 +1,11 @@
 # SP-07 결과 — 진행 중
 
+## owned-egress-001~003 — 실제 소유 HTTPS·자체 canary (2026-11-30 KST)
+
+- [003 결과](evidence/owned-egress-003/result.json) · [상세 한계](evidence/owned-egress-003/summary.md): 로컬 Docker 비-internal bridge에서 소유 Cloudflare Pages 합성 V2 실제 HTTPS **3/3 본문 SHA 일치**, 별도 internal 네트워크 canary 접근 **3/3 차단**, canary 수신 로그 양성 대조 1건·비허용 GET 0건, 최소권한/네트워크 설정 2건을 합쳐 **9/9 PASS**. 자원 잔존 0.
+- 첫 실행 [001](evidence/owned-egress-001/result.json)은 **5/9 FAIL**(공인 fixture HTTP 오류와 로그 수집 실패), [002](evidence/owned-egress-002/result.json)은 **8/9 FAIL**(로그 stderr 누락). 수집기 수정 후 003 PASS. 최초 HTTP 오류의 상세 상태 코드가 없어 정확한 원인은 미확정이며 최초 실패 표본은 보존했다.
+- **로컬 Docker bridge에서 특정 자체 canary의 경로만 차단**한 결과로, 모든 사설망/metadata egress 격리 또는 AWS·향후 로컬 운영 후보의 07-F 합격을 주장하지 않는다. DNS rebinding/redirect, IP/IPv6 전범위, 시간·메모리·동시 상한, 비밀/파일/DB 격리 **NOT_RUN**. SP-07 전체 **IN_PROGRESS**, 실제 URL 검사 공개 **BLOCKED**.
+
 ## local-canary-001 (2026-11-30 KST)
 
 - 현 개발 PC Docker Desktop, 로컬 `python:3.12-alpine`, 자가 소유 fixture·canary에만 HTTP 요청.
