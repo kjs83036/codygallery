@@ -7,6 +7,8 @@
 > **현재 상태: P0 기술 검증 진행 중 (SP-01 IN_PROGRESS)**
 >
 > 로컬 합성 실험과 Cloudflare Pages·Render Free·Neon Free 클라우드 실측을 수행했습니다. Render 자연 cold 10회에서 제안 기준 10초를 초과했으며 SP-01에는 실제 DB 장애 및 운영비·한도 검증이 남았습니다. 실제 제품 구현과 정식 서비스 공개는 진행되지 않았습니다.
+>
+> **운영 전환 계획(D-003):** 로그인된 AWS 6개월 Free Plan을 이용해 EC2 Django 후보를 추가 검증하고, 무료 플랜 종료 전에 사용자가 보유한 로컬 컴퓨터로 이전하기로 했습니다. Cloudflare Pages 공개면은 유지하며 AWS EC2 생성·제품 배포 및 로컬 이전은 아직 수행하지 않았습니다.
 
 ## 주요 기능
 
@@ -63,6 +65,7 @@ flowchart LR
 | 이미지 저장 | S3 호환 저장소, Pillow | 검증 후보 |
 | 작업 처리 | DB outbox, Django management command, 외부 스케줄러 | 검증 후보 |
 | 배포 | Docker, Docker Compose, 무료 정적·동적 호스팅 | Docker 기반 방향 합의, 세부 구성 미정 |
+| 임시 백엔드와 이전 | AWS Free Plan EC2 후보 → 보유 로컬 컴퓨터; 공개면은 Cloudflare Pages 유지 | 사용자 방향 합의(D-003), EC2 실측·이전 경로 미검증 |
 | 테스트 및 CI | pytest, Playwright, GitHub Actions | CI 필수, 도구 및 구성 검증 예정 |
 
 ## 개발 로드맵
@@ -80,6 +83,8 @@ P0 필수 검증을 통과한 뒤 비공개 MVP를 구현하고, P1 공개 게�
 
 [다음 세션 인계](docs/NEXT_SESSION.md)를 기준으로 SP-01의 실제 DB 장애 검증 가능 조건과 01-E 비용·한도 잔여 검증부터 진행합니다. P0-00 준비 작업은 완료됐으며, 최종 호스팅 조합은 후속 안전 검증까지 반영하여 결정합니다.
 
+동시에 [AWS→로컬 이전 실행계획](docs/AWS_TO_LOCAL_PLAN.md)의 T-004 계정·비용·보안 게이트를 확인하고 AWS 합성 앱의 성능을 비교합니다. 무료 플랜 종료 전에 로컬 이전 리허설과 최종 전환을 완료하는 별도 일정을 추적합니다.
+
 ## 프로젝트 문서
 
 현재 저장소의 핵심 산출물은 다음과 같습니다. 요구사항 판단 시 v1.1을 기준으로 하며, 설계 초안과 실행 가이드의 제안은 확정 요구사항과 구분합니다.
@@ -92,6 +97,7 @@ P0 필수 검증을 통과한 뒤 비공개 MVP를 구현하고, P1 공개 게�
 | [시스템 아키텍처 설계서](docs/ARCHITECTURE.md) | 구성요소, 데이터 흐름, 신뢰 경계 및 기술 후보 |
 | [기술 검증 계획서](docs/TECHNICAL_VALIDATION.md) | SP-01~12 실험과 검증 기준 |
 | [P0 기술 검증 실행 전략](docs/P0_EXECUTION_PLAN.md) | 실험 순서, 실행 가이드, 증거 관리 및 종료 게이트 |
+| [AWS→로컬 서버 이전 실행계획](docs/AWS_TO_LOCAL_PLAN.md) | Free Plan 임시 EC2 후보, 로컬 서버 검증, 만료 전 전환 및 롤백 |
 | [프로젝트 목표 지도](docs/PROJECT_MAP.md) · [결정 기록](docs/DECISIONS.md) | 현재 목표 상태, 결정과 근거 |
 | [다음 세션 인계](docs/NEXT_SESSION.md) · [에이전트 지침](AGENTS.md) | 이전 대화 없이 작업을 재개할 순서와 경계 |
 

@@ -40,6 +40,8 @@ Django 5.2 LTS, Python 3.12, PostgreSQL, Tailwind(또는 단순 CSS), S3 호환 
 
 SP-01부터 시작하되 최종 호스팅 확정과 초기 비교를 분리한다. 실제 휴면을 기다리는 동안 로컬 SP-02/06/08 및 CI 준비를 수행한다.
 
+2026-11-30 **D-003 전환 계획 추가**: 기존 Cloudflare Pages 공개면은 유지하고 AWS Free Plan의 EC2를 **새로운 임시 Django 백엔드 후보**로 우선 검증한다. 보유 컴퓨터로 무료 플랜 종료 전에 이전한다. 신규 EC2·도메인·DB·스토리지의 비용/보안/실제 응답은 아직 미검증이며, 자세한 실행·이전·롤백 계약은 [AWS→로컬 이전 실행계획](AWS_TO_LOCAL_PLAN.md)을 따른다. 기존 Render 01-C FAIL 및 SP-04 긴급 제거, SP-07 격리 등 필수 게이트는 삭제하거나 소급 완화하지 않는다.
+
 ```mermaid
 flowchart TD
  G[안전하고 빠른 무료 운영] --> A[SP-01/02 비용과 이전]
@@ -113,6 +115,16 @@ flowchart TD
 
 작업량은 계획 가정이며 실제 경과 시간이나 완료 약속이 아니다. 휴면·일별 작업·보관 관찰 및 재실험 시간은 별도이다. SP-08/10의 전체 제품 검증은 P1 전, SP-11/12는 P2 전, 주기 접속 검사와 고도화 통계는 P3 전 수행한다.
 
+### 2.1 AWS Free Plan 만료 전 로컬 이전 병행 트랙
+
+| 작업/목표 | 진행 시점 | 완료 조건 | 현재 상태 |
+|---|---|---|---|
+| T-004 AWS 계정·비용/자원 게이트 및 합성 EC2 성능 비교 | 즉시, SP-01과 병행 | 기존 자원·크레딧/비용 상한·보안 확인 후 동일 fixture로 30회 이상 API 계측 및 Render 비교 | IN_PROGRESS (일부 콘솔 읽기 전용 점검 완료) |
+| T-005 로컬 하드웨어·HTTPS 도메인·Docker/DB/이미지 이전 리허설 | P0 중, 만료 전 충분한 여유 확보 | 안전한 외부 접속, DB/이미지 복원, OAuth/CSRF, 발행·긴급 삭제·격리·알림 E2E | PLANNED |
+| T-006 최종 이전·복귀/정리 | AWS 무료 플랜 종료 최소 14일 전 완료 목표 | 단일 writer 전환, 공개/관리/복구 검증, 과금 위험 AWS 자원 목록·정리 증거 | PLANNED |
+
+AWS Billing에서 2026-11-30 Free Plan 잔여 **89일**을 확인했고 서울 리전 EC2 인스턴스는 없었다. 실제 종료 시각은 콘솔에서 다시 확인한다. **크레딧 자체 만료일과 Free Plan 종료일을 혼동하지 않는다.** 다른 리전 자원, EC2 사양·사용료, 보유 컴퓨터의 인터넷 접근 방식은 아직 미확정이다. 계정 ID·크레딧 잔액·비밀값은 공개 저장소에 남기지 않는다. 비용·운영 위험이 남으면 EC2 생성/배포를 보류하고 실행 가능한 대안을 기록한다.
+
 ## 3. 공통 환경·판정 규약
 
 Git, Python, Docker/Compose, PostgreSQL, Django, Gunicorn, pytest/pytest-django, httpx, Playwright Chromium(필요 시 WebKit), Pillow 후보. 하나의 합성 앱과 fixture를 공유한다. 호스팅·Discord·백업·격리 계정 및 권한은 해당 실험 직전에 확인하고 결제나 권한 변경은 별도 승인한다.
@@ -133,6 +145,8 @@ Git, Python, Docker/Compose, PostgreSQL, Django, Gunicorn, pytest/pytest-django,
 ### SP-01 — 무료 호스팅·휴면·성능
 
 목적/가설: 정적 공개면이 Django/DB 휴면과 독립적으로 빠르게 제공되고 전체 무료 조합이 가능하다. NFR-01~04, OPS-05, TBD-01/02/09. 후보 및 실행 세부 사항은 §5 참조. 동일 정적 페이지, Django probe, DB 최소 조회, 계측 스크립트 작성. 정책·성능·휴면·OFF·DB 장애·비용·한도 초과 및 이용 조건 검증. 공개 p95 LCP/첫 카드/링크 활성 각각 2초, cold p95 10초 이하 제안. 30~60초 반복은 보류. 증거: 정책 URL, CSV, trace, 휴면 로그, 비용표. 실패 시 공급자·발행 방식 변경 또는 승인된 로컬 이전. ADR: 호스팅/도메인/비용. SP-01a/b는 예비 결론, SP-01c에서 SP-02/03/04/05/07/09/10의 결과를 반영해 최종 판정.
+
+D-003에 따라 **01-F AWS EC2 상시 실행 후보 비교**를 새로 추가한다. 기존 Cloudflare Pages·Render·Neon 실험을 대체하지 않고 AWS Free Plan 적격·비용·기존 자원 확인 후 합성 API의 warm/유휴 이후 최초 요청, Neon DB 연결, 서버 재시작, CPU/RAM·전송량을 측정한다. AWS 비휴면은 Render 자연 cold FAIL을 무효화하지 않으며 EC2 운영 자체는 비용·권한 검증 후 별도로 진행한다. 세부 작업은 [AWS→로컬 이전 실행계획](AWS_TO_LOCAL_PLAN.md).
 
 ### SP-02 — DB·작업·이식성
 
@@ -247,6 +261,7 @@ P3: 예약·격리 구조를 재검증하고 24시간 주기, 연속 2회 실패
 | 후보 | 이전 답변의 비교 가정 (재확인 필수) | 공식 확인 경로 |
 |---|---|---|
 | Render Free | 15분 유휴, 시작 약 1분, 750시간/월, 512MB, 임시 디스크, 무료 DB 30일 만료; Docker 지원 | https://render.com/docs/free |
+| AWS EC2 (D-003 신규 후보) | 현재 사용자 6개월 Free Plan, 잔여 89일(2026-11-30 확인); EC2 인스턴스 적격/상시 비용·EBS/IPv4·egress 및 다른 리전 자원 별도 확인 필요 | https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-free-tier-usage.html ; https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html |
 | Render Static | 원자적 배포·캐시 갱신; 전송/빌드 한도 공유 여부 | https://render.com/docs/static-sites |
 | Koyeb Free | 60분 유휴, 일반 deep sleep VM 기동 1~5초(앱/DB 전체 아님), 0.1 vCPU/512MB, 리전 제한; 가입/카드/플랜 과금 위험 | https://www.koyeb.com/docs/run-and-scale/scale-to-zero ; https://www.koyeb.com/pricing |
 | Neon Free | 100 CU-hours/월, 1GB/프로젝트, 5분 휴면, 전송/복구 제한 | https://neon.com/docs/introduction/plans |
@@ -618,6 +633,8 @@ CSV: `run_id,case_id,environment,condition,started_at_utc,duration_ms,http_statu
 ## 9. 다음 대화 전달용 실행 요청
 
 새 대화에서는 저장소 루트 `AGENTS.md`와 [`NEXT_SESSION.md`](NEXT_SESSION.md)를 먼저 읽고 Git HEAD와 미완료 작업을 재확인한다. SP-01 01-D의 실제 DB 장애 실험 가능 범위를 확인하고, 01-E 비용·한도 잔여 근거를 수집한다. Render 자연 cold 10회의 01-C 실패 판정과 Neon 복귀 5회 기록을 유지한다. 세부 실행 기준과 새로운 결과는 `spikes/sp-01/RESULT.md` 및 evidence에 남기고 관련 목표 상태와 결정 기록을 갱신한다. P0 완료 또는 실제 제품 공개는 별도 검증을 요구한다.
+
+D-003 이후에는 [AWS→로컬 이전 실행계획](AWS_TO_LOCAL_PLAN.md)을 함께 읽고 T-004 계정·비용 게이트/EC2 후보 평가와 T-005 로컬 인프라·도메인 조사를 병행한다. AWS 무료 플랜 만료 전 전환이 별도 필수 일정이며, 이번 계획 변경을 EC2 생성·서비스 배포 승인이나 완료로 취급하지 않는다.
 
 ## 10. 현재 한계
 
