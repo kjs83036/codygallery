@@ -49,12 +49,17 @@ jobs:
       - name: 격리 HTTP 릴리스·실패/롤백 리허설
         run: |
           python spikes/sp-10/run_rehearsal.py --output sp10-ci-rehearsal/result.json
+      - name: 격리 Django 전체 앱 OFF·복구 리허설
+        run: |
+          python spikes/sp-10/run_local_app_off_rehearsal.py --output sp10-ci-app-off
       - name: 합성 검사 증거
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: sp10-local-smoke-${{ github.run_id }}-${{ github.run_attempt }}
-          path: sp10-ci-rehearsal/result.json
+          path: |
+            sp10-ci-rehearsal/result.json
+            sp10-ci-app-off/result.json
           if-no-files-found: ignore
           retention-days: 7
 

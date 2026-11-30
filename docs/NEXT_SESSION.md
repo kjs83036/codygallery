@@ -1,5 +1,5 @@
 # 다음 세션 인계 — 코디갤러리
-- 기준: 2026-11-30 KST. 시작 시 `AGENTS.md`, `git status --short --branch`, `git rev-parse HEAD`, 최근 커밋을 확인한다.
+- 기준: 2026-12-01 KST. 시작 시 `AGENTS.md`, `git status --short --branch`, `git rev-parse HEAD`, 최근 커밋을 확인한다.
 - 브랜치 스냅샷: `feat/sp-01-cloud-spike`. SP-10 최근 실제 GitHub CI 검증 커밋은 **f3ffb37**, [GitHub run #46446763637](../spikes/sp-10/evidence/pages-ci-boundary-001/summary.md)이다. 이전 Cloudflare rollback은 **d01a4aa**에서 실행했다. 인계 문서 커밋 뒤 HEAD는 달라지므로 매번 직접 확인한다.
 - 목표: `G-002/T-002~004`, `G-003/T-005` IN_PROGRESS, `T-001` DONE, `T-006` PLANNED. D-003 ACCEPTED, D-004~D-009 PROPOSED.
 
@@ -10,7 +10,8 @@
 - [SP-10 provider 우회](../spikes/sp-10/evidence/provider-bypass-001/summary.md): **FAIL**. `main` required checks가 있어도 Wrangler Pages Write로 commit에 없는 로컬 바이트를 기존 `main` SHA Source로 production 배포 가능했고 최종 원격 **10/10**이 합성 payload와 일치했다. CI 전용 Pages Write 권한 경계가 필요하다.
 - [SP-10 schema](../spikes/sp-10/evidence/schema-migration-002/summary.md): 일회용 PG17 v2→v3→v2 실제 migration/rollback, 실패 migration 원상복구, 데이터 digest 보존, schema v3 구버전 앱 rollback 차단 **13/13 PASS**. 001 FAIL 0/0도 보존.
 - [main 보호 규칙](../spikes/sp-10/evidence/branch-protection-001/summary.md): 사용자 재인증 후 규칙 생성 완료. 일반 branch API에서 `protected=true`; `필수 합성 테스트`, `합성 후보 생성 (배포하지 않음)` 두 required GitHub Actions check가 `enforcement_level=everyone`으로 적용됨을 확인했다.
-- [SP-10 CI 전용 Pages 준비](../spikes/sp-10/CI_PAGES_ACCESS.md): 2026-12-01 GitHub Environment `sp10-pages-probe` 생성·보호 브랜치/필수 승인 규칙을 REST 조회로 확인. 새 커밋 `f3ffb37` 합성 CI 두 job success, Ubuntu **245 PASS/2 SKIP**, 실제 ZIP 후보 바이트 재검증 PASS. Environment Secret 0개, 실제 CF Pages 토큰/승인형 배포와 인간/로컬 쓰기 권한 축소 미완료.
+- [SP-10 CI 전용 Pages 준비](../spikes/sp-10/CI_PAGES_ACCESS.md): 2026-12-01 GitHub Environment `sp10-pages-probe` 보호 브랜치/필수 승인 규칙 검증, 비밀이 아닌 계정 ID Secret 1개 조회. 새 커밋 `f3ffb37` 합성 CI 두 job success, Ubuntu **245 PASS/2 SKIP**, 실제 ZIP 후보 바이트 재검증 PASS. Cloudflare API 토큰 0개·Wrangler OAuth Pages Write 보유·동일 계정에 실험 Pages 4개 및 프로젝트 단위 토큰 scope 부재 확인. [Draft PR #1](https://github.com/kjs83036/codygallery/pull/1) 생성, 실제 CI 배포 및 기존 인간/로컬 쓰기 권한 축소는 미완료.
+- [SP-10 로컬 Django 전체 OFF](../spikes/sp-10/evidence/local-app-off-002/summary.md): 임시 로컬 합성 Django 프로세스의 실제 종료→연결 오류→재기동 200→재종료와 알림 중복/재발 **2회 각 10/10 PASS**. 클라우드 실제 전체 OFF, 독립 감지와 Discord 전달은 여전히 NOT_RUN.
 - [SP-09](../spikes/sp-09/RESULT.md): 합성 PG17 청크 AES-256-GCM 복원 2회 각 13/13, 재래핑 19/19, 역할 분리 8/8, AEAD 14/14, checkpoint/경계/예약 복원 29/29. 외부 독립 저장소·영구 키/anchor·물리 장치 복원·자동화는 미완료, 원격 전송 BLOCKED_TOOL_SAFETY.
 - [SP-07](../spikes/sp-07/RESULT.md): 실제 HTTPS redirect/사설 DNS 목적지 12/12, 제어 DNS rebind·취소 26/26, 로컬 IPv4/IPv6·합성 DB 26/26, AWS 안전 redirect 28/28 부분 PASS. AWS 동일 시간/본문/동시성 제한은 도구 통제로 BLOCKED.
 - [SP-04](../spikes/sp-04/RESULT.md): 전용 Pages V1/V2·이전 deployment/preview 제거·강화·Edge 실측 PASS. 과거 고유 URL 지속 접근 위험과 초기 TLS 실패 보존; 타 PoP·정확한 제거 시간·원격 경합은 미완료.
@@ -19,8 +20,8 @@
 - AWS 서울 EC2 1대·암호화 gp3는 유지. Free Plan 만료 2027-02-25 19:22 KST, 로컬 이전 목표 2027-02-11 이전. 월말 확정 비용·정식 운영 HTTPS/인증·DB 전체 장애는 미완료.
 
 ## 다음 3개 행동
-1. **SP-10:** GitHub 배포 Environment/워크플로 준비 후 Cloudflare 계정의 Pages Write 소유권과 계정 범위 제약을 조사한다. 전용 토큰 발급·Environment Secret 설정 및 기존 사람/로컬 배포 경로 회수, 실제 CI run/외부 probe는 미완료. 기존 provider 직접 쓰기 우회는 FAIL 유지, 합성 PG17 rollback 13/13 PASS. 다음은 제품 Django migration 검증으로 확장한다.
-2. **SP-10 10-D:** 외부 감지·합성 중복/재시도는 13/13 완료. 소유 테스트 Discord 앱/채널이 준비되면 실제 알림 전달·수신·실패·중복과 전체 앱 OFF 전환을 검증한다. 실제 학생 데이터·운영 Discord 비밀은 사용하지 않는다.
+1. **SP-10:** Cloudflare 계정 전체 Pages Write만 허용되는 현재 모델에서 기존 소유자/로컬 배포 경로와 CI 배포 경로를 실질적으로 분리할 방법을 확정한다. 계정 경계 변경과 전용 토큰 발급은 아직 미승인. GitHub Draft PR #1은 P0 전체 변경(429개 파일)을 포함하며, 현재 리뷰 승인 필요·협업자 1명으로 정상 병합 차단; 보호 규칙 약화나 협업자 초대 없이 유지한다. 기존 provider 우회 FAIL 유지, 합성 PG17 rollback 13/13 PASS.
+2. **SP-10 10-D:** 외부 감지·합성 중복/재시도 13/13과 로컬 실제 Django OFF·복구 10/10 두 번 완료. 소유 테스트 Discord 앱/채널이 준비되면 실제 알림 전달·수신·실패·중복과 격리된 클라우드 전체 앱 OFF 감지를 검증한다. 실제 학생 데이터·운영 Discord 비밀은 사용하지 않는다.
 3. **SP-09/SP-07/SP-05 후속:** 독립 오프호스트 백업은 기존 BLOCKED를 유지하고 우회하지 않는다. 그다음 SP-07 공인 DNS/타 VPC·metadata 경계, SP-05 소유 테스트 Discord 앱이 확보될 때 실제 OAuth를 진행한다.
 
 ## 차단·금지 경계

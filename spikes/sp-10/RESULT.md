@@ -23,6 +23,11 @@
 - 최초 [001](evidence/ops-monitor-001/result.json)은 `/index.html` 308 정규화와 미등록 path의 SPA 200 fallback 때문에 **11/13 PASS, 2 FAIL**. 실패를 보존하고 외부 probe 조건을 공급자 실제 동작에 맞게 수정했다.
 - **PARTIAL PASS:** 외부에서 unavailable deployment를 감지하는 경로와 합성 알림 원장은 검증했지만 실제 전체 앱 OFF, durable 원장/스케줄러, Discord 실제 전달·수신·실패·중복은 미실행이다.
 
+## local-app-off-001/002 — 실제 로컬 합성 Django 프로세스 종료·복구 (2026-12-01 KST)
+
+- [리허설 002](evidence/local-app-off-002/summary.md): 임시 loopback Django 서버를 실제 실행하고 종료·재시작·재종료해 HTTP 200→연결 오류→200→연결 오류, 합성 알림 첫 발송 대상·중복 억제·복구 후 재발을 **10/10 PASS**. 최초 001도 10/10 PASS, 시작 실패 시 자식 프로세스 정리 보강 후 재확인했다.
+- **PARTIAL PASS:** 로컬 실제 Django 전체 앱 OFF는 확인했으나 **실제 AWS/클라우드 앱 전체 OFF 및 독립 외부 감지**, 영구 원장·스케줄러, Discord 실제 전달은 NOT_RUN.
+
 ## provider-bypass-001 — Cloudflare 직접 쓰기 우회 경계 (2026-11-30 KST)
 
 - [실제 전용 Pages 실험](evidence/provider-bypass-001/summary.md): `main` protected + required checks 상태에서도 로컬 Wrangler Pages Write만으로 GitHub commit에 없는 합성 바이트를 production에 직접 배포했다. Cloudflare는 Source를 기존 `main` SHA로 기록했지만 그 SHA의 실제 파일과 업로드 바이트 정합성을 검증하지 않았다.
@@ -37,11 +42,12 @@
 
 ## pages-ci-boundary-001 — 승인형 GitHub 배포 경로·권한 경계 준비 (2026-12-01 KST)
 
-- [설계·검증 기록](CI_PAGES_ACCESS.md): GitHub Environment `sp10-pages-probe` 생성 후 API 재조회. `main`과 같은 보호 브랜치만 배포 가능하며 계정 소유자 승인 필요. Environment Secret은 **0개**, 실제 Cloudflare CI 배포는 NOT_RUN.
+- [설계·검증 기록](CI_PAGES_ACCESS.md): GitHub Environment `sp10-pages-probe` 생성 후 API 재조회. `main`과 같은 보호 브랜치만 배포 가능하며 계정 소유자 승인 필요. 비밀이 아닌 계정 ID Secret 1개 등록·조회 PASS, 배포용 Pages Write 토큰은 없고 실제 Cloudflare CI 배포는 NOT_RUN.
 - [합성 배포 워크플로](../../.github/workflows/sp10-pages-gated-deploy.yml): 수동 실행·보호된 `main`·성공한 CI push run/HEAD/필수 job 확인·소스 바이트와 artifact digest 검사 후에만 Environment를 사용하는 공급자 배포 작업으로 넘어간다. 대상은 전용 `codygallery-sp10-20261130a`로 고정했다.
 - [검증 코드](verify_pages_ci.py)와 [보안 회귀](tests/test_verify_pages_ci.py) 추가. 로컬 SP-10 **65 PASS** (계속 추가될 테스트는 최신 실행 결과를 따른다).
 - GitHub push run [#46446763637](https://github.com/kjs83036/codygallery/actions/runs/46446763637), 검증 HEAD `f3ffb37f90a354c39f50dbc2592df45de1aaee9e`: 두 CI job 모두 `completed/success`, Ubuntu 회귀 **245 PASS / 2 SKIP**. GitHub artifact `sp10-synthetic-candidate-46446763637-1`(id `15392416445`)을 직접 내려받아 새 검증기로 manifest·합성 바이트 일치 PASS. 새 수동 배포 워크플로는 `main`에 없어 아직 실제 실행되지 않았다.
 - **남은 차단:** Cloudflare 계정 전용 토큰 발급과 기존 사람/로컬 Pages Write 회수는 미완료. 공식 권한 모델에서 Pages Write는 계정 단위로 프로젝트에 대한 단일 프로젝트 전용 강제가 확인되지 않아, 계정 소유권/역할 분리 검토 없이 `CI 전용만 가능` 판정을 내릴 수 없다. 기존 [provider-bypass-001](evidence/provider-bypass-001/summary.md)의 FAIL 유지.
+- Cloudflare 실계정 조회: user/account API 토큰 0개, 로컬 Wrangler OAuth `pages (write)`, Pages 프로젝트 4개 모두 같은 계정. 새 토큰 작성 화면에서도 개별 Pages 프로젝트 지정 불가를 확인하고 발급하지 않았다. `main` 통합용 [Draft PR #1](https://github.com/kjs83036/codygallery/pull/1) 생성(전체 P0 실험 변경 포함). Cloudflare 계정 범위 권한 및 PR 병합 게이트가 선행된다.
 
 ## 게이트
 
