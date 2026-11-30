@@ -4,4 +4,3 @@ Render,Application Logs,master shutdown complete,2026-11-30 10:37:29 KST,2026-11
 Render,Application Logs,gunicorn start,2026-11-30 10:38:31 KST,2026-11-30 01:38:31 UTC,observed,correlates with instrumented cold sample 07
 Render,HTTP measurement,client request,2026-11-30 10:38:19 KST,2026-11-30T01:38:19.223840+00:00 / 12327.7968 ms,ok,HTTP 200 and X-Spike marker valid
 Render,HTTP measurement,app server UTC,2026-11-30 10:38:33 KST,2026-11-30T01:38:33.789692+00:00,observed,same response X-Spike-Server-UTC; client-end delta 2.238055 s
-
