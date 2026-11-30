@@ -3,7 +3,8 @@
 import json
 import sys
 from pathlib import Path
-from threading import Thread
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event, Thread
 from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import urlopen
@@ -157,6 +158,36 @@ def test_missing_generation_anchor_denies_restart(site):
     assert restarted.read() is None
     with pytest.raises(ValueError, match="verified restore"):
         restarted.initialize()
+
+
+def test_inflight_http_finishes_before_emergency_block_returns(site):
+    publisher, ledger, base = site
+    seed(publisher)
+    entered = Event()
+    release = Event()
+    original_asset = publisher.asset
+
+    def slow_asset(path, *, manifest=None):
+        if path == "/":
+            entered.set()
+            if not release.wait(8):
+                raise TimeoutError("test_release_missing")
+        return original_asset(path, manifest=manifest)
+
+    def block():
+        return ledger.block(URL_A)
+
+    with patch.object(publisher, "asset", side_effect=slow_asset):
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            in_flight = pool.submit(fetch, base)
+            assert entered.wait(5)
+            blocking = pool.submit(block)
+            assert not blocking.done()
+            release.set()
+            code, body = in_flight.result(timeout=10)
+            assert code == 200 and URL_A.encode() in body
+            assert blocking.result(timeout=10) is True
+    assert fetch(base) == (503, b"maintenance")
 
 
 def test_old_snapshot_direct_path_is_unavailable_on_local_gate(site):

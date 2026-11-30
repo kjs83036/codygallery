@@ -5,12 +5,41 @@ from __future__ import annotations
 from hashlib import sha256
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 from threading import Lock
+import time
 from uuid import uuid4
+
+
+FILE_LOCK_TIMEOUT_SECONDS = 2.0
+
+
+@contextmanager
+def local_publish_lock(root: Path):
+    """동일 로컬 파일시스템의 복수 프로세스를 직렬화한다.
+
+    크래시 뒤 남은 잠금 디렉터리를 자동 삭제하지 않고 공개 작업을 중단한다.
+    서로 다른 호스트·Cloudflare 발행의 CAS/fencing 증거는 아니다.
+    """
+    path = root / ".publisher-lock"
+    deadline = time.monotonic() + FILE_LOCK_TIMEOUT_SECONDS
+    while True:
+        try:
+            path.mkdir()
+            break
+        except FileExistsError:
+            if time.monotonic() >= deadline:
+                raise RuntimeError("local_publisher_lock_unavailable") from None
+            time.sleep(0.02)
+    try:
+        yield
+    finally:
+        path.rmdir()
 
 
 class SyntheticPublisher:
@@ -39,7 +68,7 @@ class SyntheticPublisher:
     def publish(self, version: int, entries: list[dict], *, fail_before_activate: bool = False) -> bool:
         if type(version) is not int or version < 1:
             raise ValueError("positive integer version required")
-        with self.lock:
+        with self.lock, local_publish_lock(self.root):
             previous = self.active()
             if previous and version <= previous["version"]:
                 return False
@@ -65,17 +94,22 @@ class SyntheticPublisher:
             snapshot_id = f"v{version}-{uuid4().hex[:12]}"
             snapshot = self.root / "snapshots" / snapshot_id
             snapshot.mkdir(parents=True, exist_ok=False)
-            (snapshot / "index.html").write_bytes(html)
-            (snapshot / "catalog.json").write_bytes(catalog)
-            if fail_before_activate:
-                raise RuntimeError("injected_before_activation")
-
-            manifest = {"version": version, "snapshot_id": snapshot_id,
-                        "html_sha256": sha256(html).hexdigest(),
-                        "catalog_sha256": sha256(catalog).hexdigest()}
             temp = self.root / f"active-{uuid4().hex}.tmp"
-            temp.write_text(json.dumps(manifest), encoding="utf-8")
-            os.replace(temp, self.root / "active.json")
+            try:
+                (snapshot / "index.html").write_bytes(html)
+                (snapshot / "catalog.json").write_bytes(catalog)
+                if fail_before_activate:
+                    raise RuntimeError("injected_before_activation")
+
+                manifest = {"version": version, "snapshot_id": snapshot_id,
+                            "html_sha256": sha256(html).hexdigest(),
+                            "catalog_sha256": sha256(catalog).hexdigest()}
+                temp.write_text(json.dumps(manifest), encoding="utf-8")
+                os.replace(temp, self.root / "active.json")
+            except (OSError, ValueError, RuntimeError):
+                temp.unlink(missing_ok=True)
+                shutil.rmtree(snapshot)
+                raise
             return self.active() == manifest
 
     def asset(self, path: str, *, manifest: dict | None = None) -> tuple[int, bytes, str]:

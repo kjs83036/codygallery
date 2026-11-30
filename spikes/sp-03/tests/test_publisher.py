@@ -1,6 +1,7 @@
 """SP-03 로컬 HTTP로 발행 전·후와 실패·경합 불변식을 검증한다."""
 
 import json
+import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -58,6 +59,7 @@ def test_injected_publish_failure_keeps_previous_public_version(published):
         store.publish(2, [item("new", "new")], fail_before_activate=True)
     assert fetch(base) == before
     assert store.active()["version"] == 1
+    assert len(list((store.root / "snapshots").iterdir())) == 1
 
 
 def test_old_publish_job_cannot_roll_back_new_version(published):
@@ -118,3 +120,33 @@ def test_invalid_version_rejected_without_poisoning_active_state(published, vers
     assert store.active() is None
     assert store.publish(1, [item("safe", "a")])
     assert fetch(base)[0] == 200
+
+
+def test_two_independent_processes_cannot_roll_back_version(tmp_path):
+    code = (
+        "import sys;from pathlib import Path;"
+        "sys.path.insert(0,sys.argv[1]);"
+        "from publisher import SyntheticPublisher;"
+        "store=SyntheticPublisher(Path(sys.argv[2]));"
+        "n=int(sys.argv[3]);"
+        "store.publish(n,[{'name':str(n),'url':'https://example.invalid/a'}])"
+    )
+    module_dir = str(Path(__file__).resolve().parents[1])
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(subprocess.run,
+                               [sys.executable, "-c", code, module_dir, str(tmp_path), str(n)],
+                               capture_output=True, timeout=10)
+                   for n in (2, 3)]
+        results = [future.result(timeout=12) for future in futures]
+    assert all(result.returncode == 0 for result in results)
+    assert SyntheticPublisher(tmp_path).active()["version"] == 3
+
+
+def test_uncertain_local_lock_fails_closed(tmp_path, monkeypatch):
+    import publisher
+    store = SyntheticPublisher(tmp_path)
+    (tmp_path / ".publisher-lock").mkdir()
+    monkeypatch.setattr(publisher, "FILE_LOCK_TIMEOUT_SECONDS", 0.02)
+    with pytest.raises(RuntimeError, match="local_publisher_lock_unavailable"):
+        store.publish(1, [item("safe", "a")])
+    assert store.active() is None
