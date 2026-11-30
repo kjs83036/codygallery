@@ -12,6 +12,7 @@
 - 발생한 `backend_down` 첫 관찰은 알림 대상, 동일 장애 반복 관찰은 중복 억제.
 - 동일 포트에서 Django를 재기동해 HTTP 200·동일 바이트 확인. 복구 처리 후 다시 종료했을 때 새 장애 알림 허용.
 - 최종 **10/10 PASS**. 앞선 첫 실험도 **10/10 PASS**였으며 종료/오류의 정리 경로를 보강해 두 번째 실행으로 재확인했다. 실행 끝에 임시 서버 프로세스를 종료했다.
+- [GitHub Actions run #46449317565](https://github.com/kjs83036/codygallery/actions/runs/46449317565)에서도 `격리 Django 전체 앱 OFF·복구 리허설` 단계와 필수 테스트·합성 후보 생성이 모두 success. 실제 `sp10-local-smoke-46449317565-1` 아티팩트(id `15393366887`, ZIP SHA-256 `cdd03a8ae4b2e0863abeb37125b202b43f27a872f99b9da19a2d79432e412236`)를 다운로드해 `sp10-ci-app-off/result.json` **10/10 PASS** 및 기존 `sp10-ci-rehearsal/result.json` **15/15 PASS**를 재확인했다.
 
 ## 남은 경계
 

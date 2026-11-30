@@ -26,6 +26,7 @@
 ## local-app-off-001/002 — 실제 로컬 합성 Django 프로세스 종료·복구 (2026-12-01 KST)
 
 - [리허설 002](evidence/local-app-off-002/summary.md): 임시 loopback Django 서버를 실제 실행하고 종료·재시작·재종료해 HTTP 200→연결 오류→200→연결 오류, 합성 알림 첫 발송 대상·중복 억제·복구 후 재발을 **10/10 PASS**. 최초 001도 10/10 PASS, 시작 실패 시 자식 프로세스 정리 보강 후 재확인했다.
+- [GitHub Actions run #46449317565](evidence/local-app-off-002/summary.md): Ubuntu에서도 두 필수 job `success`; 실제 내려받은 CI 아티팩트에서 Django OFF·복구 **10/10 PASS**와 릴리스 리허설 **15/15 PASS** 재확인.
 - **PARTIAL PASS:** 로컬 실제 Django 전체 앱 OFF는 확인했으나 **실제 AWS/클라우드 앱 전체 OFF 및 독립 외부 감지**, 영구 원장·스케줄러, Discord 실제 전달은 NOT_RUN.
 
 ## provider-bypass-001 — Cloudflare 직접 쓰기 우회 경계 (2026-11-30 KST)
