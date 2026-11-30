@@ -21,6 +21,8 @@ Cloudflare의 `Pages Write`는 계정 단위 권한이며 프로젝트 생성·�
 GitHub에는 이 브랜치를 `main`에 검토 가능한 형태로 반영하기 위해 [초안 PR #1](https://github.com/kjs83036/codygallery/pull/1)을 만들었다. 기존 P0 실험 브랜치 전체를 포함하므로 별도 검토와 필수 CI를 거친 뒤 병합 여부를 결정해야 한다.
 후속 [PR 리뷰 게이트 001](evidence/pr-review-gate-001/summary.md)에서 최신 HEAD `87b37c4`의 변경 파일 **445개**, 필수 CI 두 작업 성공, `reviewDecision=REVIEW_REQUIRED`, `mergeStateStatus=BLOCKED`를 재확인했다. PR 설명의 이전 토큰 미발급 진술을 바로잡고 **Ready for review**로 전환했다. 제출된 리뷰·요청 검토자는 0건, GitHub collaborator에는 `kjs83036` 한 계정만 있으며, `main`은 승인 리뷰 1건을 관리자에게도 요구한다. 신규 검토자 권한 부여나 보호 규칙 변경 없이 임의 병합할 수 없다.
 
+**2026-12-01 후속:** 사용자가 1인 개발용 규칙 조정을 명시적으로 지시했다. [PR 리뷰 게이트 002](evidence/pr-review-gate-002/summary.md)에서 `required_approving_review_count=1 → 0`만 PATCH하고 재조회했다. 두 required CI·strict·관리자 적용·강제 push/삭제 금지 및 `main.protected=true` 모두 유지. PR #1은 HEAD `debc493` 기준 필수 CI 성공 후 `mergeStateStatus=CLEAN`이므로 **리뷰 승인 차단 해소 PASS**. `main` 병합 및 실제 Pages CI 배포는 아직 NOT_RUN이다.
+
 같은 검토에서 Environment 승인 대기 중 `main` 전진에 따른 구버전 배포 위험을 발견하여 **배포 직전 GitHub ref 재조회·SHA 불일치 중단**을 추가하고 로컬 SP-10 67/67 PASS를 확인했다. 고정 합성 콘텐츠만 다루므로 실운영 최신 안전 sequence·차단 URL·DB schema와 연결된 발행 게이트나 Cloudflare production 배포 결과의 원격 바이트 검사는 여전히 **NOT_RUN**이며, 서비스 공개 전에 별도로 닫아야 한다.
 
 실제 권한 분리 시에는 다음을 확인한다.
@@ -35,7 +37,7 @@ GitHub에는 이 브랜치를 `main`에 검토 가능한 형태로 반영하기 
 
 - GitHub 계정 측 격리 Environment와 보호 브랜치·승인 규칙: **PASS** (실제 API 조회).
 - GitHub CI run·아티팩트 검증 코드와 변경 범위 테스트: 로컬 **PASS**.
-- Cloudflare Pages 계정 **쓰기 토큰** 발급·GitHub 환경 Secret 등록·해당 토큰의 로컬 Pages 목록 조회: **PASS**. [PR #1](https://github.com/kjs83036/codygallery/pull/1)은 Ready for review 및 최신 CI PASS이나 리뷰 1건이 없어 `main` 병합 **BLOCKED**. 실제 CI 배포/원격 검증은 **NOT_RUN**.
+- Cloudflare Pages 계정 **쓰기 토큰** 발급·GitHub 환경 Secret 등록·해당 토큰의 로컬 Pages 목록 조회: **PASS**. [PR #1](https://github.com/kjs83036/codygallery/pull/1)의 리뷰 차단은 해소되어 **CLEAN**(HEAD `debc493`, 필수 CI PASS), `main` 병합 및 실제 CI 배포/원격 검증은 **NOT_RUN**.
 - 기존 계정 소유자·로컬 Wrangler의 Pages Write 경로는 유지하므로 provider 우회 원격 재시험 **NOT_RUN**, 앞선 우회 **FAIL 유지**. 따라서 10-A 전체 **IN_PROGRESS**.
 
 참고: [Cloudflare CI Direct Upload](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/), [Pages 권한](https://developers.cloudflare.com/workers/authorization/workers/#cloudflare-pages), [GitHub 배포 환경](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
