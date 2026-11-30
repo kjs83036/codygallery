@@ -1,0 +1,21 @@
+{
+  "started_at_utc": "2026-11-30T06:33:21.197575+00:00",
+  "scope": "synthetic Django, loopback, two GET endpoints; public HTTPS short-lived",
+  "connected_tailnet": true,
+  "existing_funnel_or_serve": false,
+  "hostname_saved": false,
+  "token_saved": false,
+  "checks": [
+    {
+      "case": "local_ready",
+      "pass": true
+    }
+  ],
+  "status": "BLOCKED",
+  "failure_code": "funnel_requires_tailnet_enablement",
+  "funnel_reset_ok": true,
+  "funnel_config_empty_after": true,
+  "serve_config_empty_after": true,
+  "loopback_listener_closed": true,
+  "completed_at_utc": "2026-11-30T06:33:43.122113+00:00"
+}

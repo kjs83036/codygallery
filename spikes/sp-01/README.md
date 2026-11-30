@@ -20,3 +20,8 @@ cloud-002에서 Render 공급자 로그 시계와 클라이언트 UTC의 직접 
 - 별도 `--mode serve`는 로그인·계정 정책 사전 확인 이후 합성 Funnel 실험에서만 사용한다. 일회용 `SP01_FUNNEL_TOKEN`(32자 이상) 환경변수와 실제 확정된 `--public-host <node>.<tailnet>.ts.net`을 요구하며, `--duration`으로 최대 1800초로 제한한다. 인증 토큰과 실제 개인 계정 FQDN은 Git/실험 출력에 보관하지 않는다.
 - 서비스는 허용된 GET `/healthz/`·`/probe/`만 프록시하고, 무토큰 403·미허용 경로 404·다른 Host 421을 반환한다. `DATABASE_URL` 또는 `SP01_ENV`가 있으면 실행을 거부한다. Django 원본 구현에 Discord OAuth·CSRF·실제 등록/관리 기능이 없으므로 이 사전 검증은 제품 보안 시험의 대체물이 아니다.
 - 최신 12/12 PASS와 Tailscale 1.104.7 설치·인증 필요 상태는 [증거](evidence/funnel-local-002/summary.md) 및 [T-005 실행 계획](../../docs/AWS_TO_LOCAL_PLAN.md)에 기록한다.
+
+## 로그인 이후 실제 공개 후보 사전 게이트 (funnel-https-002)
+
+- [실제 시도·정리 결과](evidence/funnel-https-002/summary.md): 기기 연결은 완료됐지만 첫 Funnel 사용을 허용하는 **tailnet 정책 웹 승인**이 필요해 공개 TLS 검증은 BLOCKED. 기존 Serve/Funnel 구성과 시험 포트는 모두 비어 있음을 확인했다.
+- 정책 범위·Windows 관리자 실행 전제를 사용자와 확인하고, 기존 공개 설정이 없는 상태에서만 `scripts/run_funnel_https.py --output evidence/<new-run>/result.json`으로 합성 전용 E2E를 재실행한다. 실험 스크립트는 비밀 토큰과 실제 계정 DNS를 결과 파일에 저장하지 않고, 예외 경로에서도 명시적 공개 설정 해제와 로컬 리스너 종료를 확인한다.

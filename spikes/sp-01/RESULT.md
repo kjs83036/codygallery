@@ -115,3 +115,7 @@
 - 공식 패키지 `Tailscale 1.104.7` Windows 설치 PASS, 서비스 `Running/Automatic`; tailnet 인증 `NeedsLogin`. 외부 Funnel·공개 HTTPS는 **BLOCKED_USER_AUTH**.
 - 합성 Django만 처리하는 `127.0.0.1` 토큰/Host/경로 제한 프록시에서 익명 403, 틀린 경로 404, 잘못된 Host 421, 미허용 메서드 405, 정상 요청 200 등 **12/12 PASS**. 환경에 실제 DB URL이 있으면 서버를 실행하지 않으며 브라우저 공개·실제 서비스 코드는 변경하지 않았다.
 - 별도 `--mode serve` 루프백 프로세스 HTTP 200 확인, 종료 후 포트 잔존 0; 기존 pytest **8/8 PASS**. 실제 TLS, OAuth Origin·CSRF·쿠키·Tailscale 정책 및 전환 후 주소 안정성은 미실행. [증거](evidence/funnel-local-002/summary.md). G-003/T-005 **IN_PROGRESS**, D-004 PROPOSED 유지.
+
+## funnel-https-001/002 — 기기 로그인 이후 실제 Funnel 활성화 시도 (2026-11-30)
+- Tailscale 장치 `Running`/online, 실제 `*.ts.net` DNS, 기존 Serve/Funnel 구성 없음 확인. 두 번 모두 합성 로컬 HTTP 200 **PASS**, 첫 공개 시도는 구성 대기 시간 초과 **FAIL**, 두 번째에서 CLI의 첫 Funnel 기능 활성화 웹 승인 요구를 확인해 **BLOCKED_USER_APPROVAL**로 분류. 실제 공개 TLS 연결 및 외부 접근은 **NOT_RUN**.
+- 두 차례 모두 종료 후 Funnel/Serve 설정 `{}` 및 포트 18889 리스너 없음 **PASS**. 원본 DB·AWS·학생 정보·개인 DNS/토큰은 미변경/미기록. Windows 공식 관리자 콘솔 및 tailnet 정책 승인 필요 여부는 [실험 결과](evidence/funnel-https-002/summary.md). D-004 **PROPOSED**, G-003/T-005 **IN_PROGRESS**, SP-01 01-C Render FAIL 보존.
