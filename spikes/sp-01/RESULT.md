@@ -91,3 +91,9 @@
 - 연결 본인 `pg_terminate_backend(pg_backend_pid())`로 실제 세션 종료 및 `OperationalError` **EXPECTED_DISCONNECT** (559.451ms). 신규 연결 첫 시도 **489.931ms PASS**, backend PID 변경·동일 DB 확인, 이어 10회 신규 TLS 연결 **10/10 PASS**(중앙값 487.279ms, 최대 497.925ms). **기존 Neon DB/다른 세션·스키마/데이터 미변경**. [원시 13개·경계](evidence/aws-004/summary.md).
 - AWS CLI에서는 서울 `t3.micro` **1대 running**, Free Plan `FREE/ACTIVE`/예상 잔여 **USD 121.15**·만료 **2027-02-25 19:22 KST** 유지. Budgets 월 실제 **USD 0.017**(크레딧 제외), Cost Explorer EC2 Compute **USD 0** 등 `Estimated=true`: 신규 EC2/EBS/IPv4 **최종 청구 분리는 아직 미확인**.
 - `01-D`의 실제 **세션 단절·재연결과 자연 절전 복귀 부분 PASS**. DB 전체 장애/트랜잭션 내구성·로컬 복원 NOT_RUN, 비용/서비스 공개 게이트도 미완료. **SP-01·T-004 IN_PROGRESS**, Render 01-C 자연 cold p95 12.704초 FAIL 보존.
+
+## aws-005 — AWS Zero-Spend 경보·리소스 과금 원인 검증 (2026-11-30)
+- Gmail의 예산 실제 USD 0.02 경보는 앞선 `IncludeCredit=False` 변경으로 크레딧 차감 전 USD 0.017을 감시하면서 발동했다. AWS Bills의 EC2 `t3.micro` 0.873h×USD0.013, 퍼블릭 IPv4 0.878h×USD0.005, EBS gp3 0.011 GB-month×USD0.0912를 합산한 **약 USD 0.01674**가 해당 예산 사용액과 부합한다. AWS Bills 11월 예상 총 결제액은 **USD 0.00**, Free Plan 크레딧 적용 확인. 최종 마감 전 추정치다.
+- 활성화된 **17개 리전**의 EC2/EBS/EIP/NAT 조회에서 승인된 서울 EC2 1대·EBS 1개 이외 항목 없음. 13종 이상 추가 서비스 및 글로벌 S3/Route 53 등을 조사했으며 Redshift 일부 리전은 조회 실패로 예외 남김.
+- **중요 운영 수정:** `aws ce get-cost-and-usage`는 요청당 USD 0.01이 발생할 수 있어 반복 비용 조회 경로에서 제외. 이번 조사 시작 시에도 1회 호출한 이력을 남겼고 뒤늦은 반영 여부는 미확정. [세부 실제 청구 항목·조사 범위·제약](evidence/aws-005/summary.md).
+- 01-A/01-E 서비스 요금 **표시 사용량 분해 PASS**, 전체 SP-01 및 T-004는 크레딧 차감 반영·월말 결산·서비스 공개 게이트 미완료로 **IN_PROGRESS** 유지.

@@ -45,3 +45,5 @@ Edge 관리 콘솔에서 읽기 전용으로 확인했다. 결제 정보 및 계
 2026-11-30 사용자 승인 후 [aws-001 실제 EC2 배포·계측](evidence/aws-001/summary.md)을 수행했다. 현재 1대의 CPU standard/암호화 gp3/인바운드 제한을 실측했지만 신규 사용량의 Billing·크레딧 차감·알림 실수신은 공급자 반영 후 재조회가 필요하다. 기존 예비 계산은 실제 청구 금액이 아니다.
 
 2026-11-30 [aws-002 비용 후속](evidence/aws-002/summary.md): Free Plan `FREE/ACTIVE`, 잔여 크레딧 USD 121.15, 만료 2027-02-25 19:22 KST를 AWS API에서 실측. Credits 화면 가용 USD 121.17, 예상 잔여 USD 121.15. 월 USD 1 비용 예산 `IncludeCredit=True`가 사용료를 상쇄하고 있어 **False**로 수정 후 월 실제 비용 USD 0.017, 경보 `ALARM`, 이메일 **실수신 PASS**. Cost Explorer의 최근 이틀 USD 0은 잠정치이며 EC2/EBS/IPv4 세부 청구와 잔액 차감 변화는 추가 확인이 필요하다.
+
+2026-11-30 [aws-005 경보 비용 조사](evidence/aws-005/summary.md): Bills 세부 사용량·단가의 EC2+IPv4+EBS 합계 약 USD 0.01674가 경보 USD 0.017과 부합하며 크레딧 적용 후 예상 결제액 USD 0.00. **Cost Explorer `GetCostAndUsage` 프로그램 API는 요청당 USD 0.01 과금 가능하므로 비용 조사 목적으로 다시 호출하지 않는다.** 기존 조회 및 이번 조사 1회 호출의 지연 청구 여부는 최종 청구서에서 확인한다. 청구 대시보드 무료 화면으로 관찰하며 월말 결산 전 수치는 확정 결제로 기록하지 않는다.
