@@ -1,0 +1,85 @@
+{
+  "started_at_utc": "2026-11-30T14:53:40.699302+00:00",
+  "environment": "disposable postgres:17-alpine / network none / no published ports",
+  "checks": [
+    {
+      "case": "initial_schema_v2",
+      "pass": true
+    },
+    {
+      "case": "initial_columns_v2",
+      "pass": true,
+      "detail": [
+        "id",
+        "url_key",
+        "title"
+      ]
+    },
+    {
+      "case": "migration_v2_to_v3",
+      "pass": true
+    },
+    {
+      "case": "migration_adds_status",
+      "pass": true,
+      "detail": [
+        "id",
+        "url_key",
+        "title",
+        "status"
+      ]
+    },
+    {
+      "case": "migration_preserves_rows",
+      "pass": true
+    },
+    {
+      "case": "migration_default_applied",
+      "pass": true
+    },
+    {
+      "case": "rollback_v3_to_v2",
+      "pass": true
+    },
+    {
+      "case": "rollback_restores_columns",
+      "pass": true,
+      "detail": [
+        "id",
+        "url_key",
+        "title"
+      ]
+    },
+    {
+      "case": "rollback_preserves_rows",
+      "pass": true
+    },
+    {
+      "case": "failed_migration_keeps_v3",
+      "pass": true
+    },
+    {
+      "case": "failed_migration_no_partial_column",
+      "pass": true,
+      "detail": [
+        "id",
+        "url_key",
+        "title",
+        "status"
+      ]
+    },
+    {
+      "case": "failed_migration_preserves_rows",
+      "pass": true
+    },
+    {
+      "case": "old_app_rollback_blocked_on_schema_v3",
+      "pass": true
+    }
+  ],
+  "status": "PASS",
+  "row_digest_sha256": "1b262a643f04e3d173566e18c328bbdd9aad2aa4adb2338b26b56c946a21391b",
+  "final_schema_version": 3,
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-11-30T14:53:47.090454+00:00"
+}

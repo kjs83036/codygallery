@@ -13,7 +13,7 @@
 
 - [GitHub Actions 002](evidence/github-actions-002/summary.md): HEAD `d01a4aa`의 run **#46438842655 completed/success**. `필수 합성 테스트`와 `합성 후보 생성 (배포하지 않음)` 모두 success, GitHub Ubuntu 회귀 **226 PASS / 2 SKIP**, HTTP 릴리스 리허설 **15/15 PASS**. 내려받은 후보 ZIP과 같은 HEAD에서 재생성한 `index.html`/`catalog.json`/manifest 바이트 및 digest가 일치했다.
 - CI workflow에 `merge_group`을 추가하고 필수 테스트 안에서 SP-01 Django `check --deploy`를 실행한다. 운영형 합성 설정은 Security/CSRF/X-Frame 미들웨어, HTTPS redirect, secure cookie, 1시간 HSTS와 강화된 secret key 입력 검증을 사용한다. 실제 커스텀 도메인의 모든 하위 도메인 HTTPS가 확정되기 전 `security.W005/W021`만 명시적으로 보류하며 그 외 보안 경고는 회귀에서 거부한다.
-- 로컬 Windows 최종 검증: SP-10 **52 PASS**, SP-01 **9 PASS**, SP-03/04/09/10 통합 **233 PASS / 1 SKIP**, compileall PASS.
+- 로컬 Windows 최종 검증: SP-10 **53 PASS**, SP-01 **9 PASS**, SP-03/04/09/10 통합 **234 PASS / 1 SKIP**, compileall PASS.
 - [Cloudflare 실제 격리 rollback](evidence/cloud-release-001/summary.md): 신규 `codygallery-sp10-20261130a`에 같은 검증 후보를 production으로 두 번 배포하고 두 번째→첫 번째 실제 rollback 실행. 초기 고유 URL TLS 준비 실패를 보존했고, rollback 후 canonical·두 고유 URL × 두 파일 × 5회 **30/30 HTTP 200·바이트 일치 PASS**. 두 고유 URL이 계속 접근 가능하므로 rollback은 긴급 제거를 대신하지 않는다.
 - [branch-protection-001](evidence/branch-protection-001/summary.md): 사용자 재인증 후 GitHub UI의 `Branch protection rule created.`와 일반 branch API의 `protected=true`를 확인했다. `main`에 `필수 합성 테스트`, `합성 후보 생성 (배포하지 않음)` 두 GitHub Actions check가 `enforcement_level=everyone` required status check로 실제 적용됐다.
 
@@ -23,8 +23,20 @@
 - 최초 [001](evidence/ops-monitor-001/result.json)은 `/index.html` 308 정규화와 미등록 path의 SPA 200 fallback 때문에 **11/13 PASS, 2 FAIL**. 실패를 보존하고 외부 probe 조건을 공급자 실제 동작에 맞게 수정했다.
 - **PARTIAL PASS:** 외부에서 unavailable deployment를 감지하는 경로와 합성 알림 원장은 검증했지만 실제 전체 앱 OFF, durable 원장/스케줄러, Discord 실제 전달·수신·실패·중복은 미실행이다.
 
+## provider-bypass-001 — Cloudflare 직접 쓰기 우회 경계 (2026-11-30 KST)
+
+- [실제 전용 Pages 실험](evidence/provider-bypass-001/summary.md): `main` protected + required checks 상태에서도 로컬 Wrangler Pages Write만으로 GitHub commit에 없는 합성 바이트를 production에 직접 배포했다. Cloudflare는 Source를 기존 `main` SHA로 기록했지만 그 SHA의 실제 파일과 업로드 바이트 정합성을 검증하지 않았다.
+- canonical·고유 deployment URL 최종 **10/10 HTTP 200 / payload SHA 일치 / marker 일치**. 초기 고유 URL TLS 준비 실패 5/5도 보존했다.
+- **FAIL:** 현재 공급자 직접 쓰기 권한은 GitHub CI를 구조적으로 우회할 수 있다. 운영 배포 자격증명과 사람/로컬 Pages Write 경계를 별도로 닫기 전 10-A의 provider 강제는 완료가 아니다.
+
+## schema-migration-001/002 — 실제 PG17 schema migration·rollback (2026-11-30 KST)
+
+- [최종 002](evidence/schema-migration-002/summary.md): 일회용 PG17에서 v2→v3 migration, v3→v2 rollback, 데이터 digest 보존, 실패 migration transaction 원상복구, schema v3에서 구버전 앱 rollback 차단을 **13/13 PASS**했다. 컨테이너 정리 PASS.
+- 최초 001은 체크 전 Docker 명령 오류로 **FAIL 0/0**이며 원본 결과를 보존했다. 오류 보고를 보강한 뒤 002에서 재현 목표를 완료했다.
+- **PARTIAL PASS:** 합성 실제 PostgreSQL schema rollback은 검증했지만 제품 Django migration·운영 DB·동시 쓰기/대용량 lock·backup 기반 복원은 NOT_RUN이다.
+
 ## 게이트
 
 - **PARTIAL PASS:** 10-A는 실제 GitHub CI와 정확한 HEAD/합성 산출물 SHA 결속, `merge_group`, Django 배포 설정 검사까지 확인했고 10-C는 로컬 안전 rollback과 실제 격리 Cloudflare production rollback까지 통과했다. 실제 provider rollback은 동일 안전 후보끼리만 검증했다.
-- **NOT_RUN:** provider가 GitHub CI/안전 게이트 우회를 구조적으로 막는 공급자 권한 경계, 실제 AWS 배포 rollback·DB migration/schema rollback, 실제 비밀 저장소·Dependabot, 실제 전체 앱 OFF 감지와 durable 모니터 운영, Discord 실제 전달·수신·실패·중복, 실제 제품 E2E.
+- **NOT_RUN:** provider 직접 쓰기 권한을 CI 전용 경로로 제한하는 실제 권한 변경, 실제 AWS 배포 rollback, 제품 Django migration/운영 DB schema rollback, 실제 비밀 저장소·Dependabot, 실제 전체 앱 OFF 감지와 durable 모니터 운영, Discord 실제 전달·수신·실패·중복, 실제 제품 E2E.
 - **BLOCKED:** SP-09 오프호스트 데이터 복구·실제 안전 원장 분리는 미완료; 해당 항목을 우회해 공개할 수 없다. 최종 P1 공개 게이트는 계속 보류한다.
