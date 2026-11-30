@@ -43,3 +43,5 @@ Edge 관리 콘솔에서 읽기 전용으로 확인했다. 결제 정보 및 계
 - 가격 예비 계산/콘솔 근거 및 로컬 앱 테스트는 [aws-preflight-001](evidence/aws-preflight-001/summary.md)에 분리 보존한다. 비용이나 배포를 완료 판정하지 않는다.
 
 2026-11-30 사용자 승인 후 [aws-001 실제 EC2 배포·계측](evidence/aws-001/summary.md)을 수행했다. 현재 1대의 CPU standard/암호화 gp3/인바운드 제한을 실측했지만 신규 사용량의 Billing·크레딧 차감·알림 실수신은 공급자 반영 후 재조회가 필요하다. 기존 예비 계산은 실제 청구 금액이 아니다.
+
+2026-11-30 [aws-002 비용 후속](evidence/aws-002/summary.md): Free Plan `FREE/ACTIVE`, 잔여 크레딧 USD 121.15, 만료 2027-02-25 19:22 KST를 AWS API에서 실측. Credits 화면 가용 USD 121.17, 예상 잔여 USD 121.15. 월 USD 1 비용 예산 `IncludeCredit=True`가 사용료를 상쇄하고 있어 **False**로 수정 후 월 실제 비용 USD 0.017, 경보 `ALARM`, 이메일 **실수신 PASS**. Cost Explorer의 최근 이틀 USD 0은 잠정치이며 EC2/EBS/IPv4 세부 청구와 잔액 차감 변화는 추가 확인이 필요하다.

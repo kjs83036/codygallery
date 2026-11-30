@@ -1,0 +1,14 @@
+observed_on_kst,source,field,value,unit,estimated,notes
+2026-11-30,FreeTier.GetAccountPlanState,accountPlanType,FREE,,false,ACTIVE
+2026-11-30,FreeTier.GetAccountPlanState,accountPlanRemainingCredits,121.15,USD,true,잔여 크레딧 조회
+2026-11-30,FreeTier.GetAccountPlanState,accountPlanExpirationDate,2027-02-25T10:22:09Z,UTC,false,Free Plan 만료
+2026-11-30,Billing.Credits,totalAvailable,121.17,USD,false,월말 청구 반영 지연 가능
+2026-11-30,Billing.Credits,estimatedRemaining,121.15,USD,true,Credits 화면
+2026-11-30,Billing.Credits,totalUsed,18.83,USD,false,Credits 화면
+2026-11-30,Billing.Credits,estimatedUsed,18.85,USD,true,Credits 화면
+2026-11-30,CostExplorer.2026-11-29,unblendedCost,0.00,USD,true,일별 잠정치
+2026-11-30,CostExplorer.2026-11-30,unblendedCost,0.00,USD,true,일별 잠정치
+2026-11-30,Budgets.before,includeCredit,true,,false,실제 비용 0.00; 경보 OK
+2026-11-30,Budgets.after,includeCredit,false,,false,실제 비용 0.017; 경보 ALARM
+2026-11-30,Budgets.after,actualSpend,0.017,USD,false,월 비용 예산 실제 비용 조회
+2026-11-30,Gmail,receivedBudgetAlarm,2026-11-30T04:33:59Z,UTC,false,경보 실제 수신; 메일 월 비용 USD 0.02로 표시

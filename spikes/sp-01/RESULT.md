@@ -73,3 +73,9 @@
 - 최초 user-data의 AL2023 `curl-minimal` 패키지 충돌은 **FAIL**로 남긴다. 최소 수정 커밋 `97dd00f`의 파일 해시를 검증하고 기존 EC2에서 재실행해 `AWS_SP01_BOOTSTRAP_PASS`, Docker 비관리자·읽기 전용 컨테이너 기동 **PASS**.
 - **실제 AWS 인스턴스 SSH 터널 90/90 응답 PASS**: health 30회 p95 **128.04ms**, probe 30회 p95 **152.71ms**, ready(SQLite) 30회 p95 **157.66ms**. 이 수치는 SSH 터널을 포함한 warm 요청이며 Neon DB/외부 HTTPS/Render 자연 cold와 동등 비교가 아니다.
 - EC2 OS 재부팅 후 Docker 서비스·동일 컨테이너 재시작·health 200 **PASS**. 01-F는 장시간 유휴·AWS↔Neon·실제 비용과 HTTPS 비교가 남아 **IN_PROGRESS**. [원본·실패/복구·제한](evidence/aws-001/summary.md).
+
+## aws-002 — 실제 무료 플랜·비용 경보·재접속 검증 (2026-11-30)
+- Free Tier API에서 **FREE/ACTIVE**, 예상 잔여 크레딧 **USD 121.15**, Free Plan 만료 **2027-02-25 19:22 KST**를 실측했다. 개별 크레딧 만료 2027-08-25는 플랜 종료와 별개다.
+- Cost Explorer 11/29~30 일별 비용 USD 0.00은 `Estimated=True`로 확정 청구 증거가 아니다. 기존 월 USD 1 예산의 `IncludeCredit=True` 때문에 크레딧 적용 후 실제 비용 0.00으로 보였다. 해당 옵션 **False** 수정 후 월 사용료 **USD 0.017**, 경보 `ALARM`, **Gmail 실제 수신(13:33:59 KST)** 확인. 월 예산·알림 >USD 0.01·수신 방식 유지.
+- 기존 EC2 SSH 재접속에서 Docker `active`, 합성 컨테이너 `running`, `restart=unless-stopped`, `read-only=true`, `/healthz/` **200** 확인. EC2 재부팅 후 빌드용 임시 스왑은 비활성(0MiB)이므로 실제 앱 RAM 한계 추가 관찰 필요.
+- **01-A/01-E 비용 경보 부분 PASS**, 전체 **01-F·T-004 IN_PROGRESS**: EC2/EBS/IPv4 실제 명세별 청구와 크레딧 변화, 장시간 유휴 후 첫 요청, AWS↔Neon TLS, 공개 HTTPS가 남음. [원본 관찰·경계](evidence/aws-002/summary.md).

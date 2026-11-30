@@ -8,6 +8,7 @@
 - 주의: AWS 크레딧의 별도 표시 만료일은 Free Plan 종료일이 아니다. Free Plan 종료 전 이전 및 검증을 우선한다.
 - **2026-11-30 사전 검증:** AWS Global View 컴퓨팅/스토리지 0, 서울 `t3.micro` Free tier eligible·Linux $0.013/h 확인. 기존 월 $1 예산의 실제 비용 >$0.01 알림은 있으나 크레딧 소진 감시 및 발송 미검증. SP-01 Django pytest 6/6, 로컬 Docker 빌드/API smoke 3종 PASS. EC2 생성·01-F AWS API 실측 NOT_RUN. [증거](../spikes/sp-01/evidence/aws-preflight-001/summary.md)
 - **2026-11-30 실제 배포:** EC2 1대·암호화 gp3 8GiB와 IPv4 1개 생성. 기존 AL2023 `curl-minimal` 패키지 충돌을 수정한 부트스트랩으로 합성 Docker 실행, SSH 터널 API **90/90 PASS**, 재부팅 후 Docker 자동 복귀 확인. 퍼블릭 API/Neon 연동·장시간 유휴와 실제 청구는 미검증. [증거](../spikes/sp-01/evidence/aws-001/summary.md)
+- **2026-11-30 비용 후속:** Free Plan `FREE/ACTIVE`·잔액 USD 121.15·정확한 만료 2027-02-25 19:22 KST 조회. 기존 월 USD 1 비용 예산의 크레딧 포함 설정을 해제하여 월 USD 0.017 발생, 경보 `ALARM`, Gmail 실수신 확인. 개별 EC2/EBS/IPv4 청구와 크레딧 시계열 감소는 아직 미검증. [증거](../spikes/sp-01/evidence/aws-002/summary.md)
 
 ## 1. 배포 대상과 결정 경계
 
@@ -55,4 +56,4 @@ Render는 기존 SP-01 실측의 비교·복귀 후보로 보존한다. Render 0
 | 만료 전 | 실제 로컬 이전, T-006 검증 및 AWS 정리 | 공개/복구/인증/네트워크 PASS |
 | 이후 | P1 공개 및 P2/P3 운영 개선 | 단계별 인수 테스트 |
 
-**미확정:** AWS 인스턴스 유형·실제 EC2 비용, AWS 리전 전역 자원, 로컬 하드웨어와 공개 HTTPS 진입 경로, 로컬 DB 전환 시점, 월 운영비(전기·인터넷 포함 여부), 마이그레이션 중단 허용 시간. 이 항목들은 근거 확보 전 확정/완료로 기재하지 않는다.
+**미확정:** AWS 실제 EC2/EBS/IPv4 서비스별 청구 및 크레딧 변화, AWS 리전 전역 자원, 로컬 하드웨어와 공개 HTTPS 진입 경로, 로컬 DB 전환 시점, 월 운영비(전기·인터넷 포함 여부), 마이그레이션 중단 허용 시간. AWS `t3.micro` 선택과 Free Plan 만료일은 검증되었다. 미확정 항목을 근거 확보 전 완료로 기재하지 않는다.
