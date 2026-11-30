@@ -1,9 +1,9 @@
 # AWS 임시 백엔드 → 로컬 서버 이전 실행계획
 
 - 기준일: 2026-11-30 KST. 관련 결정: [D-003](DECISIONS.md), 목표: [G-003 / T-004~006](PROJECT_MAP.md).
-- 상태: T-004 **IN_PROGRESS**(승인된 EC2 합성 Docker 배포·SSH 터널 90회·재부팅 복귀 실측), T-005·006 **PLANNED**. 이 문서는 실행·검증 계약이지 P1 서비스 공개나 로컬 전환 완료 증거가 아니다.
+- 상태: T-004 **IN_PROGRESS**(승인된 EC2 합성 Docker 배포·SSH 터널 90회·재부팅 복귀 실측), T-005 **IN_PROGRESS**(현재 개발 PC의 합성 DB 백업·복원 첫 리허설 PASS), T-006 **PLANNED**. 이 문서는 실행·검증 계약이지 P1 서비스 공개나 로컬 전환 완료 증거가 아니다.
 - 사용자 결정: 기존 AWS **6개월 Free Plan**을 단기 활용하고, 약 3개월 뒤 보유한 컴퓨터로 운영 백엔드를 이전한다. 공개 갤러리는 Cloudflare Pages 정적 제공을 유지한다.
-- 계정 콘솔 읽기 전용 확인(2026-11-30): Free Plan 활성, **89일 잔여**, 비용 예산 1개/이상 탐지 모니터 1개 활성, **서울 리전 EC2 인스턴스 없음**. 크레딧 잔액·계정 번호·청구 상세는 공개 저장소에 기록하지 않는다. 다른 리전 자원은 아직 미확인.
+- 계정 콘솔 배포 전 읽기 전용 확인(2026-11-30): Free Plan 활성, **89일 잔여**, 비용 예산 1개/이상 탐지 모니터 1개 활성, **당시 서울 리전 EC2 인스턴스 없음**. 이후 승인된 1대 배포 및 17개 활성 리전 핵심 자산 조회는 aws-001·005를 참조한다. 크레딧 잔액·계정 번호·개인 식별 청구 상세는 공개 저장소에 기록하지 않는다.
 - 날짜 기준: 89일은 관찰 시점의 표시이고 정확한 만료 시각은 최신 콘솔에서 다시 확인한다. 2027년 2월 하순 종료를 가정해 **최소 14일 전에 이전 완료**를 목표로 한다. 크레딧 소진 시 더 일찍 중단될 수 있다.
 - 주의: AWS 크레딧의 별도 표시 만료일은 Free Plan 종료일이 아니다. Free Plan 종료 전 이전 및 검증을 우선한다.
 - **2026-11-30 사전 검증:** AWS Global View 컴퓨팅/스토리지 0, 서울 `t3.micro` Free tier eligible·Linux $0.013/h 확인. 기존 월 $1 예산의 실제 비용 >$0.01 알림은 있으나 크레딧 소진 감시 및 발송 미검증. SP-01 Django pytest 6/6, 로컬 Docker 빌드/API smoke 3종 PASS. EC2 생성·01-F AWS API 실측 NOT_RUN. [증거](../spikes/sp-01/evidence/aws-preflight-001/summary.md)
@@ -11,6 +11,8 @@
 - **2026-11-30 비용 후속:** Free Plan `FREE/ACTIVE`·잔액 USD 121.15·정확한 만료 2027-02-25 19:22 KST 조회. 기존 월 USD 1 비용 예산의 크레딧 포함 설정을 해제하여 월 USD 0.017 발생, 경보 `ALARM`, Gmail 실수신 확인. 개별 EC2/EBS/IPv4 청구와 크레딧 시계열 감소는 아직 미검증. [증거](../spikes/sp-01/evidence/aws-002/summary.md)
 - **2026-11-30 후속 AWS-003:** 기존 EC2에서 30.22분 관찰 유휴 후 최초 응답 200, 신규 격리 Neon PostgreSQL17 `verify-full` TLS 60/60, 임시 제한 API HTTPS 세 실행 **180/180**과 무인증/잘못된 URL 차단 및 터널 정리 PASS. 성공 응답 최장 21.1초 한 건을 보존. **서비스별 청구 반영·정식 HTTPS 도메인·OAuth Origin은 미완료**. [증거](../spikes/sp-01/evidence/aws-003/summary.md)
 - **2026-11-30 후속 AWS-004:** 격리 Neon 자동 휴면 중 첫 TLS 연결+조회 **1.087초**, 자기 PostgreSQL 세션 종료 후 **첫 재연결 0.490초** 및 10회 안정 연결 PASS. 기존 DB/데이터 무변경. AWS EC2 `running`, Free Plan 잔액 USD 121.15/예산 USD 0.017 유지; Cost Explorer `Estimated=true`여서 **실제 요금·크레딧 감소 확인은 계속 필요**. [증거](../spikes/sp-01/evidence/aws-004/summary.md)
+- **2026-11-30 후속 AWS-005/006:** AWS Bills에서 EC2·IPv4·EBS 표시 사용량과 단가 합산 약 USD 0.01674가 예산 USD 0.017과 부합했고, 11월 예상 실제 결제액 **USD 0.00** 및 크레딧 적용 확인. 활성 17개 리전의 EC2/EBS/EIP/NAT는 서울 1대·디스크 1개 외 0; Redshift/GuardDuty 일부 API는 구독 필요로 조회 불가. 예산 자동 조치 0개. Cost Explorer 유료 프로그램 API 호출 금지, **확정 결산과 크레딧 차감 시계열만 대기**. [원인](../spikes/sp-01/evidence/aws-005/summary.md) · [후속](../spikes/sp-01/evidence/aws-006/summary.md)
+- **2026-11-30 로컬 리허설:** 실제 이전 대상 장비 확인 이전에, 현재 Windows 개발 PC Docker의 별도 내부 네트워크에서 합성 PostgreSQL 3건을 백업·복원하고 해시를 대조했다. 소스 중지 후 복원 DB를 사용하는 Django 합성 API 3경로 HTTP 200 PASS. 호스트 포트 공개 없이 시험 후 새 컨테이너·네트워크 정리. [local-migrate-001](../spikes/sp-01/evidence/local-migrate-001/summary.md). 제품 DB·이미지·인증·단일 writer 이전은 미검증.
 
 ## 1. 배포 대상과 결정 경계
 
@@ -52,10 +54,17 @@ Render는 기존 SP-01 실측의 비교·복귀 후보로 보존한다. Render 0
 
 | 순서 | 실행 | 선행 게이트 |
 |---|---|---|
-| 지금 | T-004 AWS EC2 합성 Docker 90회·재부팅 복구, 분리 Neon TLS/세션 단절·재연결 및 임시 HTTPS 검증 완료. 01-A/E 개별 청구는 공급자 반영 대기 | 기존 Neon 무변경 |
-| 다음 | AWS 개별 청구/잔액 차감이 반영되면 재조회. DB 전체 장애·복원은 전용 안전 시나리오 준비 후, 정식 HTTPS 도메인/Origin과 로컬 장비 조사를 이어 수행 | [aws-003](../spikes/sp-01/evidence/aws-003/summary.md) · [aws-004](../spikes/sp-01/evidence/aws-004/summary.md), 안정 공개/인증 게이트 선행 |
-| P0 중 | SP-02/03/04/05/06/07/08/09/10의 해당 검증, T-005의 합성 이전 리허설 | 공개 안전 게이트 |
+| 지금 | T-004 AWS EC2 합성 Docker 90회·재부팅 복구, 분리 Neon TLS/세션 단절·재연결 및 임시 HTTPS 검증 완료. 01-A/E 개별 표시 사용량·단가 대조 PASS, 최종 청구는 대기 | 기존 Neon 무변경 |
+| 다음 | 월말 최종 청구·크레딧 차감이 반영되면 **Bills 무료 UI로만** 재조회. DB 전체 장애·복원은 전용 안전 시나리오 준비 후, 정식 HTTPS 도메인/Origin과 로컬 장비 조사를 이어 수행 | [aws-005](../spikes/sp-01/evidence/aws-005/summary.md) · [aws-006](../spikes/sp-01/evidence/aws-006/summary.md), 안정 공개/인증 게이트 선행 |
+| P0 중 | SP-02/03/04/05/06/07/08/09/10의 해당 검증. T-005의 합성 PostgreSQL 백업·복원 첫 리허설 PASS; 다음은 실제 이전 대상 하드웨어 확인, HTTPS 고정 주소 시험 및 DB/이미지/인증 전체 리허설 | [local-migrate-001](../spikes/sp-01/evidence/local-migrate-001/summary.md) · [D-004 HTTPS 후보](DECISIONS.md), 공개 안전 게이트 |
 | 만료 전 | 실제 로컬 이전, T-006 검증 및 AWS 정리 | 공개/복구/인증/네트워크 PASS |
 | 이후 | P1 공개 및 P2/P3 운영 개선 | 단계별 인수 테스트 |
 
-**미확정:** AWS 실제 EC2/EBS/IPv4 서비스별 청구 및 크레딧 변화, AWS 리전 전역 자원, 로컬 하드웨어와 공개 HTTPS 진입 경로, 로컬 DB 전환 시점, 월 운영비(전기·인터넷 포함 여부), 마이그레이션 중단 허용 시간. AWS `t3.micro` 선택과 Free Plan 만료일은 검증되었다. 미확정 항목을 근거 확보 전 완료로 기재하지 않는다.
+**미확정:** AWS 11월 최종 청구·크레딧 변화·Cost Explorer API 별도 사용료 반영, 구독 제한이 있는 서비스 및 일부 미조사 AWS 리소스, 로컬 하드웨어와 공개 HTTPS 진입 경로, 로컬 DB 전환 시점, 월 운영비(전기·인터넷 포함 여부), 마이그레이션 중단 허용 시간. AWS `t3.micro` 선택·17개 활성 리전 핵심 자산 및 Free Plan 만료일은 검증되었다. 미확정 항목을 근거 확보 전 완료로 기재하지 않는다.
+
+### T-005 외부 HTTPS 경로 검증 순서 (D-004)
+
+1. 무료·도메인 무구매 후보는 **Tailscale Funnel `*.ts.net`**을 먼저 검토한다. Tailscale Personal의 계정/서비스 조건, 이름 변경과 데이터 전송 제한 확인 후 격리 합성 `127.0.0.1` Django에만 연결하여 외부 TLS·호스트 고정·재시작 복귀·공개 설정 해제 후 차단을 시험한다. 현 개발 PC에는 Tailscale CLI가 없어 설치·인증·외부 실증은 **NOT_RUN**.
+2. HTTPS 고정 주소를 확보해도 **실제 Discord 인증·회원 데이터는 사용하지 않는다**. SP-05에서 쿠키 `Secure`·`SameSite`·Domain/Path·CSRF trusted origins·OAuth redirect URI 일치, 프록시 `X-Forwarded-Proto` 신뢰 범위와 Host 검증을 별도 실험한다. 신규 HTTPS 공개 전에 /healthz 같은 합성 경로 외 등록·관리 경로를 노출하지 않는다.
+3. 대안은 소유 도메인 + Cloudflare Named Tunnel(연간 도메인 비용), 무료 DDNS + 직접 HTTPS(공인 IP/포트개방/CGNAT 확인 필요), Workers 기본 도메인 + 프록시(인증·비공개 오리진 연결 설계 필요) 순으로 비교한다. [근거와 재평가 조건](DECISIONS.md)은 D-004에 유지한다.
+4. AWS→로컬 이전 때 공개 HTTPS 호스트가 달라지는 경우 Discord 앱 redirect URI·CSRF origin·쿠키·백업/롤백을 함께 변경해야 한다. **오리진·단일 writer 전환 전에** 합성 환경에서 콜백 연속성을 검증한다. 실제 보유 PC의 CPU/RAM/디스크/UPS/회선 정보 확인 전 T-005 완료 불가.

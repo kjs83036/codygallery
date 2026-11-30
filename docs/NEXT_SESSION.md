@@ -1,8 +1,8 @@
 # 다음 세션 인계 — 코디갤러리
 - 기준일: 2026-11-30 KST; 새 세션은 `AGENTS.md` 순서로 현재 파일·Git 상태를 재확인한다.
 - 브랜치 스냅샷: `feat/sp-01-cloud-spike` (원격 추적 `origin/feat/sp-01-cloud-spike`).
-- 이번 세션 시작 확인 커밋: `e4d74fa` (aws-003 관찰 유휴·격리 TLS·임시 HTTPS 증거). 이후 aws-004 검증은 현재 Git HEAD와 증거 파일에서 재확인. 실제 HEAD는 `git rev-parse HEAD`로 조회.
-- 단계: P0 진행 중. `T-001` DONE, `T-002` SP-01 IN_PROGRESS, `T-003` SP-02~12 PLANNED. D-003: `T-004` AWS 후보 IN_PROGRESS, `G-003/T-005~006` 로컬 이전 PLANNED.
+- 이번 비용 후속 점검 시작 확인 커밋: `37f1ca3` (aws-005 경보 원인·서비스 요금 증거). 실제 최신 HEAD는 `git rev-parse HEAD`로 조회한다.
+- 단계: P0 진행 중. `T-001` DONE, `T-002` SP-01 및 `T-004` AWS 후보 IN_PROGRESS, `T-003` SP-02~12 PLANNED. D-003: `G-003/T-005` 합성 로컬 복원 리허설 착수로 IN_PROGRESS, `T-006` 실제 이전 PLANNED. D-004 고정 HTTPS 경로 PROPOSED.
 - 최종 호스팅·정식 공개 승인: 미확정. 기존 합성 클라우드 배포는 운영 제품이 아니다.
 
 ## 확인된 결과
@@ -18,20 +18,22 @@
 - [aws-003](../spikes/sp-01/evidence/aws-003/summary.md): 관찰 유휴 **30.22분** 후 첫 HTTP 200·warm 30/30, 별도 Neon Singapore PG17 **TLS 60/60**, 제한된 임시 **HTTPS 180/180**(최장 21.1초 지연 1건 보존)·무토큰 403·경로 404 및 터널 정리 PASS. EC2/EBS/IPv4 개별 청구 반영은 아직 미확인.
 - [aws-004](../spikes/sp-01/evidence/aws-004/summary.md): 격리 Neon `SUSPENDED` 상태에서 처음 TLS 연결+조회 **1.087초 PASS**, 자기 PostgreSQL 세션 종료 → 첫 재연결 **0.490초 PASS**, 추가 10/10. 기존 DB·컴퓨트 설정 무변경. AWS EC2 running/Free Plan USD121.15/예산 USD0.017 재조회, Cost Explorer는 여전히 `Estimated=true`.
 - [aws-005](../spikes/sp-01/evidence/aws-005/summary.md): 경고 USD0.02의 직접 원인은 `IncludeCredit=False` 기준 전환과 EC2+IPv4+EBS 사용량 약 USD0.01674(예산 USD0.017 부합). Bills 예상 실제 결제 USD0.00, 17개 리전 핵심 컴퓨팅/스토리지/네트워크 조회에서 서울 1대/디스크 1개 외 0. **Cost Explorer API는 호출당 USD0.01 가능 → 추가 비용 조회용 호출 금지.**
+- [aws-006](../spikes/sp-01/evidence/aws-006/summary.md): 14:51 KST Bills 예상 결제 USD0.00·상태 대기 중, Free Plan FREE/ACTIVE·잔액 변화 미반영 확인. 예산 자동 조치 **0개**, Redshift `OptInRequired`/GuardDuty `SubscriptionRequiredException` 구독 제한 분류. Cost Explorer API 재호출 없음.
+- [local-migrate-001](../spikes/sp-01/evidence/local-migrate-001/summary.md): **현 개발 PC 격리 Docker** 합성 PG17 3건 백업→복원 SHA 동일, 원본 중지 후 Django 세 엔드포인트 200, 리소스 정리 PASS. 실제 보유 이전 PC/운영 DB·이미지/인증 E2E는 NOT_RUN.
 
 ## 바로 다음 작업
 - 1. [AWS→로컬 이전 실행계획](AWS_TO_LOCAL_PLAN.md) T-004: **EC2/EBS/IPv4 사용량·단가 대조는 aws-005 PASS**. 월말 확정 청구·크레딧 차감 및 Cost Explorer API 자체 사용료가 공급자 결산에 반영되면 **무료 Bills UI**에서만 재조회. 합성 EC2 1대 유지, 중복 생성 금지.
 - 2. SP-01 01-D: 격리 Neon 세션 단절·복귀는 aws-004 PASS. 컴퓨트 전체 장애·데이터 내구성·장애 중 정적 공개면은 **전용 안전 시나리오와 복원 검증이 있는 경우에만** 추가 시험. 기존 Neon `codygallery`는 변경하지 않는다.
-- 3. SP-01 01-A/01-E 비용 반영과 T-005 로컬 장비·고정 HTTPS/DNS·Docker/DB 이전 방식 조사. 이어 SP-02~10 필수 검증. Render 01-C FAIL 보존.
+- 3. T-005: D-004의 **Tailscale Funnel `*.ts.net` 무료 고정 HTTPS 후보**를 격리 합성 경로에서만 시험(현 개발 PC Tailscale CLI 없음, 계정·설치 필요). 보유 이전 장비 사양/CGNAT·UPS 확인, DB·이미지 복원과 OAuth/Origin 게이트 검증. 이어 SP-02~10 필수 검증. Render 01-C FAIL 보존.
 
 ## 차단 및 경계
 - `BLOCKED` 후보: 기존 Neon `codygallery` 용도 미확정으로 강제 장애 금지. 별도 격리 Neon의 **자기 세션 실패·재연결은 PASS**지만 컴퓨트 자체 강제 종료·데이터 복원은 안전 게이트 미설정으로 **NOT_RUN**.
-- `NOT_RUN/IN_PROGRESS`: EC2 최종 결산·크레딧 차감 변화·CE API 자체 요금 반영, 정식 지속 HTTPS/도메인·OAuth Origin, 로컬 이전, Discord 인증(SP-05), 긴급 제거/과거 URL 차단(SP-04), URL 격리(SP-07). Redshift 일부 리전 목록 조회 실패.
+- `NOT_RUN/IN_PROGRESS`: EC2 최종 결산·크레딧 차감 변화·CE API 자체 요금 반영, 정식 지속 HTTPS·OAuth Origin, 실제 로컬 이전, Discord 인증(SP-05), 긴급 제거/과거 URL 차단(SP-04), URL 격리(SP-07). Redshift/GuardDuty 구독 필요 오류로 인한 목록 조회 제한. Tailscale 외부 공개 시험도 미실행.
 - D-003: Cloudflare Pages 공개면 유지 → AWS EC2 임시 백엔드 후보 → **2027-02-11 이전** 보유 로컬 컴퓨터로 이전 목표(플랜 만료 2027-02-25 19:22 KST). AWS 개별 크레딧 만료 2027-08-25는 Free Plan 종료와 별개. HTTPS 외부 접속/도메인 미정.
 - 승인된 AWS 합성 EC2 **1대 실행 중**(크레딧 소모 가능), 신규 중복 생성 금지. 로컬 SSH 개인키는 Git 밖에 보관. 유료 전환·무단 자원 증설 금지; Koyeb 제외(D-002), 기존 DB/배포 삭제·장애 유발 금지.
 - 비밀값·학생 정보·계정 식별자·실제 DB URL을 문서와 Git에 기록하지 않는다. 브라우저 일반 조사에는 Edge를 이용한다.
 
 ## 근거와 인계 갱신
-- 목표: `docs/PROJECT_MAP.md`; 결정 D-003: `docs/DECISIONS.md`; 기준: `docs/TECHNICAL_VALIDATION.md`, `docs/P0_EXECUTION_PLAN.md`, `docs/AWS_TO_LOCAL_PLAN.md`.
-- 정책/배포 경계: `spikes/sp-01/POLICIES.md`, `spikes/sp-01/DEPLOYMENT_GATE.md`. 원본 결과: `spikes/sp-01/RESULT.md`; 실측 `cloud-013`/`cloud-014`; AWS `aws-preflight-001`/`aws-001`/`aws-002`/`aws-003`/`aws-004`/`aws-005`.
+- 목표: `docs/PROJECT_MAP.md`; 결정 D-003/D-004: `docs/DECISIONS.md`; 기준: `docs/TECHNICAL_VALIDATION.md`, `docs/P0_EXECUTION_PLAN.md`, `docs/AWS_TO_LOCAL_PLAN.md`.
+- 정책/배포 경계: `spikes/sp-01/POLICIES.md`, `spikes/sp-01/DEPLOYMENT_GATE.md`. 원본 결과: `spikes/sp-01/RESULT.md`; 실측 `cloud-013`/`cloud-014`; AWS `aws-preflight-001`/`aws-001`/`aws-002`/`aws-003`/`aws-004`/`aws-005`/`aws-006`.
 - 새 증거가 생기면 RESULT와 관련 지도/결정을 갱신한 뒤 이 파일의 완료·차단·다음 행동만 수정한다.

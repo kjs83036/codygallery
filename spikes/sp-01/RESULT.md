@@ -97,3 +97,12 @@
 - 활성화된 **17개 리전**의 EC2/EBS/EIP/NAT 조회에서 승인된 서울 EC2 1대·EBS 1개 이외 항목 없음. 13종 이상 추가 서비스 및 글로벌 S3/Route 53 등을 조사했으며 Redshift 일부 리전은 조회 실패로 예외 남김.
 - **중요 운영 수정:** `aws ce get-cost-and-usage`는 요청당 USD 0.01이 발생할 수 있어 반복 비용 조회 경로에서 제외. 이번 조사 시작 시에도 1회 호출한 이력을 남겼고 뒤늦은 반영 여부는 미확정. [세부 실제 청구 항목·조사 범위·제약](evidence/aws-005/summary.md).
 - 01-A/01-E 서비스 요금 **표시 사용량 분해 PASS**, 전체 SP-01 및 T-004는 크레딧 차감 반영·월말 결산·서비스 공개 게이트 미완료로 **IN_PROGRESS** 유지.
+
+## aws-006 — 무료 플랜·예산 보호·구독 오류 후속 (2026-11-30)
+- 14:51 KST AWS Bills 재조회: **11월 예상 실제 결제 USD 0.00**, 아직 `대기 중`. Free Plan API `FREE/ACTIVE`, 잔액 기존 관찰과 동일, 2027-02-25 19:22 KST 만료 재확인. Budgets USD 0.017/알림 `ALARM`, 자동 예산 조치 **0개**.
+- Redshift 서울·버지니아 `OptInRequired`, GuardDuty 서울 `SubscriptionRequiredException`을 재현해 구독 필요로 분류. 사용 중인 유료 서비스를 찾았다는 근거가 아니며 해당 서비스의 리전 전체 목록 결과는 여전히 제한된다.
+- Cost Explorer 프로그램 API 추가 호출 없음. 11월 최종 결산·크레딧 반영 여부만 **IN_PROGRESS**, [후속 증거 및 제한](evidence/aws-006/summary.md). 기존 SP-01 및 T-004 상태는 유지.
+
+## local-migrate-001 — T-005 합성 DB 이전 첫 리허설 (2026-11-30)
+- 현재 개발 PC Docker에서 격리된 PostgreSQL 17 소스·대상 컨테이너를 만들어 합성 3건 `pg_dump -Fc` → `pg_restore` 수행, 원본/복원 SHA-256 일치 **PASS**. 원본 DB 중지 후 복원 대상과 연결된 합성 Django `/healthz/`, `/probe/`, `/readyz/` 3경로 **HTTP 200 PASS**, 일회용 컨테이너·네트워크 정리 확인.
+- 실제 보유 이전 장비와 원본 Neon/이미지·실제 인증·외부 HTTPS/OAuth·동시 쓰기·백업 복구 정책은 **NOT_RUN**. SP-01과 T-004는 여전히 **IN_PROGRESS**, T-005는 첫 실제 리허설을 수행했으므로 **IN_PROGRESS**. [실행 증거](evidence/local-migrate-001/summary.md) · [D-004 HTTPS 후보](../../docs/DECISIONS.md).

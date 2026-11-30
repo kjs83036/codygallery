@@ -28,3 +28,15 @@ cloud-001 후속: Render를 실제 Suspend하여 `/healthz/` 503인 상태에서
 2026-11-30 AWS-003 후속: 기존 EC2 운영 중 30.22분 관찰 유휴 후 최초 API 200, 별도 Neon Singapore PostgreSQL 17로 `verify-full` TLS 60/60, 임시 Cloudflare Quick Tunnel을 통한 합성 API HTTPS **3회 × 60 = 180/180** 정상 응답 및 무토큰 403·경로 404를 실측했다. v2에서 성공 응답 **21.1초 지연 1건**을 보존해 임시 HTTPS의 장기 응답 보장을 주장하지 않는다. 터널과 프록시는 완전히 종료했고, 실제 제품용 도메인/인증/공개 게이트를 대신하지 않는다. EC2/EBS/IPv4의 서비스별 청구는 Cost Explorer 잠정 정보에 반영되지 않아 T-004 **IN_PROGRESS**를 유지한다. [aws-003](../spikes/sp-01/evidence/aws-003/summary.md).
 
 2026-11-30 AWS-004 후속: 새 격리 Neon DB의 자동 절전 `SUSPENDED` 상태에서 첫 `verify-full` 연결·조회 **1.087초 PASS**, 본인 PostgreSQL 세션의 `pg_terminate_backend(pg_backend_pid())`로 실제 단절·첫 재연결 **0.490초 PASS** 및 신규 연결 10/10을 확인했다. 기존 DB·타 세션·스키마는 변경하지 않았으며 Neon 컴퓨트 전체 장애는 시험하지 않았다. AWS CLI의 EC2 `running`, Free Plan 예상 잔액 **USD 121.15**, Budgets **USD 0.017**도 재확인했지만 Cost Explorer는 `Estimated=true`로 서비스별 실제 청구가 미반영. 별도 격리 DB를 통한 세션 수준 복구의 부분 PASS와 **T-004 IN_PROGRESS**를 유지한다. [aws-004](../spikes/sp-01/evidence/aws-004/summary.md).
+
+2026-11-30 AWS-005·006 후속: [Bills 01-A/01-E](../spikes/sp-01/evidence/aws-005/summary.md)에서 EC2/공인 IPv4/gp3 사용량 합산 **약 USD 0.01674**와 크레딧 반영 후 잠정 결제 USD 0.00을 확인했다. [aws-006](../spikes/sp-01/evidence/aws-006/summary.md)에서도 14:51 KST 예상 결제 USD 0.00·Free Plan 유지·예산 자동 조치 0개를 확인했다. Cost Explorer `GetCostAndUsage`는 유료일 수 있어 추가 비용 조회에 사용하지 않는다. 최종 결산·차감 반영 미완료, T-004 **IN_PROGRESS**.
+
+## D-004 고정 HTTPS·도메인 없이 로컬 공개 가능한 경로 비교 (PROPOSED)
+2026-11-30, 관련 G-003/T-004~006. Cloudflare Pages 정적 호스트를 유지하면서 Django 관리/Discord OAuth용 **변경되지 않는 HTTPS origin**이 필요하다. 도메인 구매 없이 운영 가능한 후보를 먼저 검증하되 **채택·외부 공개는 보류**한다.
+
+- **후보 A — Tailscale Funnel (`*.ts.net`):** 무료 Personal 플랜과 공개 HTTPS의 고정된 노드 DNS·포트포워딩 불필요 특성 때문에 무도메인 1차 실험 후보. MagicDNS/HTTPS/정책의 Funnel 허용과 설치·인증이 필요하다. 포트는 443/8443/10000, 대역폭 제한이 있어 장기 공개와 성능은 검증 필요. AWS→로컬 전환 때 **호스트 이름·OAuth 콜백의 연속성**과 노드 이름 관리, 장애 시 행동을 실측해야 한다. [Funnel](https://tailscale.com/docs/features/tailscale-funnel) · [무료 플랜](https://tailscale.com/pricing) · [고정 HTTPS 예시](https://tailscale.com/docs/use-cases/application-testing/share-local-dev-server-with-internet).
+- **후보 B — 소유 도메인 + Cloudflare Named Tunnel:** 소유 도메인으로 `api.example.com`을 게시하는 표준 경로. 오리진 이전에는 유리하지만 **도메인 구매/관리 비용**이 월 0원 목표와 충돌할 수 있다. [공식 설정](https://developers.cloudflare.com/tunnel/get-started/).
+- **후보 C — 무료 DDNS + 직접 HTTPS 프록시:** 도메인 비용은 낮출 수 있지만 ISP CGNAT/포트포워딩/변동 IP와 TLS 갱신·로컬 방화벽 관리 책임이 늘어난다. 향후 이전 대상 장비·회선 확인 전 선정 보류.
+- **보류 대안 — `*.workers.dev` 프록시:** 도메인 없는 고정 URL을 받을 수 있으나 비공개 백엔드의 보안 연결, 쿠키/CSRF/OAuth 전달, 한도와 장애를 설계·시험해야 한다. [기본 경로](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/).
+
+**선택 게이트:** 격리 합성 앱 시험 → HTTPS TLS/고정 URI·재연결·인증 실패 처리 → 안전한 역프록시 헤더, Origin/CSRF/Cookie 및 등록된 Discord 콜백([공식 OAuth](https://github.com/discord/discord-api-docs/blob/main/developers/topics/oauth2.mdx)) 검증 → AWS에서 로컬로 호스트 이전/콜백 전환 증거 → 운영 선택. 후보 A의 Tailscale 설치·계정 인증·공개·장기 계측은 **NOT_RUN**이며 실제 대상 PC 사양도 미확정. 현 개발 PC에는 `tailscale` 실행 파일이 발견되지 않았다.

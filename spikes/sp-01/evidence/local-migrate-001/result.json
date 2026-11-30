@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "started_at_utc": "2026-11-30T05:55:36.869177+00:00",
+  "completed_at_utc": "2026-11-30T05:55:51.491464+00:00",
+  "environment": "local Docker, isolated --internal network, no published ports",
+  "source_database": "new synthetic PostgreSQL 17 container",
+  "target_database": "new synthetic PostgreSQL 17 container",
+  "source_stopped_before_api_check": true,
+  "row_count": 3,
+  "source_sha256": "2403fcedb302328052aaa39eb9d4a230d44384e7f9f7bb95b4b94c8bfc94610a",
+  "restored_sha256": "2403fcedb302328052aaa39eb9d4a230d44384e7f9f7bb95b4b94c8bfc94610a",
+  "backup_bytes": 1674,
+  "api_status": {
+    "/healthz/": 200,
+    "/probe/": 200,
+    "/readyz/": 200
+  },
+  "app_image": "codygallery-sp01:aws-preflight-20261130",
+  "app_image_id": "sha256:9cd96d34506d45e48d07818743a6f09973f966f04689c8a4c54133c4fa14a778",
+  "db_image": "postgres:17-alpine",
+  "db_image_id": "sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+  "original_neon_or_aws_modified": false
+}
