@@ -29,7 +29,7 @@ P0은 제품을 완성하는 단계가 아니라, 아키텍처를 뒤집을 수 
 | SP-06 | URL 정규화·접속 가능 판정 | P0 필수 | WRK-04/05/08/11, SEC-03, TBD-04/10 | IN_PROGRESS (오프라인 46/46) |
 | SP-07 | P1 외부 요청 격리 | P0 필수 | SEC-03/04, WRK-04, TBD-05 | IN_PROGRESS (로컬 격리 canary 19/19) |
 | SP-08 | 업로드·렌더링·기본 UX 기술 | P0 후보 실험, P1 전 필수 | IMG-01/02, SEC-02/05/08, UI-02/03/04/06, TBD-08 | NOT_RUN |
-| SP-09 | DB·이미지 백업 및 삭제 보존 복구 | P0 필수 | OPS-02/03/04/06, AUTH-06, PUB-04, NFR-04, TBD-07/09 | IN_PROGRESS (AEAD 암호화 합성 PG 복원 14/14, 서명 checkpoint 29/29, 경계 29/29, 예약 PG 복원 29/29; 오프호스트 BLOCKED) |
+| SP-09 | DB·이미지 백업 및 삭제 보존 복구 | P0 필수 | OPS-02/03/04/06, AUTH-06, PUB-04, NFR-04, TBD-07/09 | IN_PROGRESS (복구키 재래핑 PG17 19/19, Docker 역할 격리 8/8, AEAD 14/14, 서명 checkpoint/경계/예약 29/29; 실제 오프호스트 BLOCKED) |
 | SP-10 | CI·배포·롤백·운영 감지 | P0 후보 실험, P1 전 필수 | D80, SEC-06/07, OPS-01/06/08, PUB-04, TBD-09 | NOT_RUN |
 | SP-11 | 비차단 클릭·정렬·수집 한계 | P2 전 필수 | STA-01~06, GAL-04~06, TBD-03/07/09 | NOT_RUN |
 | SP-12 | 자동 캡처 격리·자원 비용 | P2 전 필수 | IMG-01/03~05, SEC-04, TBD-05/08 | NOT_RUN |
@@ -273,6 +273,8 @@ spikes/
 **측정:** 복원 가능한 최종 백업 시점, 변경 시점, 안전 기록 버전, 백업/복원 시작·종료 시각, 검증 완료 및 공개 가능 시점, 파일/행 체크섬, 실패 수. RPO/RTO는 아직 합의된 값이 아니며 제공업체 실측과 운영자 검토로 TBD-09에서 확정한다. 일일 백업만으로 삭제 이후 데이터 재노출 방지가 보장된다고 가정하지 않는다.
 
 **암호화 후속 증거:** [SP-09 sealed-local-001](../spikes/sp-09/evidence/sealed-local-001/summary.md)에서 별도 합성 PostgreSQL17 덤프/이미지 묶음의 AES-256-GCM 암호화→인증 복호화→새 DB 복원→신뢰 checkpoint 재적용 **14/14 PASS**, AEAD 단위 21/21, 전체 85 PASS/1 SKIP. 실제 운영 키 보관·KMS/복구·오프호스트 저장소 ACL·불변성·대용량 스트리밍 및 반복 일일/월간 복원은 미검증. 기존 원격 전송은 BLOCKED_TOOL_SAFETY이고 [D-007](DECISIONS.md) 설계 후보는 PROPOSED.
+
+**키 회복 및 로컬 마운트 후속 증거:** [SP-09 sealed-key-004](../spikes/sp-09/evidence/sealed-key-004/summary.md)에서 래핑 DEK를 새 KEK로 재암호화하고 이전 데이터 암호문 그대로 새 PG17에 복원 **19/19 PASS**. [key-scope-002](../spikes/sp-09/evidence/key-scope-001/summary.md)는 Docker 역할별 읽기 전용·상호 비노출/원본 해시 유지 **8/8 PASS**. 전체 단위 **109 PASS/1 SKIP**, 별도 프로세스 키 복구 1건 포함. 이 결과로 실제 오프호스트 ACL·물리 장애 도메인, 영구 KEK/복구키 수탁 및 별도 장치 재해 복원은 통과하지 않았다. 원격 전송 BLOCKED 유지.
 
 **복구 절차 후보:** 공개 차단 → 별도 환경 복구 → 무결성/보관 정리 → 최신 삭제·차단·제한 기록 적용 → 새 공개 세대 생성 → 독립 제거/권한 smoke test → 정상 확인 뒤 공개 재개. 기록을 읽을 수 없으면 중지한다. **실패 시:** 백업 저장소·snapshot 정합성 방식·안전 상태 복원 방법 변경; 정책 미확정이면 P1 공개 보류. **증거:** backup manifest, 분리 저장소 설정, 복구 실행 로그, 복구 전후 assertion 및 RPO/RTO raw 측정, 런북 초안. **후속 ADR:** 저장소/복구, 개인정보 수명·안전 기록. **IN_PROGRESS:** [SP-09 서명 원장·신뢰 checkpoint 합성 PG17 복원 29/29](../spikes/sp-09/evidence/local-recovery-004/summary.md), [PG 스냅샷 중 DB/이미지 변경·로컬 저장소 장애·가상 보관 경계 29/29](../spikes/sp-09/evidence/boundary-local-003/summary.md), [Windows 실제 합성 PG 백업/복원 예약 작업 26/26 부분 PASS](../spikes/sp-09/evidence/scheduler-pg-001/summary.md). 단위 64 PASS/1 SKIP. 오프호스트 별도 저장소·실제 권한/영구 키·암호화·일별/월별 자동화·실제 기간 경과·운영 이미지/CDN 및 복구는 NOT_RUN. 원격 백업 전송은 BLOCKED_TOOL_SAFETY. [D-005/D-006](DECISIONS.md) 후보.
 

@@ -16,6 +16,9 @@ import tempfile
 import time
 from uuid import uuid4
 
+from key_recovery import (
+    rewrap_data_key, unwrap_data_key, wrap_data_key,
+)
 from run_backup_restore import (
     BACKUP_GENERATION, DB_IMAGE, GET_BLOCKS, GET_OWNERS, GET_ROWS,
     PASSWORD_USER, PREVIOUS_PUBLIC_GENERATION, SAFETY_SEQUENCE,
@@ -40,8 +43,8 @@ def run(output: Path) -> dict:
     volumes = ["cg-sp09-sealed-src-vol-" + suffix,
                "cg-sp09-sealed-dst-vol-" + suffix]
     password = secrets.token_hex(24)
-    key_old, key_new, signing_key = (
-        secrets.token_bytes(32) for _ in range(3)
+    key_old, key_new, signing_key, recovery_key_old, recovery_key_new = (
+        secrets.token_bytes(32) for _ in range(5)
     )
     resources: list[tuple[str, str]] = []
     checks: list[dict] = []
@@ -104,9 +107,10 @@ def run(output: Path) -> dict:
         with tempfile.TemporaryDirectory(prefix="cg-sp09-sealed-") as temp:
             root = Path(temp)
             storage = root / "encrypted-backups"
+            recovery_vault = root / "wrapped-recovery-keys"
             ledger = root / "safety-ledger"
             anchor = root / "trusted-checkpoint"
-            for directory in (storage, ledger, anchor):
+            for directory in (storage, recovery_vault, ledger, anchor):
                 directory.mkdir()
 
             psql(source, password, WORKS_SQL, phase="seed_synthetic_source")
@@ -159,10 +163,70 @@ def run(output: Path) -> dict:
                 lambda: open_sealed(stable_bytes(data), ring),
                 "sealed_authentication_failed"))
 
+            # DEK를 암호문 저장소에 넣지 않고 별도 래핑 파일에 보관한다.
+            # 구 KEK를 알고 있을 때만 신 KEK로 다시 감쌀 수 있다.
+            wrapped_old = wrap_data_key(
+                key_old, data_key_id="sp09-ephemeral-v1",
+                backup_sha256=sha256(old_blob),
+                recovery_key=recovery_key_old,
+                recovery_key_id="sp09-recovery-v1",
+            )
+            (recovery_vault / "keywrap-v1.json").write_bytes(wrapped_old)
+            wrapped_new = rewrap_data_key(
+                wrapped_old, old_recovery_keys={"sp09-recovery-v1": recovery_key_old},
+                new_recovery_key=recovery_key_new,
+                new_recovery_key_id="sp09-recovery-v2",
+                expected_data_key_id="sp09-ephemeral-v1",
+                expected_backup_sha256=sha256(old_blob),
+            )
+            (recovery_vault / "keywrap-v2.json").write_bytes(wrapped_new)
+            check("wrapped_key_persisted_outside_encrypted_backup",
+                  sorted(path.name for path in recovery_vault.iterdir())
+                  == ["keywrap-v1.json", "keywrap-v2.json"]
+                  and all(
+                      key_old not in path.read_bytes()
+                      and recovery_key_old not in path.read_bytes()
+                      and recovery_key_new not in path.read_bytes()
+                      for path in recovery_vault.iterdir()
+                  ))
+            check("retired_kek_does_not_unlock_rotated_document", blocked(
+                lambda: unwrap_data_key(
+                    wrapped_new,
+                    recovery_keys={"sp09-recovery-v1": recovery_key_old},
+                    expected_data_key_id="sp09-ephemeral-v1",
+                    expected_backup_sha256=sha256(old_blob),
+                ), "recovery_key_unavailable"))
+            check("wrong_new_kek_blocks_old_archive_recovery", blocked(
+                lambda: unwrap_data_key(
+                    wrapped_new,
+                    recovery_keys={"sp09-recovery-v2": recovery_key_old},
+                    expected_data_key_id="sp09-ephemeral-v1",
+                    expected_backup_sha256=sha256(old_blob),
+                ), "recovery_key_authentication_failed"))
+            # 구 래핑 파일이 남으면 구 KEK를 되찾은 주체가 여전히 해독 가능하다.
+            # 새 래핑 문서를 검증한 뒤 실험에서 만든 구 래핑 파일만 폐기한다.
+            (recovery_vault / "keywrap-v1.json").unlink()
+            check("retired_wrapping_document_removed",
+                  sorted(path.name for path in recovery_vault.iterdir())
+                  == ["keywrap-v2.json"])
+            # 기존 DEK 참조를 제거하고 복구 문서에서 재구성한 키로만 복원.
+            ring.pop("sp09-ephemeral-v1")
+            key_old = b""
+            recovered_key = unwrap_data_key(
+                (recovery_vault / "keywrap-v2.json").read_bytes(),
+                recovery_keys={"sp09-recovery-v2": recovery_key_new},
+                expected_data_key_id="sp09-ephemeral-v1",
+                expected_backup_sha256=sha256(old_path.read_bytes()),
+            )
+            check("rotated_recovery_key_restores_existing_data_key",
+                  len(recovered_key) == 32
+                  and open_sealed(old_blob, {"sp09-ephemeral-v1": recovered_key})[1]
+                  == dump)
+
             # plaintext 백업/이미지를 만들지 않고 암호문에서 메모리로 복원.
             expected_manifest_hash = sha256(stable_bytes(manifest))
             loaded_manifest, loaded_dump, loaded_images = open_sealed(
-                old_path.read_bytes(), ring,
+                old_path.read_bytes(), {"sp09-ephemeral-v1": recovered_key},
                 expected_manifest_sha256=expected_manifest_hash,
             )
             check("pre_restore_aead_manifest_authenticated",

@@ -1,5 +1,11 @@
 # SP-09 실험 결과 — IN_PROGRESS
 
+## sealed-key-004 및 key-scope-002 — 복구키 재래핑·역할별 접근 분리 (2026-11-30 KST)
+
+- [키 복구 후 실제 합성 PG17 복원 004](evidence/sealed-key-004/summary.md) / [원시 결과](evidence/sealed-key-004/result.json): DEK를 별도 KEK로 보호하고 새 KEK로 재래핑해 구 문서를 실험 공간에서 폐기한 뒤, **AES 암호문은 재암호화하지 않고** 신규 PostgreSQL17에 복원했다. **19/19 PASS**(이전 003도 18/18 PASS), 원본 공개 후보는 최신 안전 체크포인트 재적용 후 작품 1개·이미지 1개만 허용.
+- [Docker 역할별 읽기 전용 접근 격리](evidence/key-scope-001/summary.md) / [재검증 원시 결과 002](evidence/key-scope-002/result.json): 백업과 래핑 DEK의 다른 폴더를 별도 비특권 컨테이너에 제공하고 상호 미노출, 허용된 복원 읽기, 마운트 쓰기 거부·SHA 불변·컨테이너 정리 **8/8 PASS**(001도 8/8). [키 복구·교체 단위 테스트](tests/test_key_recovery.py) **24/24 PASS**, 별도 Python 프로세스 키 복구 포함. 전체 SP-09 **109 PASS / 1 SKIP**(기존 Windows symlink 생성 권한).
+- **중요한 한계:** 이 결과는 동일 PC의 임시 디렉터리·Docker 마운트 정책 및 실험 중 메모리의 KEK에 한정한다. **실제 오프호스트 저장소의 ACL/불변성, 영구 키 금고·재해 시 키 복구, 별도 물리 호스트 복원은 NOT_RUN**이며 이전 원격 전송은 **BLOCKED_TOOL_SAFETY**. SP-09 전체 **IN_PROGRESS**, 공개 보류.
+
 ## sealed-local-001 — AES-256-GCM 합성 백업·복원 (2026-11-30 KST)
 
 - [원시 암호화 복원 결과](evidence/sealed-local-001/result.json) / [상세 검증](evidence/sealed-local-001/summary.md): 합성 PostgreSQL17 DB 덤프+이미지+manifest를 [AES-256-GCM으로 암호화](sealed_backup.py)하여 임시 백업 폴더에 **암호문만** 보관하고, 다른 신규 PG17에 복원한 다음 최신 서명 원장·체크포인트를 적용해 안전 후보 생성 **14/14 PASS**. 4,123바이트 덤프→9,935바이트 V1 암호화 묶음, 백업+암호화 0.266초/복호화+복원+안전 재적용 1.188초(합성 기준). 키 ID·nonce·메타데이터 AAD와 cryptography 50.0.2의 AEAD 적용.
