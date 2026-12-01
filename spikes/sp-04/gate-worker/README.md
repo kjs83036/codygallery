@@ -13,6 +13,7 @@
 
 - [실행 이력/실패 및 최종 결과](evidence/summary.md): 최초 001의 안전 V2 검사기 오판 15/20 FAIL, 002의 토큰 회전 직후 403 FAIL을 모두 보존하고 003의 실제 차단/복구·rollback 거부 **6/6 PASS**, `t_verified - t0 = 11.906초`를 확인했다. 시간은 단일 실험 관측 경로에서의 전체 20회 GET 완료 기준이다.
 - [후속 읽기 전용 검사기](verify_readonly.py)는 고정 `generation=5`·경로별 정확한 응답 SHA를 검증한다. 실제 Windows HTTPS 20/20 PASS(이후 해외 GitHub Runner 재검증은 별도 증거). 반복 요청에 query 없는 경로와 query nonce를 섞었다.
+- [독립 GitHub Ubuntu Runner #46585880302](evidence/github-remote-001/summary.md)에서도 **DFW 20/20 PASS**, 안전 V2 정확 바이트·세대 5 검증을 완료했다. 별도 네트워크의 정상 안전 상태 조회 검증이지 동시 다지역 긴급 차단 60초 실측은 아니다.
 - [단위 테스트](tests/policy.test.mjs) 및 [Python 검증](tests/test_cloud_rehearsal.py)은 안전 후퇴·경합·본문 SHA·세대/토큰 전파 지연을 확인한다. GitHub 필수 CI에도 추가했으며, [별도 Runner 수동 검증](../../../.github/workflows/sp04-do-gate-readonly.yml)은 읽기 전용이다.
 
 ## 불변 한계

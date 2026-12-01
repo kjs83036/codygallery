@@ -1,12 +1,12 @@
 # 다음 세션 인계 — 코디갤러리
 - 기준: 2026-12-01 KST. `git status --short --branch`, `git rev-parse HEAD`, 최근 커밋 및 각 `RESULT.md`의 원시 증거에서 현재 상태를 확인한다.
-- 이번 추가 검증 착수 시 `main`: `e0a1d89aa87b785c0edd2d1a1ecd3661a8da87ec` (PR #23 병합, 새 PR 반영 후 달라짐). 기존 합성 SP-10 승인형 배포 기준 HEAD `e3ea6a7`, [필수 CI #46464784447](https://github.com/kjs83036/codygallery/actions/runs/46464784447), [승인형 배포 #46464992801](https://github.com/kjs83036/codygallery/actions/runs/46464992801).
+- 마지막 검증한 `main` HEAD `d69dffe4d65214529b25e984a12ba76eb2430c16` (PR #24 병합, 증거 PR 후 변경 가능). [main CI #46585766725](https://github.com/kjs83036/codygallery/actions/runs/46585766725) 필수 두 작업 성공. 기존 합성 SP-10 승인형 Pages 배포 기준 HEAD `e3ea6a7`, [배포 #46464992801](https://github.com/kjs83036/codygallery/actions/runs/46464992801).
 - 목표: `G-002/T-002~004`, `G-003/T-005` IN_PROGRESS; `T-001` DONE, `T-006` PLANNED. D-003 ACCEPTED, D-004~D-009 PROPOSED. [목표 지도](PROJECT_MAP.md) · [결정 기록](DECISIONS.md).
 
 ## 최근 확인된 SP 증거
 - [SP-04 다른 네트워크 실제 재검증](../spikes/sp-04/evidence/cdn-other-vantage-002/summary.md): 수정 후 GitHub [#46578814402](https://github.com/kjs83036/codygallery/actions/runs/46578814402) **SEA 60/60 PASS**(기본·최신 V2 40/40 정확 바이트, 구 V1 20/20 404). 첫 [MSP #46578011749](../spikes/sp-04/evidence/cdn-other-vantage-001/summary.md) **20/60 FAIL**은 Windows 업로드 CRLF/Ubuntu 체크아웃 LF 기대값 차이로 확인·원본 보존, 원시 SHA 오프라인 재분석 60/60은 별도. 전역 PoP/HIT-MISS 미증명.
-- [SP-04 신규 무료 Worker/SQLite DO 공개 안전 게이트](../spikes/sp-04/gate-worker/evidence/summary.md): 기존 Pages 보존, `cg-sp04-do-gate-1201` 요청마다 안전 원장 확인. 최초 V1 공개·차단 20/20과 `t_verified-t0=12.410초`, 001 V2 검사기 오판 **FAIL**; 002 secret 교체 직후 403 **FAIL**; 003 안전 V2→차단 20/20·복귀 20/20·과거 재활성화 409 **6/6 PASS**, `t_verified-t0=11.906초`, 읽기 전용 20/20. **이 시간은 신규 Worker 관측 경로만 해당**. 기존 [Pages 삭제](../spikes/sp-04/evidence/cdn-gated-removal-003/summary.md)의 **80.469초/제안 60초 FAIL**, 증거 배포 `aliases:null` **BLOCKED 유지**.
-- [SP-10 10-D 외부 독립 실행기](../spikes/sp-10/evidence/ops-external-durable-002/summary.md): 실제 Pages HTTPS 11회·프로세스 8개·SQLite 모의 장애/복구 **12/12 PASS**, 감사 16건. 후속 [GitHub 읽기 전용 실행기](../spikes/sp-10/evidence/ops-github-runner-local-001/summary.md) 로컬 HTTPS 3/3·5/5 PASS, 실제 Ubuntu 실행은 main 병합 후. 클라우드 OFF·Discord·외부 상시 스케줄러 NOT_RUN.
+- [SP-04 신규 무료 Worker/SQLite DO 공개 안전 게이트](../spikes/sp-04/gate-worker/evidence/summary.md): 기존 Pages 보존. 초기 V1→차단 20/20·12.410초 부분 PASS, 001 V2 검사기 오류 FAIL·002 인증 403 FAIL을 보존. 최종 003 안전 차단·복구·구 세대 409 거부 **6/6 PASS**, `t_verified-t0=11.906초`(단일 테스트 관측 경로). 후속 [독립 GitHub DFW 20/20](../spikes/sp-04/gate-worker/evidence/github-remote-001/summary.md) 원격 GET 안전 V2·세대5 **PASS**. 기존 Pages 삭제 **80.469초/제안 60초 FAIL**, 보존 배포 `aliases:null` **BLOCKED 유지**.
+- [SP-10 10-D 외부 독립 실행기](../spikes/sp-10/evidence/ops-external-durable-002/summary.md): 기존 Pages HTTPS 11회·독립 프로세스 8개·SQLite 합성 장애/복구 12/12 PASS. 후속 [GitHub Ubuntu #46585884442](../spikes/sp-10/evidence/ops-github-runner-remote-001/summary.md) 실제 HTTPS **3/3**, 별도 Python 프로세스 2개, 검사 **5/5 PASS**·감사 0건(정상). 실제 전체 클라우드 OFF/Discord/상시 독립 스케줄러 NOT_RUN.
 - [SP-09 신뢰 하한 실패 도메인](../spikes/sp-09/evidence/trust-domain-001/summary.md): 분리 floor **8 PASS / 공동 rollback 1 GAP_CONFIRMED**. 후속 [단조 floor API 계약](../spikes/sp-09/evidence/monotonic-floor-002/summary.md) 로컬 CAS·부분 게시 fail-closed **9/9 PASS**, 동시 writer 8명 중 1명 승자. 실제 독립 저장소·키 미실증, `BLOCKED_TOOL_SAFETY` 유지.
 - [SP-10 10-C 서명 원장·DB·HTTP 통합](../spikes/sp-10/evidence/signed-rollback-local-003/summary.md): SP-09 서명 checkpoint와 SP-10 공개 게이트, 일회용 network-none PG17 schema `2→3→2` 연동. 차단 URL 재노출·원장 후퇴·비호환 rollback 503/거부, 안전 복구 200 **26/26 PASS**, 신규 단위 7/7 PASS. 이전 002 초기 DB 준비 실패 기록 보존. 운영 키·DB·CDN 미실증.
 - [SP-10 10-D 영속 알림 원장](../spikes/sp-10/evidence/ops-monitor-durable-005/summary.md): 메모리 원장의 발송 전 중복 위험을 보완. SQLite 트랜잭션/임대/만료 ACK 거부·감사, 독립 Python 프로세스 **11회·10/10 PASS**, 감사 13건; 동시 실행기 8개 중 한 개만 선점. 실제 Discord/클라우드 전체 OFF/독립 스케줄러 NOT_RUN.
@@ -20,8 +20,8 @@
 - [SP-01](../spikes/sp-01/RESULT.md): Pages 240/240·AWS SSH 90/90·Funnel HTTPS 9/9 PASS. Render 자연 cold 01-C p95 12.704초로 10초 기준 FAIL 유지. AWS 서울 EC2 1대 유지, Free Plan 만료 2027-02-25 19:22 KST, 로컬 이전 목표 2027-02-11 이전.
 
 ## 다음 3개 행동
-1. **SP-10 다음 우선순위 — 10-C 안전 롤백 → 10-D 감지·알림:** 신규 Worker/DO 게이트 `11.906초`의 **독립 GitHub 네트워크 GET**을 [수동 workflow](../.github/workflows/sp04-do-gate-readonly.yml)로 실행하고, 기존 Pages 직접 고유 URL·이미지 저장소의 접근 경로/단조 신뢰 floor·무료 한도를 비교한다. 정적 Pages의 **80.469초/60초 FAIL 유지**. 기존 SP-10 증거 `aliases:null` 삭제 금지.
-2. **SP-10 10-D:** [수동 별도 GitHub HTTPS 모니터](../.github/workflows/sp10-external-monitor-readonly.yml)의 정상 실행 증거를 확인한다. 실제 전체 클라우드 앱 OFF·Discord 테스트 채널 전달/수신/재시작 및 상시 외부 스케줄러는 별도. 모의 ACK를 실제 발송으로 쓰지 않는다.
+1. **SP-10 다음 우선순위 — 10-C 안전 롤백 → 10-D 감지·알림:** 신규 Worker/DO의 DFW 독립 안전 V2 조회는 PASS이지만 **서로 다른 PoP에서 차단 시작부터 동시에 관측한 60초 SLA는 NOT_RUN**. 기존 Pages 고유 URL·공개 이미지 저장소를 통제하는 제품 구조와 외부 독립 단조 floor·무료 한도를 비교/구현한다. 정적 Pages의 **80.469초/60초 FAIL 유지**, 기존 SP-10 `aliases:null` 삭제 금지.
+2. **SP-10 10-D:** 별도 Ubuntu HTTPS 3/3·2프로세스 정상 감지는 PASS. 남은 것은 실제 격리 클라우드 앱 전체 OFF·복구, 독립 상시 스케줄러, Discord 테스트 채널 실제 전달/수신/재시작/중복. 모의 ACK를 실제 발송으로 쓰지 않는다.
 3. **SP-09/SP-07/SP-05:** 단조 floor 외부 저장소·영구 키·실제 다중 writer/백업 공동 장애 검증 전에는 P1 공개 금지. 오프호스트 `BLOCKED_TOOL_SAFETY` 우회 금지; AWS URL 제한 및 실제 Discord OAuth 테스트 사용자 준비 후 재개.
 
 ## 차단·금지 경계

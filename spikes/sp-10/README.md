@@ -18,6 +18,7 @@
 - [10-D SQLite 알림 상태 지속 실험](durable_alert_journal.py): 기존 메모리 원장의 중복 발송 위험을 독립 검토해 원자적 선점·임대 만료·재시도·기한 지난 ACK 차단·감사 이력을 추가했다. [최종 서로 다른 Python 프로세스 11회 리허설](evidence/ops-monitor-durable-005/summary.md)은 **10/10 PASS**(이전 004는 9/9). 로컬 SQLite만 실증했으며 실제 Discord 발송·클라우드 전체 중단·외부 모니터 스케줄러는 별도다.
 - [10-D 외부 HTTPS 영속 감지](run_external_durable_probe.py): 기존 합성 Pages의 실제 200/정확 SHA와 없는 alias 404를 8개 독립 프로세스에서 읽기 전용 조회하며, 합성 digest 장애/복구·SQLite 중복 제어를 [12/12 실증](evidence/ops-external-durable-002/summary.md)했다. `delivery_succeeded`는 모의 ACK이며 실제 Discord 발송·클라우드 전체 OFF는 별도다.
 - [10-D 별도 GitHub Runner 읽기 전용 감지 준비](run_external_runner_smoke.py): 고정 Pages 정상 URL/후보 SHA를 2개 별도 Python 프로세스에서 확인·감사 이력을 저장하고 실패를 artifact로 남기는 [수동 workflow](../../.github/workflows/sp10-external-monitor-readonly.yml)를 추가했다. [로컬 실제 5/5](evidence/ops-github-runner-local-001/summary.md)는 원격 GET 3/3이며 GitHub의 별도 Ubuntu 실행·실제 Discord는 다음 실증이다.
+- [GitHub 별도 Ubuntu Runner 실제 실행](evidence/ops-github-runner-remote-001/summary.md): [#46585884442](https://github.com/kjs83036/codygallery/actions/runs/46585884442) `completed/success`, 독립 Python 프로세스 2개·실제 합성 Pages HTTPS 3/3 정확 SHA, 검증 **5/5 PASS**. 이는 수동 1회 감지이므로 상시 외부 모니터·실제 Discord 발송과는 구분한다.
 
 ## 운영 전 미충족
 
