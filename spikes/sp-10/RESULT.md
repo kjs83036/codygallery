@@ -78,6 +78,10 @@
 
 ## 게이트
 
+2026-12-01 [provider-preflight-001](evidence/provider-preflight-001/summary.md): 기존 전용 Pages 3개 전체 UUID·production/main/source/URL을 Wrangler로 읽기 전용 재검증해 **인벤토리 일치 PASS**, 독립 활성 production ID 및 과거 alias 확인은 **BLOCKED**. 정확한 공급자 `canonical_deployment`·`latest_deployment`, alias·domains 일치가 없으면 삭제 사전 게이트를 중단하도록 Python 검사기와 [환경 승인형 GET 전용 워크플로](../../.github/workflows/sp10-provider-readonly-preflight.yml)를 구현했다. 실제 보호된 GitHub 워크플로 실행·Cloudflare REST 조회 및 기존 배포 삭제·purge·rollback은 **NOT_RUN**. 고유 URL 노출/관리자 직접 Pages Write 우회 FAIL 유지.
+
+2026-12-01 [history-removal-002](evidence/history-removal-002/summary.md): **읽기 전용 과거 URL 제거 게이트 FAIL**. `cloud_pages_probe.py --expect-history-removed`로 현재 canonical 바이트 **6/6 PASS**, 이전 고유 주소 두 곳은 **12/12 HTTP 200·과거 합성 바이트 일치**로 제거 조건 0/12. 최초 001은 `/index.html` 308로 canonical을 오판한 실패 기록을 보존하고 `/` 직접 조회로 수정했다. SP-10 **80 PASS**, SP-04 **28 PASS**. 실제 삭제·purge·타 PoP·안전 원장 연동은 NOT_RUN, 관리자 직접 Pages Write 우회 FAIL 유지.
+
 - **PARTIAL PASS:** 10-A는 실제 GitHub CI와 정확한 HEAD/합성 산출물 SHA 결속, `merge_group`, Django 배포 설정 검사까지 확인했고 10-C는 로컬 안전 rollback과 실제 격리 Cloudflare production rollback까지 통과했다. 실제 provider rollback은 동일 안전 후보끼리만 검증했다.
 - **NOT_RUN:** provider 직접 쓰기 권한을 CI 전용 경로로 제한하는 실제 권한 변경, 실제 AWS 배포 rollback, 제품 Django migration/운영 DB schema rollback, 실제 비밀 저장소·Dependabot 업데이트 PR 호환성 검증, 실제 전체 앱 OFF 감지와 durable 모니터 운영, Discord 실제 전달·수신·실패·중복, 실제 제품 E2E.
 - **BLOCKED:** SP-09 오프호스트 데이터 복구·실제 안전 원장 분리는 미완료; 해당 항목을 우회해 공개할 수 없다. 최종 P1 공개 게이트는 계속 보류한다.

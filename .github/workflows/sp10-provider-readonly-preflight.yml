@@ -1,0 +1,39 @@
+name: SP10 Pages 공급자 안전 조회
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: 승인 후 Cloudflare 배포 신원 읽기 전용 확인
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: sp10-pages-probe
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 전용 Pages 프로젝트·active/old 배포 API 조회 및 차단 판정
+        env:
+          SP10_CLOUDFLARE_ACCOUNT_ID: ${{ secrets.SP10_CLOUDFLARE_ACCOUNT_ID }}
+          SP10_CLOUDFLARE_API_TOKEN: ${{ secrets.SP10_CLOUDFLARE_API_TOKEN }}
+        run: |
+          python spikes/sp-10/cloudflare_provider_snapshot.py \
+            --baseline spikes/sp-10/evidence/history-removal-002/provider-deployments.json \
+            --output-dir sp10-provider-readonly-evidence
+      - name: 마스킹된 공급자 조회 결과 보존
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sp10-provider-readonly-${{ github.run_id }}
+          path: sp10-provider-readonly-evidence/
+          if-no-files-found: ignore
+          retention-days: 3
