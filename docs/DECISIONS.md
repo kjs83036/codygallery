@@ -123,6 +123,8 @@ cloud-001 후속: Render를 실제 Suspend하여 `/healthz/` 503인 상태에서
 
 2026-12-01 추가 [현재 사용자 지정 우선순위]: 이번 작업 순서를 **10-D 예약 감지·Discord 실제 장애 알림 → 10-C 안전 롤백·SP-09 기록 → SP-04 무과금 이미지/긴급 삭제 → SP-05 실제 인증/E2E**로 갱신한다. 기존 10-C 선행 우선순위는 **SUPERSEDED(순서만 대체)**하며 10-C 자체의 완료 기준·과거 실험 사실은 변경하지 않는다. 현재 격리 10-D 실제 HTTP 장애/복구 Discord ACK [#46664877307](https://github.com/kjs83036/codygallery/actions/runs/46664877307) PASS와 10-C PG17 재검증 26/26 PASS는 각각 제품 운영 실증이 아니므로 D-009 **PROPOSED 유지**.
 
+2026-12-02 운영 후보 추가: GitHub 자체 `schedule` 발화가 아직 관측되지 않아 [SP-10 Windows 백업 예약](../spikes/sp-10/evidence/host-dispatch-001/summary.md)을 추가했다. 기존 개인 Windows PC가 30분마다 무료 공개 저장소의 감시 워크플로를 **`workflow_dispatch`**로 호출하며 Secret은 GitHub에만 둔다. [실제 자동 예약 GitHub #46674937225](https://github.com/kjs83036/codygallery/actions/runs/46674937225)의 성공·정확한 합성 HTTPS 200/200과 상태 복원 PASS가 근거다. 이 방식은 PC 전원/키링·네트워크에 의존하고 GitHub 자체 `schedule` 관측을 대체하지 않으므로 장애 감지 운영 SLA 및 독립 영구 원장은 미실증; D-009 **PROPOSED**와 관리자의 `ACCEPTED_RISK`는 변경하지 않는다.
+
 ## D-010 비공개 이미지용 무과금 저장소와 안전 삭제 경로 (PROPOSED)
 
 2026-12-01, G-002/T-003·G-003/T-005, D-002 무과금 절대 조건과 D-005~006 데이터/안전 원장 계약에 연계. Cloudflare R2 계정은 구독 비활성이고 활성화 시 자동 청구 위험이 있어 신규 자원 생성은 BLOCKED_ACCOUNT_SUBSCRIPTION. 학생 이미지가 과거 Pages 정적 배포에 포함되면 고유 URL이 삭제 전까지 남을 수 있으므로 저장소를 분리하고 공개 경로에서 **현재 DO 안전 세대를 확인한 후에만 매개 응답**한다.
@@ -131,3 +133,5 @@ cloud-001 후속: Render를 실제 Suspend하여 `/healthz/` 503인 상태에서
 - **구현 근거:** [SP-04 kv-free-adapter-001](../spikes/sp-04/RESULT.md) [PR #41](https://github.com/kjs83036/codygallery/pull/41)에서 기존 R2 읽기 인터페이스와 호환되는 KV 어댑터를 구현했다. 1MiB WebP SHA-256·카탈로그 세대·DO 안전 상태 전후 검사, 삭제 404·오류 503을 포함하여 Worker Node **23 PASS**, 안전 shell **14 PASS**. 실제 KV namespace 바인딩·원격 쓰기/삭제·동시 t0 다지역 응답은 NOT_RUN.
 - **공개 게이트:** 이미지와 카탈로그의 쓰기·삭제에 앞서 DO 단조 세대를 높이고, 구세대 KV/오래된 Pages 고유 URL을 재노출하지 않도록 안전 확인과 공급자 삭제 범위를 검증해야 한다. **KV 같은 키에서 오래된 응답이 가능하므로 저장소의 읽기/쓰기만으로 삭제 60초를 보장하지 않는다.** 기존 Pages 최초 전체 제거 확인 t0+80.469초는 제안 60초 **FAIL**, 그 시각이 실제 노출 종료 시각이라는 의미는 아니다. [원시 검증](../spikes/sp-04/evidence/cdn-gated-removal-003/summary.md).
 - **채택 전 조건:** 현재 계정에서 카드·유료 구독·초과 자동 청구 없이 KV Free를 사용할 수 있는지 실제 읽기 전용 계정/요금 확인, 쓰기와 DO 안전 세대 선행 갱신의 원자 실패 처리, 불변 이미지 키·유효 SHA, 일별/총 용량 상한 실패 동작, 같은 t0의 독립 PoP·브라우저·기존 Pages 고유 URL 60초, SP-09 독립 영구 신뢰 하한·백업을 검증한다. 하나라도 미충족이면 미디어 발행을 차단한다. **PROPOSED**; 기존 D-002는 그대로 **ACCEPTED**.
+
+2026-12-02 [KV 안전 변이 구현·독립 검토](../spikes/sp-04/gate-worker/evidence/kv-mutation-local-001/summary.md): [PR #47](https://github.com/kjs83036/codygallery/pull/47)에서 DO blocked+pending 예약→세대별 불변 KV 게시→DO 최종 공개·카탈로그 SHA 결속을 구현했다. 독립 QA가 재현한 기존 manifest 누락 삭제 실패/대기 중 공개/같은 세대 KV 재삽입의 3개 결함을 차단하고 로컬 Node 39 PASS·safe-shell 14 PASS. 진행 중 긴급 `202`는 공개 차단만 의미하고 물리 객체 삭제를 의미하지 않는다. **실제 Cloudflare 계정 KV Free 바인딩·원격 DO 런타임·카드/과금·전역 60초/이전 Pages 고유 URL/물리 삭제는 NOT_RUN**, 기존 80.469초/60초 FAIL 그대로. D-010 **PROPOSED** 유지.

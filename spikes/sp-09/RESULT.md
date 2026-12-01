@@ -67,3 +67,7 @@
 ## monotonic-floor-003 — 독립 로컬 재실행 (2026-12-01)
 
 - [신규 원시 증거](evidence/monotonic-floor-003/summary.md): 8명 동시 writer 1명 CAS 승자·floor 선행 게시·오류·역행·재생 차단을 **9/9 PASS**로 재확인. 원시 결론 `PARTIAL_PASS_PRIOR_GAP_REMAINS`; ledger·checkpoint·floor를 **모두 공동 롤백하면 기존 `GAP_CONFIRMED`가 재현 가능한 구조**이다. 독립 오프호스트 영구 신뢰 anchor·실제 ACL/서명 키·복구·다중 호스트 CAS 및 공개 게이트 실증은 `NOT_RUN`, 원격 전송 `BLOCKED_TOOL_SAFETY` 유지.
+
+## sqlite-floor-local-001 — 실제 SQLite 파일·프로세스 간 단조 floor (2026-12-01~02 KST)
+
+- [검증 증거](evidence/sqlite-floor-local-001/summary.md): [PR #45](https://github.com/kjs83036/codygallery/pull/45) CI 통과·main 병합. 로컬 분리 폴더의 제한 ACL SQLite 기존 파일에 `BEGIN IMMEDIATE`·FULL 동기화·연결 SHA 히스토리 적용; 재시작/6개 독립 프로세스 writer 동시 CAS **성공 1·충돌 5**, 손상/권한 실패 시 공개 거부, 신규 **12 PASS·1 SKIP·8 subtests**. **원장·체크포인트·SQLite floor 전부 과거 파일로 공동 롤백하면 구 상태 허용 GAP_CONFIRMED 유지**. 외부 불변 저장소와 키·실운영 다른 호스트/복구는 **NOT_RUN**, 이전 원격 전송 `BLOCKED_TOOL_SAFETY`; SP-09 `IN_PROGRESS`.
