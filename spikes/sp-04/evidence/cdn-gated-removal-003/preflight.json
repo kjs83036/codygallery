@@ -1,0 +1,14 @@
+{
+  "project": "codygallery-sp04-1201safe",
+  "operation": "READ_ONLY_ISOLATED_REMOVAL_PREFLIGHT",
+  "old_id": "b282299b-c271-41fc-957c-711d96676a35",
+  "protected_current_id": "fd8635c6-fb8b-4b0c-bb2d-ff401c7029c7",
+  "status": "PASS_PRECHECK_ONLY",
+  "blockers": [],
+  "deletion_executed": false,
+  "deletion_approved": false,
+  "existing_evidence_project_touched": false,
+  "observed_utc": "2026-12-01T04:33:22.612697+00:00",
+  "preview_count": 0,
+  "production_count": 2
+}

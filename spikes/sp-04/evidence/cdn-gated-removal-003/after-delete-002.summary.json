@@ -1,0 +1,8 @@
+{
+  "project": "codygallery-sp04-1201safe",
+  "phase": "old_deleted",
+  "total": 60,
+  "passed": 46,
+  "status": "FAIL",
+  "scope": "disposable Cloudflare Pages project fixture only; live HTTP GET"
+}

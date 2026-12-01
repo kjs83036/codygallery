@@ -140,6 +140,7 @@ def run(inventory_file: Path, output: Path, *, phase: str, repeats: int = 5) -> 
                     "cf_cache_status": headers.get("cf-cache-status", ""),
                     "cache_control": headers.get("cache-control", ""),
                     "age": headers.get("age", ""),
+                    "cf_ray": headers.get("cf-ray", ""),
                     "x_robots_tag": headers.get("x-robots-tag", ""),
                     "elapsed_ms": response["duration_ms"],
                     "pass": passed, "note": note, "error": response["error"]})

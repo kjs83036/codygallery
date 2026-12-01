@@ -42,3 +42,9 @@ SP-03 통합 실험에서 DB 변경 → 긴급 차단 → 이전 공개 HTTP `50
 - 기존 배포 읽기 전용: 실제 Cloudflare 인증/관리 작업이나 캐시 삭제는 **실행하지 않았다**. `Wrangler whoami` 확인 결과 **NOT_CONNECTED**, Edge Cloudflare 관리 접근 연결 미확인 → 신규 격리 Pages 프로젝트에 대한 실제 생성·배포·제거는 **BLOCKED_AUTH**. 기존 `codygallery-sp01` 프로젝트는 무변경.
 - 독립 프로젝트용 V1 노출/V2 안전 합성 정적 fixture와 [CDN 조회 전용 검증기](cdn_gate_probe.py)를 준비했다. 인벤토리·marker·status·경로 보호 로컬 **26/26 PASS**([JUnit](evidence/remote-history-001/test-results.xml)); 실제 Cloudflare 새 프로젝트 HTTP 단계는 **NOT_RUN**. 상세 [리허설 절차와 안전 경계](CDN_RUNBOOK.md).
 - **SP-04 전체 IN_PROGRESS.** 현재 확인한 것은 04-C의 구배포 URL 우회 위험이지 04-A~F 성공이 아니다. 외부 삭제를 보장하거나 `t_verified`를 산출하지 않았으며 실제 삭제 성공 판정은 보류한다.
+
+## cdn-gated-removal-003 — 신규 격리 프로젝트 삭제·전파 시간 검증 (2026-12-01 KST)
+
+- [원시 자료·시각·사전 게이트](evidence/cdn-gated-removal-003/summary.md): 이번에 만든 별도 무료 Pages `codygallery-sp04-1201safe`에서 V1→안전 V2 실제 배포. V1 고유 URL 최초 TLS 준비 실패 **20/40** 두 차례, V2 발표 후 기본/V1/V2 네 경로×5회 **60/60 PASS**. 정확한 대상·Preview 0건·원격 본문을 확인하는 읽기 전용 사전 게이트 **PASS_PRECHECK_ONLY**, 단위 9 PASS.
+- 일반 Wrangler 삭제(사용자 확인, `--force` 없음)로 *이번에 만든* V1 UUID만 제거, 공급자 목록에서 V2만 잔존. 비대화형 첫 명령은 종료 코드 0임에도 실제 삭제되지 않아 FAIL 기록을 보존. 삭제 확정 `t0` 이후 원격 이전 URL 200이 재관측됐고 002/003 각 **46/60**, 이후 004/005 각 **60/60 PASS**(구 URL 404·안전 V2 200). 최초 전체 안전 `t_verified - t0` **80.469초**여서 **제안 max 60초 게이트 FAIL**. 경로별 HIT/MISS 미확정, 005 관측 CF-Ray **ICN 60건**.
+- 이번 격리 배포에서의 **최종 과거 URL 제거 및 V2 유지 부분 PASS**는 기존 증거용 `codygallery-sp10-20261130a`의 `aliases:null`/고유 URL 제거 차단을 해소하지 않는다. 기존 증거 프로젝트·배포는 무변경, 신설 격리 프로젝트는 V2만 보존. 타 PoP·CDN 전역·삭제 경합·서비스 워커·운영 이미지 경로 및 정확한 60초 내 차단은 미완료. SP-04 전체 **IN_PROGRESS**, P1 공개 게이트 계속 보류.
