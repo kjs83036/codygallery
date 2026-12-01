@@ -1,0 +1,10 @@
+# SP-04 신규 무료 Workers + Durable Object 안전 게이트 실제 원격 실증 (2026-12-01)
+
+- 독립 생성한 Worker `cg-sp04-do-gate-1201`에 SQLite-backed `SafetyLedger` Durable Object를 배포했다. Wrangler 4.169.1, JavaScript 빌드 dry-run PASS 및 원격 생성 `Current Version ID=2600958f-6d21-4ec8-915d-278160b04744`. `preview_urls:false`, `workers_dev:true`. 기존 Pages 배포를 지우거나 변경하지 않았으며 실험 Worker에 합성 문자열만 공개했다.
+- [`live-001/result.json`](live-001/result.json) 최초 원시 실행 **FAIL**: 초기 안전 원장 없음 503 **20/20**, V1 synthetic 공개 200 **20/20**, 차단 전환 후 503 **20/20 PASS**; 차단 20회 확인까지 `t_verified-t0=12.410초`. V2는 실제 HTTP 200·안전 상태였지만 `catalog.json`에 존재하지 않는 표시 marker까지 요구하는 검사기 버그로 **15/20 FAIL**. 실패 원본을 보존했다.
+- [`live-002/result.json`](live-002/result.json) **FAIL**: 수정된 V2 초기 본문 SHA **20/20 PASS** 후 Wrangler secret 교체 직후 첫 control POST **403**. 정확한 발생 원인은 별도 확정되지 않았으며, 인증 버전 전파 지연 가능성에 대비해 첫 변경 요청의 403만 제한 재시도하도록 보강했다. 이 실행에서 외부 안전 상태를 변경하지 않았다.
+- [`live-003/result.json`](live-003/result.json) 최종 **6/6 PASS**: 기존 안전 V2(세대 3) 20/20 정확 본문, 차단 20/20 `503 maintenance`, 안전 V2 복구 20/20 정확 본문, stale `generation=3` 변경과 최신 `generation=5`에서 과거 V1 활성화 각각 `409`, 거부 후 V2 재조회 20/20. 새 차단 시작 `t0`에서 전 경로 20회 확인 **`t_verified-t0 = 11.906초`**. 종료 시 **세대 5 안전 V2** 유지, 제어 토큰은 파일에 저장하지 않았으며 실행 프로세스 종료로 더는 사용하지 않는다.
+- [`readonly-local-001/result.json`](readonly-local-001/result.json)과 [`readonly-local-002/result.json`](readonly-local-002/result.json)은 별도 원격 HTTPS 읽기 전용 검증으로 각각 **20/20 PASS**. 002에는 query nonce/일반 조회를 혼용했고 `CF-Ray` LAX를 기록했다. 003의 관측 `CF-Ray`는 LAX/SEA/SJC 합계 80건이지만 **동일 실행 PC에서 발생한 요청**으로 독립된 물리 PoP 전체 60초 내 차단을 증명하지 않는다.
+- 로컬 [정책 Node 테스트](../tests/policy.test.mjs) **5 PASS**, [원격 검증 Python 테스트](../tests/test_cloud_rehearsal.py) **5 PASS**. 실험 중에는 token 값·해시·실서비스 계정 토큰을 원시 증거/로그에 남기지 않았다.
+
+**판정:** 신규 독립 Worker의 요청별 안전 상태·단조 세대·fail-closed·롤백 거부·단일 실험 관측 경로 **부분 PASS**. 기존 정적 Pages 구 고유 주소 삭제의 `80.469초` 제안 **60초 FAIL**, 기존 증거 Pages의 `aliases:null` 삭제 `BLOCKED`, 본격 백업·동적 카탈로그·실제 사용 데이터·정식 CI 승인형 배포·독립 오프호스트 floor·실제 독립 PoP의 차단 시점 **NOT_RUN**. Cloudflare Workers 무료 사용량 한도, 변경 시 토큰 재발급, 예외 운영 권한은 실제 제품 게이트로 별도 검증해야 한다.

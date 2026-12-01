@@ -1,0 +1,53 @@
+{
+  "started_at_utc": "2026-12-01T05:29:38.033902+00:00",
+  "completed_at_utc": "2026-12-01T05:29:38.977374+00:00",
+  "scope": "SP-10 전용 Pages 공개 canonical 단발성 읽기 전용 HTTP/SHA 감지",
+  "canonical_url": "https://codygallery-sp10-20261130a.pages.dev/",
+  "expected_sha256": "1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd",
+  "fixture_sha256": "1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd",
+  "github_run_id": null,
+  "github_sha": null,
+  "runner_os": null,
+  "workers": [
+    {
+      "process": 1,
+      "pid": 4488,
+      "samples": 2
+    },
+    {
+      "process": 2,
+      "pid": 20360,
+      "samples": 1
+    }
+  ],
+  "https_probes": 3,
+  "journal_entries": 0,
+  "checks": [
+    {
+      "case": "pinned_fixture_digest",
+      "pass": true
+    },
+    {
+      "case": "independent_process_restart",
+      "pass": true
+    },
+    {
+      "case": "three_actual_https_checks",
+      "pass": true
+    },
+    {
+      "case": "all_200_and_expected_body_digest",
+      "pass": true
+    },
+    {
+      "case": "healthy_needs_no_alert",
+      "pass": true
+    }
+  ],
+  "failures": [],
+  "actual_cloud_app_off": "NOT_RUN",
+  "actual_discord_delivery": "NOT_RUN",
+  "continuous_scheduler": "NOT_RUN",
+  "off_host_journal": "NOT_RUN",
+  "status": "PASS"
+}

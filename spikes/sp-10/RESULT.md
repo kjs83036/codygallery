@@ -113,3 +113,8 @@
 
 - [원격 요청·모의 알림 원시 증거](evidence/ops-external-durable-002/summary.md): 별도 Python 프로세스 **8개**, SP-10 기존 합성 Pages HTTPS **11회** 읽기 전용 조회(현재 200/정확 SHA, 없는 alias 404), 100ms 설정 반복 점검 시작 간격 실제 **234.216ms** 관찰. 기대 digest를 합성 변경해 장애·복구·재발을 만들고 SQLite 원장의 중복 억제·재시작·모의 ACK **12/12 PASS**, 감사 **16건**, 관련 회귀 **15 PASS**.
 - 기존 클라우드 앱을 실제 종료하지 않았으며 `body_mismatch`는 **합성 기대 digest 오류**이고 `delivery_succeeded`는 실제 Discord 메시지가 아닌 **로컬 모의 ACK**다. 실제 전체 클라우드 OFF, Discord 전달/수신/실패, 상시 외부 스케줄러, 오프호스트 원장 **NOT_RUN**. 10-D 실제 외부 감지 경로 **부분 PASS**, SP-10 전체 `IN_PROGRESS`, D-009 관리자 위험 수용 `ACCEPTED_RISK` 및 공급자 직접 우회 `FAIL`은 유지.
+
+## ops-github-runner-local-001 — 독립 Ubuntu 감지 실행 준비 (2026-12-01)
+
+- [로컬 HTTP 원시 증거](evidence/ops-github-runner-local-001/summary.md): 실제 기존 Pages canonical HTTPS **3/3 HTTP 200·정확 SHA**, 서로 다른 Python 프로세스 2개, 원시 SQLite 감사 기록 0건(정상 요청에서는 알림 불필요), 스모크 **5/5 PASS**, 관련 회귀 21 PASS. Ubuntu 별도 Runner의 [읽기 전용 수동 workflow](../../.github/workflows/sp10-external-monitor-readonly.yml)를 신규 작성해 원격 오류 시에도 artifact 보존하도록 준비했다.
+- 이것은 외부 감지 경로의 가용성·무결성 부분 실증이다. 실제 GitHub Runner 실행(병합 이전), 독립 상시 스케줄러, 운영 전체 앱 OFF, Discord 실제 발송/수신·영구 외부 원장은 **NOT_RUN**. 기존 D-009의 관리자 직접 쓰기 위험 수용과 우회 **FAIL**은 유지한다.

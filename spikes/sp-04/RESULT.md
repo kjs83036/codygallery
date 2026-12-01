@@ -58,3 +58,9 @@ SP-03 통합 실험에서 DB 변경 → 긴급 차단 → 이전 공개 HTTP `50
 
 - [원시 SEA 60건과 실행 요약](evidence/cdn-other-vantage-002/summary.md): [GitHub #46578814402](https://github.com/kjs83036/codygallery/actions/runs/46578814402) `completed/success`, `main` `b45fdf5`. CF-Ray **SEA 60건**, canonical 20/20·최신 V2 고유 주소 20/20 안전 원문 SHA/바이트 일치, 기존 V1 고유 URL 20/20 HTTP 404로 **60/60 PASS**. 기존 서울 ICN 60/60 PASS와 독립된 공급자 경로 실증.
 - MSP 첫 20/60 실패는 LF/CRLF 검증기 오차로 기록 유지, 이를 새로운 재실행 성공으로 소급하지 않는다. 실제 삭제 최초 전체 검증 **80.469초**이므로 max 60초 조건 **FAIL 유지**, 전역 모든 PoP·캐시 HIT/MISS·운영 이미지 경로·서비스 워커·기존 보존 Pages `aliases:null` 제거는 **NOT_RUN/BLOCKED**.
+
+## do-gate-live-001~003 — 별도 무료 Workers + 강한 일관성 상태의 공개 차단 (2026-12-01)
+
+- [구조·원시 실패·최종 결과](gate-worker/evidence/summary.md): 신규 합성 `cg-sp04-do-gate-1201` Worker와 SQLite Durable Object를 생성하고 요청별 상태 확인·`no-store`·초기 floor 없음 `503`·CAS 안전 세대를 구현했다. 001에서 안전 차단까지 **20/20·12.410초 PASS**했으나 v2 카탈로그 marker 오판으로 **15/20 FAIL**; 002에서는 secret 교체 직후 `403`으로 **FAIL** 기록을 유지.
+- 003의 **6/6 PASS**: 기존 v2 20/20, 차단 `503` **20/20**, v2 재개 **20/20**, stale 세대 요청·현 세대에서 v1 rollback 각각 **409 거부**, 재점검 v2 **20/20**. `t_verified-t0` **11.906초**는 한 테스트 호출자의 네 경로×5회 검사 완료 시점이다. 이어 읽기 전용 원격 `generation=5` 검사도 **20/20 PASS**. Node 정책·Python 로직 테스트 각각 5 PASS.
+- 신규 Worker는 기존 Pages와 다른 **실험용 공개 경로**다. 과거 정적 Pages 배포의 삭제 `t_verified-t0=80.469초`라는 **60초 기준 FAIL**을 재판정하지 않는다. 모든 PoP/브라우저/고유 버전 주소, Worker/DO 저장소 공동 rollback과 외부 신뢰 anchor, 실제 제품/이미지 저장소·운영 승인형 배포/Discord는 **NOT_RUN/BLOCKED**. SP-04 전체 **IN_PROGRESS**.

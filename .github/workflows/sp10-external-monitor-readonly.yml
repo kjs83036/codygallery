@@ -1,0 +1,33 @@
+name: SP10 독립 Runner 외부 HTTPS 모니터 읽기 검증
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  external-probe:
+    name: 별도 Ubuntu Runner의 합성 Pages canonical 무결성 검사
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 저장소에 고정된 합성 Pages canonical 읽기 전용 3회 감지
+        run: |
+          python spikes/sp-10/run_external_runner_smoke.py \
+            --output sp10-external-monitor-readonly
+      - name: HTTPS 원시 결과와 모의 SQLite 감사 이력 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sp10-external-monitor-readonly-${{ github.run_id }}-${{ github.run_attempt }}
+          path: sp10-external-monitor-readonly/
+          if-no-files-found: error
+          retention-days: 7

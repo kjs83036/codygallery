@@ -5,6 +5,7 @@
 - [추가 격리 삭제·전파 계측](evidence/cdn-gated-removal-003/summary.md): 신규 소유 Pages 프로젝트에서 V1→V2 원격 바이트 **60/60**, 사전 신원·Preview 0건 확인 후 V1만 일반 삭제. 즉시 잔존 후 최종 404 **60/60 두 번 PASS**, 하지만 최초 전 경로 안전 확인까지 **80.469초**로 제안된 max 60초 게이트 **FAIL**. 기존 증거용 Pages 배포는 보존했고 과거 `aliases:null` 삭제 차단은 유지한다.
 - [별도 GitHub Runner 원시 실패 분석](evidence/cdn-other-vantage-001/summary.md): MSP 노드에서 과거 URL 20/20 404, 최신 HTTP 200 본문 40건은 Windows 업로드 CRLF와 정확 SHA 일치했지만 Ubuntu checkout LF 기대값으로 `20/60 FAIL`을 기록했다. 원시 실패는 보존하고 GitHub workflow의 기대 바이트만 명시적으로 보정했다.
 - [수정 후 별도 GitHub Runner 실측](evidence/cdn-other-vantage-002/summary.md): GitHub #46578814402에서 CF-Ray SEA 60/60, 과거 고유 URL 20/20 404 및 최신 V2 40/40 정확 바이트 **60/60 PASS**. 이 실측은 max 60초 삭제 기준 FAIL이나 보존된 SP-10 증거용 별칭 미확정 경계를 바꾸지 않는다.
+- [신규 Worker + Durable Object 공개 게이트 후보](gate-worker/README.md): 기존 Pages를 변경하지 않고 새 무료 합성 Worker를 배포해 매 요청 강한 일관성 상태를 확인. 초기 원장 없음 503, V1 차단과 V2 복구·오래된 세대 거부를 원격 검증했다. [최종 원시 003](gate-worker/evidence/live-003/result.json)은 **6/6 PASS**, 20회 503 전체 차단 확인까지 **11.906초**. 최초 검증기 오판·토큰 교체 직후 403 실패는 그대로 보존하며, 글로벌 60초 SLA·운영 자료·과거 Pages URL 차단은 미검증이다.
 - 긴급 차단 목록에 있는 URL이 현재 catalog에 있거나 안전 기록이 없거나 손상되면 신규 로컬 HTTP 조회에 `503 maintenance`를 반환한다. 발행기가 중단돼도 점검 상태를 유지하고 안전한 신규 스냅샷 후 정상화한다.
 
 ## 로컬 실행
