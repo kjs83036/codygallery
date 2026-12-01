@@ -109,9 +109,9 @@ def test_changed_source_fixture_blocks_remote_network_before_execution(tmp_path)
     assert result["https_probes"] == 0
 
 
-def test_workflow_only_manual_main_readonly_with_unconditional_raw_artifact():
+def test_workflow_manual_and_scheduled_main_readonly_with_unconditional_raw_artifact():
     source = WORKFLOW.read_text(encoding="utf-8")
-    assert "on:\n  workflow_dispatch:\n" in source
+    assert "on:\n  workflow_dispatch:\n  schedule:\n    - cron: \"7,37 * * * *\"\n" in source
     assert "    if: github.ref == 'refs/heads/main'" in source
     assert "runs-on: ubuntu-latest" in source
     assert "permissions:\n  contents: read" in source
@@ -122,6 +122,6 @@ def test_workflow_only_manual_main_readonly_with_unconditional_raw_artifact():
     assert "if-no-files-found: error" in source
     for forbidden in (
         "secrets.", "environment:", "contents: write", "id-token: write",
-        "  push:", "  schedule:", "wrangler", "discord", "curl -x", "git push",
+        "  push:", "wrangler", "discord", "curl -x", "git push",
     ):
         assert forbidden not in source.lower()

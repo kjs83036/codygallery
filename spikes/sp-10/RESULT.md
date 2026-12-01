@@ -123,3 +123,9 @@
 
 - [GitHub Actions #46585884442](https://github.com/kjs83036/codygallery/actions/runs/46585884442)는 `main` `d69dffe`에서 두 Python 프로세스의 원격 합성 Pages canonical **3/3 HTTP 200·정확 SHA**를 확인해 **5/5 PASS**, 작업 `completed/success`. [원시 결과·요약](evidence/ops-github-runner-remote-001/summary.md)에 Linux Runner 감사 내역 **0건**(정상 상태)과 요청 CSV를 보존했다.
 - 독립 실행기 실행 가능성은 **부분 PASS**. 실제 전체 앱 강제 OFF·복귀, Discord 알림 발송/수신·중복/실패, 지속 외부 스케줄과 오프호스트 SQLite 지속성은 **NOT_RUN**. SP-10 전체 `IN_PROGRESS`, D-009의 `ACCEPTED_RISK`/`NOT_REQUIRED`와 기존 공급자 우회 기술적 `FAIL` 유지.
+
+## ops-scheduled-runner-001 — 독립 Ubuntu 반복 감지 예약 구성 (2026-12-01)
+
+- 기존 [읽기 전용 외부 모니터 워크플로](../../.github/workflows/sp10-external-monitor-readonly.yml)에 GitHub Actions `schedule`을 추가했다. 매시 **7분·37분**의 GitHub 예약 실행과 기존 `workflow_dispatch`를 병행하며, 보호 `main` 전용·`contents: read`·배포/Discord 쓰기 권한 없음·실패 시 원시 artifact 보관을 유지한다.
+- 로컬 [워크플로 계약·실행기 회귀](tests/test_external_runner_smoke.py) **6/6 PASS**, 관련 [정책 회귀](tests/test_decision_consistency.py) 및 [필수 CI 계약](tests/test_ci_workflow_policy.py) **12/12 PASS**, SP-10 전체 **159/159 PASS**(Django·psycopg가 있는 기존 가상환경). 최초 다른 가상환경의 의존성 누락으로 발생한 5개 실패는 올바른 의존성 환경에서 재검증했다. [독립 프로세스 사전 HTTP 증거](evidence/ops-scheduled-runner-001/summary.md)는 실제 HTTPS **3/3**, 검사 **5/5 PASS**다. 예약 이벤트가 실제 GitHub Runner를 시작했는지는 실행 기록으로 별도 판정한다.
+- 이 설정은 합성 Pages URL 한 곳을 반복 조회하는 **예약 감지**다. GitHub 예약 실행의 지연/누락, 실행 간 SQLite 감사 이력 초기화, 외부 알림 전송 부재로 **연속 감시·중복 억제·장애 즉시 알림 SLA는 미충족**이다. 클라우드 앱 전체 OFF·복구 및 Discord 실제 전달·수신·중복은 **NOT_RUN**, SP-10 전체 `IN_PROGRESS` 유지.
