@@ -25,3 +25,8 @@
 - [Discord OAuth 프로토콜 모듈](discord_provider.py) 및 [계약 회귀](tests/test_discord_provider.py) 추가. 공식 `/api/oauth2/token` 코드 교환, `/api/v10/users/@me` 식별, `/api/v10/users/@me/guilds/{id}/member` 서버 가입 조회를 구현했다. 최소 `identify guilds.members.read`만 요청한다. 외부 HTTP를 보내지 않는 mock 회귀 **15/15 PASS**, 기존 SP-05 합성 전체 pytest **30 PASS / 76 subtests**.
 - 고정 Discord HTTPS·TLS 검증, 리다이렉트·응답 과대·변조·401/403/429/5xx 차단, 탈퇴 404와 토큰 비노출 계약을 검증했다. [필수 CI](../../.github/workflows/sp10-synthetic-ci.yml)에 공급자 단위 테스트를 추가했다([PR #42](https://github.com/kjs83036/codygallery/pull/42)).
 - **NOT_RUN:** 실제 OAuth 앱/계정·소속 서버 가입/탈퇴·사용자 동의 화면, Django 상태/PKCE/iss 세션 결속과 callback, 작품/신고/소유권 DB, 고정 공개 HTTPS 및 전체 제품 E2E. 공급자 단독 코드를 실제 인증 성공으로 오인하지 않는다. 사용자 최종 E2E는 별도. SP-05 `IN_PROGRESS` 유지.
+
+## django-oauth-local-001 — Django 미들웨어·Discord 모의 콜백 통합 계약 (2026-12-01~02 KST)
+
+- [증거](evidence/django-oauth-local-001/summary.md): [PR #46](https://github.com/kjs83036/codygallery/pull/46) CI 성공·main 병합. 안전 HTTPS/Host·state+PKCE S256·Discord issuer·5분 한 번 쓰는 원자 nonce·서버 DB 세션/CSRF·30분 idle/로그아웃, 매 등록·수정 POST의 길드 가입 확인과 제한 정책 fail-closed를 구현했다. 실제 **Django SessionMiddleware/CsrfViewMiddleware+임시 SQLite Client** 및 외부 Discord 모의 전송에서 **SP-05 54 PASS·122 subtests**, 별도 Client 통합 8조건 PASS.
+- 실제 Discord 앱/사용자 동의·가입/탈퇴, 서비스 코드 URLConf·제품 DB/작품·신고·소유권, 안정 HTTPS origin·공유 영속 원자 nonce·사용자 최종 E2E는 **NOT_RUN**. 실제 개인정보/운영 인증 값 미사용, SP-05 전체 `IN_PROGRESS`.

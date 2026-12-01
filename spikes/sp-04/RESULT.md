@@ -103,3 +103,8 @@ SP-03 통합 실험에서 DB 변경 → 긴급 차단 → 이전 공개 HTTP `50
 - [PR #41](https://github.com/kjs83036/codygallery/pull/41) 병합: 기존 R2 미디어 읽기 계약과 DO 세대/이미지 해시 검증을 재사용하여 Workers KV Free의 `getWithMetadata`도 연결 가능하도록 변경했다. 실제 `127.0.0.1` HTTP·삭제/차단/경합 및 KV 오류 503·삭제 404를 포함한 Worker Node **23/23 PASS**, 안전 shell **14/14 PASS**. Free KV namespace 생성·실제 배포·이미지 업로드·제품 브라우저 E2E는 **NOT_RUN**.
 - 공식 [KV Free 가격/초과 오류](https://developers.cloudflare.com/kv/platform/pricing/)와 [KV Free 한도](https://developers.cloudflare.com/kv/platform/limits/), [최대 60초 이상 오래된 읽기](https://developers.cloudflare.com/kv/concepts/how-kv-works/)를 확인했다. **우선 후보**이지만 쓰기/삭제와 DO 세대 선행 원자 갱신, 실제 계정의 무과금 개설 여부·과금 경계·글로벌 동시 차단 검증 전에는 최종 저장소 **PROPOSED**. [D-010](../../docs/DECISIONS.md).
 - 기존 Pages 고유 URL의 첫 전체 제거 확인은 t0+80.469초로 **제안 60초 기준 FAIL**. 이 시각은 실제 노출 종료 확정 시각이 아니다. 구 URL은 별도의 도메인·배포 이력 경로로 Worker 게이트를 우회할 수 있으므로 실제 삭제·이전 자산 완전 차단·동일 t0 복수 PoP 시험은 **NOT_RUN**, SP-04 전체 `IN_PROGRESS` 유지. D-002에 따라 R2 활성화 금지.
+
+### kv-mutation-local-001 — 무료 KV 이미지 등록·교체·긴급 차단의 안전 세대 계약
+
+- [로컬·독립 QA 증거](gate-worker/evidence/kv-mutation-local-001/summary.md): [PR #47](https://github.com/kjs83036/codygallery/pull/47) CI 성공·main 병합. DO에 blocked+pending 세대를 먼저 원자 기록하고 KV 세대별 이미지/카탈로그를 쓴 뒤 검증된 최신 DO 상태·카탈로그 SHA와 결속하여 게시한다. 기존 카드 누락·대기 중 공개·같은 세대 KV 조작에 의한 삭제 카드 재노출 **3개 결함을 독립 재현·수정 후 재검증**, 모든 의심 응답 503. 긴급 차단은 진행 중인 writer의 게시를 409로 거부하고 `202 emergency_blocked`로 **공개 차단만 기록**, 실제 객체 물리 삭제 성공으로 표시하지 않는다.
+- Node Worker **39 PASS**, safe-shell **14 PASS**; 실제 Cloudflare KV Free namespace 바인딩/DO 런타임·일일 용량 및 무료 청구 경계, pending 복구·GC, 동일 t0 다지역 60초/과거 Pages 배포 고유 URL·제품 브라우저는 **NOT_RUN**. 기존 `80.469초/60초 FAIL`, D-010 `PROPOSED`, R2 `BLOCKED_ACCOUNT_SUBSCRIPTION` 유지. SP-04 전체 `IN_PROGRESS`.

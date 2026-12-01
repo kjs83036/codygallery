@@ -169,3 +169,12 @@
 ## signed-rollback-local-004 — 격리 안전 원장·스키마 롤백 재검증 (2026-12-01)
 
 - [신규 원시 증거](evidence/signed-rollback-local-004/summary.md): 일회용 PostgreSQL17·로컬 HTTP·서명 원장 및 스키마 2↔3 통합 회귀 **26/26 PASS**, 컨테이너 삭제 확인. 실제 운영 DB·Cloudflare 고유 URL의 롤백·영구 원장 **NOT_RUN**. 기존 [003](evidence/signed-rollback-local-003/summary.md)의 실험 결과를 대체하지 않고 독립 재현으로 보존한다.
+
+## discord-auto-state-guard-001 — GitHub 캐시 원장 유실 안전 차단 (2026-12-01~02 KST)
+
+- [원격 원시 증거](evidence/discord-auto-state-guard-001/summary.md): [PR #44](https://github.com/kjs83036/codygallery/pull/44) CI 통과·main 병합. GitHub cache에 이전 유효 SQLite가 없거나 손상되면 새 원장을 자동 생성하지 않고 **점검·Discord 발송 전에 중단**한다. [원격 수동 #46671118809](https://github.com/kjs83036/codygallery/actions/runs/46671118809)에서 이전 원장 복원 및 무결성 확인, 합성 HTTPS 200/200·불필요한 전송 0·다음 캐시 저장 **PASS**, 로컬 관련 17 PASS. cache 자체가 지워지면 자동 복구되지 않으며 GitHub `schedule` 실제 발화는 **NOT_OBSERVED**.
+
+## host-dispatch-001 — Windows 예약 백업 GitHub 감시 실제 자동 발화 (2026-12-02 KST)
+
+- [원시·스케줄러 증거](evidence/host-dispatch-001/summary.md): [PR #48](https://github.com/kjs83036/codygallery/pull/48) CI 성공·main 병합. 기존 Windows 30분 읽기 전용 감시는 보존하고 새 `Codygallery-SP10-GitHub-Discord-Dispatch` 작업을 현 사용자로 등록. `Start-ScheduledTask` 직접 발화·[GitHub #46674790073](https://github.com/kjs83036/codygallery/actions/runs/46674790073) success 및 **00:05:05 KST 실제 자동 예약 실행**·[GitHub #46674937225](https://github.com/kjs83036/codygallery/actions/runs/46674937225) success, 양쪽 cache 유효·HTTPS 200/200·Discord 미전송 확인. Windows 두 실행의 LastTaskResult 0·작업 누락 0. webhook Secret은 GitHub에만 저장, 로컬 PC는 gh 키링으로 GitHub `workflow_dispatch` 이벤트만 호출한다.
+- **한계:** GitHub 자체 이벤트 `schedule`은 여전히 **NOT_OBSERVED**. Windows 전원·계정/키링·네트워크 필요, 실제 Cloudflare/AWS 제품 전체 장애·자동 Discord 실장애 알림과 독립 영구 오프호스트 원장은 **NOT_RUN**. SP-10 전체 `IN_PROGRESS`; D-002 절대 0원, D-009 관리자 위험 수용 유지.
