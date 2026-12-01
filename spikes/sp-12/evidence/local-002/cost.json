@@ -1,0 +1,106 @@
+{
+  "run_at_utc": "2026-12-01T15:46:45.505643+00:00",
+  "source": "spikes/sp-12/evidence/local-002/browser.json",
+  "fixture_screenshot_bytes": 7657,
+  "scenarios": [
+    {
+      "works": 25,
+      "manual_per_day_assumption": 0,
+      "auto_jobs_per_seven_days": 25,
+      "avg_daily_capture_jobs": 3.571,
+      "avg_daily_png_bytes": 27346,
+      "avg_daily_png_mib": 0.026
+    },
+    {
+      "works": 25,
+      "manual_per_day_assumption": 5,
+      "auto_jobs_per_seven_days": 25,
+      "avg_daily_capture_jobs": 8.571,
+      "avg_daily_png_bytes": 65631,
+      "avg_daily_png_mib": 0.063
+    },
+    {
+      "works": 25,
+      "manual_per_day_assumption": 20,
+      "auto_jobs_per_seven_days": 25,
+      "avg_daily_capture_jobs": 23.571,
+      "avg_daily_png_bytes": 180486,
+      "avg_daily_png_mib": 0.172
+    },
+    {
+      "works": 25,
+      "manual_per_day_assumption": 100,
+      "auto_jobs_per_seven_days": 25,
+      "avg_daily_capture_jobs": 103.571,
+      "avg_daily_png_bytes": 793046,
+      "avg_daily_png_mib": 0.756
+    },
+    {
+      "works": 100,
+      "manual_per_day_assumption": 0,
+      "auto_jobs_per_seven_days": 100,
+      "avg_daily_capture_jobs": 14.286,
+      "avg_daily_png_bytes": 109386,
+      "avg_daily_png_mib": 0.104
+    },
+    {
+      "works": 100,
+      "manual_per_day_assumption": 5,
+      "auto_jobs_per_seven_days": 100,
+      "avg_daily_capture_jobs": 19.286,
+      "avg_daily_png_bytes": 147671,
+      "avg_daily_png_mib": 0.141
+    },
+    {
+      "works": 100,
+      "manual_per_day_assumption": 20,
+      "auto_jobs_per_seven_days": 100,
+      "avg_daily_capture_jobs": 34.286,
+      "avg_daily_png_bytes": 262526,
+      "avg_daily_png_mib": 0.25
+    },
+    {
+      "works": 100,
+      "manual_per_day_assumption": 100,
+      "auto_jobs_per_seven_days": 100,
+      "avg_daily_capture_jobs": 114.286,
+      "avg_daily_png_bytes": 875086,
+      "avg_daily_png_mib": 0.835
+    },
+    {
+      "works": 1000,
+      "manual_per_day_assumption": 0,
+      "auto_jobs_per_seven_days": 1000,
+      "avg_daily_capture_jobs": 142.857,
+      "avg_daily_png_bytes": 1093857,
+      "avg_daily_png_mib": 1.043
+    },
+    {
+      "works": 1000,
+      "manual_per_day_assumption": 5,
+      "auto_jobs_per_seven_days": 1000,
+      "avg_daily_capture_jobs": 147.857,
+      "avg_daily_png_bytes": 1132142,
+      "avg_daily_png_mib": 1.08
+    },
+    {
+      "works": 1000,
+      "manual_per_day_assumption": 20,
+      "auto_jobs_per_seven_days": 1000,
+      "avg_daily_capture_jobs": 162.857,
+      "avg_daily_png_bytes": 1246997,
+      "avg_daily_png_mib": 1.189
+    },
+    {
+      "works": 1000,
+      "manual_per_day_assumption": 100,
+      "auto_jobs_per_seven_days": 1000,
+      "avg_daily_capture_jobs": 242.857,
+      "avg_daily_png_bytes": 1859557,
+      "avg_daily_png_mib": 1.773
+    }
+  ],
+  "limits": "자동 대상 각 7일에 1회, 수동 요청량/일 0·5·20·100건 가정. 이미지 PNG 용량만 계산",
+  "not_included": "실제 사이트별 페이지 전송·브라우저 CPU/RAM·실패 재시도·저장 복제·CDN·로그·클라우드 금액/무료 한도",
+  "cost_gate": "NOT_RUN (실제 공급자 요금·실행 환경 미검증)"
+}

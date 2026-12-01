@@ -1,0 +1,139 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "case": "canary_positive_control",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "document_script_image_iframe_observed",
+      "pass": true,
+      "detail": [
+        "",
+        "frame",
+        "image.svg",
+        "script.js"
+      ]
+    },
+    {
+      "case": "subresource_canary_blocked",
+      "pass": true,
+      "detail": [
+        "blocked-fetch",
+        "blocked-frame",
+        "blocked-image"
+      ]
+    },
+    {
+      "case": "owned_screenshot_within_one_mib",
+      "pass": true,
+      "detail": 7657
+    },
+    {
+      "case": "redirect_to_owned_canary_blocked",
+      "pass": true,
+      "detail": {
+        "redirect_failed": true,
+        "blocked": [
+          {
+            "resource": "image",
+            "path": "blocked-image"
+          },
+          {
+            "resource": "fetch",
+            "path": "blocked-fetch"
+          },
+          {
+            "resource": "image",
+            "path": "blocked-frame"
+          },
+          {
+            "resource": "redirect",
+            "path": "blocked-redirect"
+          }
+        ],
+        "page_url": "http://127.0.0.1:3959/redirect"
+      }
+    },
+    {
+      "case": "slow_document_timeout",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "case": "oversized_png_rejected_by_candidate_limit",
+      "pass": true,
+      "detail": 2047835
+    },
+    {
+      "case": "capture_under_twenty_second_candidate",
+      "pass": true,
+      "detail": 2000.0
+    },
+    {
+      "case": "blocked_canary_received_no_browser_get",
+      "pass": true,
+      "detail": 1
+    }
+  ],
+  "passed": 9,
+  "total": 9,
+  "screenshot_bytes": 7657,
+  "screenshot_sha256": "24cd18ea44089d819fd4601204a920f8d69f48fab82c0fa87a697f9e02d6b6b0",
+  "oversized_png_bytes": 2047835,
+  "allowed_requests": [
+    {
+      "resource": "document",
+      "path": ""
+    },
+    {
+      "resource": "image",
+      "path": "image.svg"
+    },
+    {
+      "resource": "script",
+      "path": "script.js"
+    },
+    {
+      "resource": "document",
+      "path": "frame"
+    },
+    {
+      "resource": "document",
+      "path": "redirect"
+    },
+    {
+      "resource": "document",
+      "path": "slow"
+    },
+    {
+      "resource": "document",
+      "path": "large"
+    }
+  ],
+  "blocked_requests": [
+    {
+      "resource": "image",
+      "path": "blocked-image"
+    },
+    {
+      "resource": "fetch",
+      "path": "blocked-fetch"
+    },
+    {
+      "resource": "image",
+      "path": "blocked-frame"
+    },
+    {
+      "resource": "redirect",
+      "path": "blocked-redirect"
+    }
+  ],
+  "canary_total_get": 1,
+  "browser_flow_elapsed_ms": 2000.0,
+  "max_seconds_candidate": 20,
+  "max_image_bytes_candidate": 1048576,
+  "scope": "owned 127.0.0.1 HTTP fixtures, Playwright route abort only; no OS egress enforcement",
+  "run_at_utc": "2026-12-01T15:46:45.346695+00:00"
+}
