@@ -18,3 +18,5 @@
 SP-03 [outbox 통합 리허설](../sp-03/RESULT.md)에서 단일 코디네이터의 PG17 선점·임대 만료·token fencing·재시도·ACK 및 로컬 공개 검증 **28/28 PASS**를 추가했다. 이는 작업 예약 시스템의 실제 휴면/중단·다중 노드 운영 증거가 아니므로 **SP-02 IN_PROGRESS**를 유지한다.
 
 예약 작업 lease/중복 기동/작업 실패·재시도(02-B), 실제 휴면 중 스케줄 누락/회복(02-C), 알림·backoff(02-D), 동일 이미지/DB/이미지 스토리지 조합의 별도 Compose 이식(02-E)를 전용 합성 실험으로 검증한다. 기존 Neon 데이터에 쓰기·강제 장애를 일으키지 않는다.
+
+2026-12-02 [SP-03 process-recovery-001](../sp-03/evidence/process-recovery-001/summary.md): 실제 별도 소비자 ACK 직전 비정상 종료(73), lease 만료 전 거부, 만료 후 독립 프로세스 2개 경합 중 한 번 ACK·스냅샷 증가 0을 포함해 **32/32 PASS**, 일회용 DB 정리 확인. 가상 lease 시계이므로 02-B 일부 PASS이며 실제 예약/휴면·재시도 상한 및 이식은 NOT_RUN. 전체 IN_PROGRESS.

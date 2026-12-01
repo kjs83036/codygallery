@@ -19,3 +19,5 @@
 1. TBD-04/10의 HTTP와 HTTPS, 추적 파라미터, 해시, 비표준 포트/IDN·공인 IP, 경로/쿼리의 비교 정책을 결정 전용 표로 검토한다.
 2. 통제된 공개 테스트 서버에서 정상·로그인·redirect·404·429·TLS 오류·timeout을 SP-07 실격리 상태에서 계측한다.
 3. 합성 PostgreSQL에서 중복 동시 등록/수정과 정책 버전 변경 충돌을 확인한다. 기존 Neon과 운영 데이터에는 쓰지 않는다.
+
+2026-12-02 [mixed-identity-local-001](evidence/mixed-identity-local-001/summary.md): 원문 4종의 실제 정규화→동시 등록 20건에서 한 행·원본 이동 URL 보존, 기능 쿼리 순서/해시/HTTP(S) 6종 구분 보존을 추가해 격리 PG17 **15/15 PASS**, 정리 확인. 기존 임시 정책 유지. 차단키 삽입과 등록 동시 경합·운영 API·외부 연결·마이그레이션은 NOT_RUN, 전체 IN_PROGRESS.

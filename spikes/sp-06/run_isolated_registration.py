@@ -71,7 +71,11 @@ def run(output: Path) -> dict:
                 capture_output=True, timeout=10,
             )
             if ready.returncode == 0:
-                break
+                try:
+                    if execute("SELECT 1;") == "1":
+                        break
+                except RuntimeError:
+                    pass
             time.sleep(0.3)
         else:
             raise RuntimeError("postgres_not_ready")
@@ -191,6 +195,32 @@ def run(output: Path) -> dict:
               count("SELECT count(*) FROM legacy_urls;") == before == 4)
         check("06F_case_sensitive_paths_preserved",
               normalize_url(legacy[2]).identity_key != normalize_url(legacy[3]).identity_key)
+
+        # 서로 다른 원문 표기를 각 요청에서 정규화한 뒤 DB 유일성으로 연결한다.
+        variants = ["https://Example.invalid:443/concurrent", "HTTPS://example.invalid/concurrent",
+                    "https://EXAMPLE.invalid/concurrent", "https://example.invalid:443/concurrent"]
+        def register_variant(raw_url: str) -> str:
+            candidate = normalize_url(raw_url)
+            return execute("INSERT INTO works(identity_key,navigation_url,owner) VALUES ("
+                           + quote(candidate.identity_key) + "," + quote(candidate.navigation_url)
+                           + ",'student-variant') ON CONFLICT (identity_key) DO NOTHING RETURNING id;")
+        with ThreadPoolExecutor(max_workers=10) as pool:
+            inserted = list(pool.map(register_variant, variants * 5))
+        variant_key = normalize_url(variants[0]).identity_key
+        check("06E_20_mixed_normalized_variants_one_insert",
+              sum(bool(value) for value in inserted) == 1 and
+              count(f"SELECT count(*) FROM works WHERE identity_key={quote(variant_key)};") == 1)
+        stored = execute(f"SELECT navigation_url FROM works WHERE identity_key={quote(variant_key)};")
+        check("06E_mixed_variant_original_preserved", stored in variants)
+
+        distinct = ["https://example.invalid/distinct?x=1&y=2",
+                    "https://example.invalid/distinct?y=2&x=1",
+                    "https://example.invalid/distinct#one", "https://example.invalid/distinct#two",
+                    "http://example.invalid/distinct", "https://example.invalid/distinct"]
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            inserted = list(pool.map(register_variant, distinct))
+        check("06E_conservative_distinct_variants_not_collapsed", all(inserted) and
+              len(set(normalize_url(url).identity_key for url in distinct)) == len(distinct))
         report["status"] = "PASS" if all(item["pass"] for item in checks) else "FAIL"
     except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
         report["status"] = "FAIL"
