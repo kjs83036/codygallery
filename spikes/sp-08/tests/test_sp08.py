@@ -187,6 +187,26 @@ class CardTests(unittest.TestCase):
                 self.assertIn(message, markup)
                 self.assertNotIn('class="card"', markup)
 
+    def test_report_dialog_label_cannot_inject_html(self):
+        markup = card_html(Card('작품" onfocus="alert(1)', "https://example.invalid/", "A"))
+        parsed = AttributeCollector()
+        parsed.feed(markup)
+        button = next(attrs for tag, attrs in parsed.tags if tag == "button")
+        self.assertEqual(button["data-report-title"], '작품" onfocus="alert(1)')
+        self.assertEqual(button["aria-label"], '작품" onfocus="alert(1) 신고 안내')
+        self.assertEqual(button["aria-controls"], "info-dialog")
+        self.assertFalse(any(key.startswith("on") for key in button))
+
+    def test_dialog_has_label_description_and_native_close(self):
+        markup = page_html(fixtures())
+        parsed = AttributeCollector()
+        parsed.feed(markup)
+        dialog = next(attrs for tag, attrs in parsed.tags if tag == "dialog")
+        self.assertEqual(dialog["aria-labelledby"], "dialog-title")
+        self.assertEqual(dialog["aria-describedby"], "dialog-description")
+        self.assertIn('method="dialog"', markup)
+        self.assertIn('src="static/dialog.js"', markup)
+
 
 if __name__ == "__main__":
     unittest.main()

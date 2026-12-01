@@ -14,8 +14,9 @@ button{font:inherit;color:inherit;background:var(--surface);border:1px solid var
 main{max-width:1300px;margin:0 auto;padding:0 1rem 2rem}
 h1{font-size:1.5rem;margin:.5rem 0 1rem}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
-.card{min-width:0;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:.75rem}
-.card-link{display:block;height:100%}
+.card{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:.75rem}
+.card-link{display:block;flex:1}
+.report-button{align-self:flex-start;margin:0 .85rem .85rem;padding:.35rem .65rem;font-size:.85rem}
 .card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#a4bfd6}
 .card-body{padding:.85rem;min-width:0}
 .origin{font-size:.8rem;font-weight:700}
@@ -24,6 +25,10 @@ h1{font-size:1.5rem;margin:.5rem 0 1rem}
 .meta{font-size:.8rem;opacity:.85;overflow-wrap:anywhere;margin:.4rem 0 0}
 .status{border:1px solid var(--border);padding:1.2rem;border-radius:.6rem;background:var(--surface)}
 footer{padding:1rem;text-align:center;font-size:.8rem}
+dialog{width:min(31rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);overflow:auto;color:var(--fg);background:var(--surface);border:1px solid var(--border);border-radius:.8rem;padding:1.5rem;box-shadow:0 1rem 3rem #0004}
+dialog::backdrop{background:#0009}
+dialog h2{font-size:1.25rem;margin:0 0 .8rem}
+dialog p{overflow-wrap:anywhere;margin:0 0 1.2rem}
 @media(max-width:920px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){
   .cards{grid-template-columns:minmax(0,1fr)}
@@ -31,4 +36,5 @@ footer{padding:1rem;text-align:center;font-size:.8rem}
   .topbar .brand{grid-column:1;grid-row:1}
   .topbar #theme-toggle{grid-column:2;grid-row:1;white-space:nowrap}
   .topbar nav{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:nowrap;white-space:nowrap;gap:1rem}
+  .topbar #submit-info{grid-column:1/-1;grid-row:3;justify-self:start}
 }

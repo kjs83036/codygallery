@@ -163,6 +163,7 @@ const upsert = () => ({
   image_base64: Buffer.from(REPLACEMENT).toString("base64"),
 });
 const remove = () => ({expected_generation: 5, action: "delete", id: "card"});
+const collect = (generation = 6) => ({expected_generation: generation, action: "collect_pending"});
 
 test("인증된 KV 이미지 교체는 DO 선행 차단 → SHA 불변 키·세대별 카탈로그 → DO 재개 순서를 지킨다", async () => {
   const h = harness();
@@ -432,4 +433,91 @@ test("무료 저장 한계를 넘는 이미지·33번째 카드·누락된 KV �
   missing.env.PRIVATE_MEDIA = undefined;
   assert.equal((await missing.api("/__media", "POST", upsert())).status, 503);
   assert.equal(missing.storage.get("state").generation, 5);
+});
+
+test("실패한 게시의 신규 고아 KV 객체만 수거하고 이전 참조 및 공개 차단은 유지한다", async () => {
+  const h = harness();
+  const other = {...ITEM, id: "other", image: "/api/media/images/other.webp"};
+  setManifest(h, [ITEM, other]);
+  h.storage.failTransaction = 2;
+  assert.equal((await h.api("/__media", "POST", upsert())).status, 503);
+  const orphan = `images/g-7/${sha(REPLACEMENT)}.webp`;
+  assert.ok(h.kv.data.has(orphan));
+  assert.ok(h.kv.data.has("catalog/g-7.json"));
+  h.kv.stale.set(orphan, h.kv.data.get(orphan));
+
+  const result = await h.api("/__media", "POST", collect());
+  assert.equal(result.status, 202);
+  assert.equal((await result.json()).action, "pending_gc_delete_accepted");
+  assert.equal(h.kv.data.has(orphan), false);
+  assert.equal(h.kv.data.has("catalog/g-7.json"), false);
+  assert.ok(h.kv.data.has(`images/${ITEM.sha256}.webp`));
+  assert.ok(h.kv.data.has("catalog/g-5.json"));
+  assert.ok(h.storage.get("media_pending"));
+  assert.equal(h.storage.get("state").mode, "blocked");
+  assert.equal((await h.api("/api/media/images/card.webp")).status, 503);
+  assert.equal((await h.api("/api/media/catalog")).status, 503);
+  assert.equal((await h.api("/__control", "POST",
+    {expected_generation: 6, next_generation: 7, mode: "v2"})).status, 409);
+  const deletes = h.events.filter(event => event.startsWith("kv:delete:"));
+  assert.equal((await h.api("/__media", "POST", collect())).status, 202);
+  assert.deepEqual(h.events.filter(event => event.startsWith("kv:delete:")), deletes);
+});
+
+test("GC 오류는 재시도 가능하지만 진행 중 writer·중복 GC·오래된 세대를 수거하지 않는다", async () => {
+  const h = harness();
+  h.kv.pauseOnKey = "catalog/g-7.json";
+  h.kv.started = deferred();
+  h.kv.resume = deferred();
+  const writer = h.api("/__media", "POST", upsert());
+  await h.kv.started.promise;
+  assert.equal((await h.api("/__media", "POST", collect())).status, 409);
+  assert.equal(h.events.some(event => event.startsWith("kv:delete:")), false);
+  assert.equal((await h.api("/__media", "POST", remove())).status, 202);
+  h.kv.resume.release();
+  assert.equal((await writer).status, 409);
+  assert.equal((await h.api("/__media", "POST", collect())).status, 409);
+  assert.equal((await h.api("/__media", "POST", collect(7), "wrong-token")).status, 403);
+  h.kv.failDelete = true;
+  assert.equal((await h.api("/__media", "POST", collect(7))).status, 503);
+  h.kv.failDelete = false;
+  const started = deferred();
+  const resume = deferred();
+  const originalDelete = h.kv.delete.bind(h.kv);
+  h.kv.delete = async key => {
+    if (key === "catalog/g-7.json") {
+      started.release();
+      await resume.promise;
+    }
+    return originalDelete(key);
+  };
+  const gc = h.api("/__media", "POST", collect(7));
+  await started.promise;
+  assert.equal((await h.api("/__media", "POST", collect(7))).status, 409);
+  resume.release();
+  assert.equal((await gc).status, 202);
+  assert.equal(h.storage.get("media_emergency").id, "card");
+  assert.equal(h.storage.get("state").mode, "blocked");
+  assert.equal((await h.api("/api/media/catalog")).status, 503);
+});
+
+test("GC는 기존 pending 형식·손상 원장·정상 게시 세대를 삭제하지 않는다", async () => {
+  const legacy = harness();
+  legacy.storage.data.set("state", {generation: 6, barrier: 6, mode: "blocked"});
+  legacy.storage.data.set("media_pending", {blocked_generation: 6, publish_generation: 7});
+  assert.equal((await legacy.api("/__media", "POST", collect())).status, 503);
+  assert.equal(legacy.events.some(event => event.startsWith("kv:delete:")), false);
+
+  const corrupted = harness();
+  corrupted.kv.failPutKey = "catalog/g-7.json";
+  assert.equal((await corrupted.api("/__media", "POST", upsert())).status, 503);
+  corrupted.storage.data.set("media_catalog_sha256", "0".repeat(64));
+  assert.equal((await corrupted.api("/__media", "POST", collect())).status, 503);
+  assert.equal(corrupted.events.some(event => event.startsWith("kv:delete:")), false);
+
+  const published = harness();
+  assert.equal((await published.api("/__media", "POST", upsert())).status, 200);
+  assert.equal((await published.api("/__media", "POST", collect(7))).status, 409);
+  assert.equal((await published.api("/api/media/images/card.webp")).status, 200);
+  assert.ok(published.kv.data.has("catalog/g-7.json"));
 });

@@ -178,3 +178,8 @@
 
 - [원시·스케줄러 증거](evidence/host-dispatch-001/summary.md): [PR #48](https://github.com/kjs83036/codygallery/pull/48) CI 성공·main 병합. 기존 Windows 30분 읽기 전용 감시는 보존하고 새 `Codygallery-SP10-GitHub-Discord-Dispatch` 작업을 현 사용자로 등록. `Start-ScheduledTask` 직접 발화·[GitHub #46674790073](https://github.com/kjs83036/codygallery/actions/runs/46674790073) success 및 **00:05:05 KST 실제 자동 예약 실행**·[GitHub #46674937225](https://github.com/kjs83036/codygallery/actions/runs/46674937225) success, 양쪽 cache 유효·HTTPS 200/200·Discord 미전송 확인. Windows 두 실행의 LastTaskResult 0·작업 누락 0. webhook Secret은 GitHub에만 저장, 로컬 PC는 gh 키링으로 GitHub `workflow_dispatch` 이벤트만 호출한다.
 - **한계:** GitHub 자체 이벤트 `schedule`은 여전히 **NOT_OBSERVED**. Windows 전원·계정/키링·네트워크 필요, 실제 Cloudflare/AWS 제품 전체 장애·자동 Discord 실장애 알림과 독립 영구 오프호스트 원장은 **NOT_RUN**. SP-10 전체 `IN_PROGRESS`; D-002 절대 0원, D-009 관리자 위험 수용 유지.
+
+## host-dispatch-002 — 두 번째 Windows 예약 자동 감시 GitHub 실행 (2026-12-02 KST)
+
+- [Windows 및 GitHub 검증](evidence/host-dispatch-002/summary.md): **00:35:35 KST** Windows 예약 작업 `LastTaskResult=0`, 누락 0건; 실제 [GitHub #46680905294](https://github.com/kjs83036/codygallery/actions/runs/46680905294)는 같은 `main 44f887e`의 `workflow_dispatch` / completed/success. 공개 artifact를 내려받아 캐시 유효·HTTPS **200/200**·`healthy`·Discord 미발송을 확인했다.
+- 두 GitHub 감시 워크플로의 `active` 상태와 기본 브랜치 `main`도 원격 조회했다. 실제 GitHub 자체 `schedule` 이벤트는 **NOT_OBSERVED**, Windows 백업 발화와 구분한다. 제품 장애·독립 오프호스트 원장·자동 Discord 실장애 송신 및 영구 상태는 **NOT_RUN**. 10-D 부분 PASS, SP-10 전체 **IN_PROGRESS**.

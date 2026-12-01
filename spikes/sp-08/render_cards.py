@@ -61,7 +61,10 @@ def card_html(card: Card) -> str:
         f'<div class="card-body"><span class="origin">{html.escape(card.origin)}</span>'
         f'<h2>{html.escape(card.name)}</h2>{desc}'
         f'<p class="meta">{html.escape(card.owner)} · {html.escape(hostname)}</p>'
-        '</div></a></article>'
+        '</div></a>'
+        f'<button type="button" class="report-button" data-report-title="{html.escape(card.name, quote=True)}" '
+        f'aria-label="{html.escape(card.name + " 신고 안내", quote=True)}" '
+        'aria-haspopup="dialog" aria-controls="info-dialog">신고 안내</button></article>'
     )
 
 
@@ -80,16 +83,23 @@ def page_html(cards: list[Card], *, state: str = "ready") -> str:
   <title>코디갤러리 — 합성 카드</title>
   <link rel="stylesheet" href="static/cards.css">
   <script defer src="static/theme.js"></script>
+  <script defer src="static/dialog.js"></script>
 </head>
 <body>
   <header class="topbar"><a class="brand" href="sample_cards.html">코디갤러리</a>
     <nav aria-label="공개 작품"><a href="sample_cards.html" aria-current="page">추천</a>
       <a href="#samples">수강생 작품</a></nav>
     <button type="button" id="theme-toggle" aria-label="테마 변경">테마 변경</button>
+    <button type="button" id="submit-info" aria-haspopup="dialog" aria-controls="info-dialog">등록 안내</button>
   </header>
   <main id="samples"><h1>작품 둘러보기</h1>{message}
     <div class="cards" id="cards">{card_list}</div>
   </main>
+  <dialog id="info-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+    <h2 id="dialog-title">안내</h2>
+    <p id="dialog-description"></p>
+    <form method="dialog"><button type="submit" id="dialog-close">닫기</button></form>
+  </dialog>
   <footer>합성 데이터만 사용하는 SP-08 기술 검증 화면</footer>
 </body>
 </html>

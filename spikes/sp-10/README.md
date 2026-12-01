@@ -26,6 +26,7 @@
 - **Discord 채널 사용자 확인(2026-12-01):** 실제 수동 테스트의 가상 장애·가상 복구 메시지 두 건을 사용자가 채널에서 직접 확인했다([수신 검증 기록](evidence/discord-live-002/summary.md)). API ACK와 사용자 관찰을 구분하며 자동 감지/발송 실증을 뜻하지 않는다.
 - [10-D GitHub 예약 자동 감시 후보](../../.github/workflows/sp10-discord-monitor-auto.yml): 기존 GitHub Secret만 Runner 내부에서 사용한다. [실행기](run_discord_auto_monitor.py)가 합성 Pages HTTPS를 연속 두 번 확인하고, 저장한 SQLite 상태를 GitHub Actions cache로 복구하여 사건별 중복·재시도·복구 메시지를 관리한다. 건강/장애 관측이 엇갈리면 전송하지 않는다. cache 손실·예약 실행 지연/누락·ACK와 캐시 저장 사이 중단 시 중복 가능성이 있으며 강한 영구 상태 또는 상시 감시를 보장하지 않는다. 실제 원격 실행 증거는 별도로 판정한다.
 - [10-D 자동 감시 원격 정상 경로](evidence/discord-auto-github-001/summary.md): GitHub 수동 실행 #46649310692·#46649396856에서 HTTPS 200/정상 **4/4**, 불필요한 Discord 송신 **0건**, 두 번째 실행의 이전 SQLite cache 복원 및 신규 cache 저장 로그 확인. 자동 예약 schedule 이벤트·실제 장애→알림은 아직 관찰/실증하지 않았다.
+- [10-D Windows 백업 예약 두 번째 자동 실행](evidence/host-dispatch-002/summary.md): 2026-12-02 00:35:35 KST 스케줄러 정상 종료·누락 0, GitHub #46680905294 성공 및 artifact의 이전 캐시 검증·합성 HTTPS 200/200 확인. 이 실행은 `workflow_dispatch`이며 GitHub 자체 `schedule` 발화와 구분한다.
 
 ## 운영 전 미충족
 

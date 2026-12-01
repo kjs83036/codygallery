@@ -329,6 +329,29 @@ class DiscordDjangoOAuth:
             return self._run(process)
         return protected
 
+    def protect_identity(self, view):
+        """본인 삭제처럼 서버 탈퇴 후에도 필요한 작업의 인증·CSRF 경계.
+
+        이 게이트는 현재 Discord 가입/등록 제한 권한을 부여하지 않는다.
+        대상 작품 소유권과 실제 공개 제거 보장은 호출자가 별도 검사한다.
+        """
+        @wraps(view)
+        @csrf_protect
+        def protected(request, *args, **kwargs):
+            def process():
+                if request.method != "POST":
+                    return HttpResponseNotAllowed(["POST"])
+                self._boundary(request, unsafe=True)
+                identity, _token = self._active(request)
+                interaction_at = self._now()
+                response = view(request, *args, discord_id=identity.user_id, **kwargs)
+                if 200 <= response.status_code < 400:
+                    request.session[_AUTH]["last_interaction"] = interaction_at
+                    request.session.modified = True
+                return response
+            return self._run(process)
+        return protected
+
     def logout(self, request) -> HttpResponse:
         def process():
             if request.method != "POST":

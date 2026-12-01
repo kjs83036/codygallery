@@ -1,0 +1,90 @@
+{
+  "started_at_utc": "2026-12-01T15:40:56.051623+00:00",
+  "environment": "isolated PG17 Docker --internal; no host ports; synthetic URLs only",
+  "checks": [
+    {
+      "case": "06E_20_concurrent_same_key_one_row",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "06E_default_port_same_identity_key",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "06E_hidden_row_still_unique",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "06E_blocked_insert_rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "06E_blocked_update_atomic",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "06E_display_only_update_keeps_version",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "06E_conflict_update_preserves_original",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "06E_real_url_update_increments_version",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "06E_20_concurrent_version_cas_one_winner",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "06F_collision_inventory_one_group_two_rows",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "06F_no_implicit_merge_or_delete",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "06F_case_sensitive_paths_preserved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "06E_20_mixed_normalized_variants_one_insert",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "06E_mixed_variant_original_preserved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "06E_conservative_distinct_variants_not_collapsed",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "status": "PASS",
+  "migration_collisions": {
+    "https://example.invalid/": [
+      "https://Example.invalid",
+      "https://example.invalid:443/"
+    ]
+  },
+  "cleanup_confirmed": true,
+  "completed_at_utc": "2026-12-01T15:41:08.338959+00:00"
+}

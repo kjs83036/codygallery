@@ -4,7 +4,7 @@
 - 기준일: 2026-11-29
 - 저장 위치: `docs/P0_EXECUTION_PLAN.md`
 - 기준선: 기획 인터뷰 v1.1, 요구사항 v1.1, 심층 리서치, ARCHITECTURE.md v0.1, TECHNICAL_VALIDATION.md v0.1
-- 현재 상태(2026-12-01): P0-00 DONE, **SP-01~10 IN_PROGRESS**, SP-11~12 NOT_RUN. SP-01의 Cloudflare Pages·Render Free·Neon Free·AWS/Tailscale 실측은 [`SP-01 RESULT`](../spikes/sp-01/RESULT.md), SP-02~10의 부분 합성·원격 증거는 각 [`spikes/`](../spikes/) 결과를 따른다. 최신 우선순위는 [`NEXT_SESSION.md`](NEXT_SESSION.md).
+- 현재 상태(2026-12-02): P0-00 DONE, **SP-01~12 IN_PROGRESS**. SP-11/12는 P2의 **로컬 합성 일부**만 새로 착수했고 운영·외부 격리/비용 기준은 NOT_RUN이다. SP-01의 Cloudflare Pages·Render Free·Neon Free·AWS/Tailscale 실측은 [`SP-01 RESULT`](../spikes/sp-01/RESULT.md), SP-02~12의 증거는 각 [`spikes/`](../spikes/) 결과를 따른다. 최신 우선순위는 [`NEXT_SESSION.md`](NEXT_SESSION.md).
 - 이 파일은 실행 전략을 재구성한 Markdown이며 기존 기술 검증 계획서의 케이스·합격 기준을 대체하지 않는다. 최초 작성 시점의 공급자 정책과 실행 가정은 이후 [`spikes/sp-01/POLICIES.md`](../spikes/sp-01/POLICIES.md)에서 별도 검증했다.
 
 ## 1. 검토 결과 및 결정 경계
@@ -110,8 +110,8 @@ flowchart TD
 | SP-08 | 보통 | 중 | 2~5h(축소) | P0/P1 | IN_PROGRESS (합성 이미지 12/12·Python 3.12/Pillow 12.3 12/12·Edge 14/14 PASS, 4/3/1열·16:9 및 이미지 크기/CPU 계측; 실제 서버·스토리지·CDN 복구·광범위 접근성 NOT_RUN) |
 | SP-09 | 높음 | 상 | 5~10h | P0 | IN_PROGRESS (실제 합성 PG17 대용량 청크 암호화·복원 2회 각 13/13, 복구키 재래핑 19/19, Docker 읽기 역할 분리 8/8, AEAD 소형 묶음 14/14, checkpoint/경계 29/29 및 Windows 일회용 예약 복원 PASS; 실제 오프호스트 전송/복원 BLOCKED_TOOL_SAFETY, 영구 키·외부 ACL·DB/이미지 전체 원자 백업·지속 자동화/실 복구 NOT_RUN) |
 | SP-10 | 높음 | 중 | 3~6h(축소) | P0/P1 | IN_PROGRESS (보호된 `main` CI #46464784447 필수 두 작업 PASS, 사용자 승인형 Pages 실제 배포 #46464992801 성공 및 canonical·신규 고유 URL **20/20 바이트 일치**. 기존 고유 URL **18/18 접근 지속**. 기존 rollback 30/30·합성 schema migration/rollback 13/13·알림 13/13 PASS. provider 직접 Pages Write 우회 기술 실험 **FAIL**·관리자 예외 `ACCEPTED_RISK`([D-009](DECISIONS.md), 완전 차단은 `NOT_REQUIRED`), 안전 원장/제품 migration·실전 Discord 전달 미완료) |
-| SP-11 | 보통 | 중 | 4~8h | P2 전 | NOT_RUN |
-| SP-12 | 보통 | 상 | 6~12h | P2 전 | NOT_RUN |
+| SP-11 | 보통 | 중 | 4~8h | P2 전 | IN_PROGRESS (로컬 수집·정렬·브라우저 전송 후보) |
+| SP-12 | 보통 | 상 | 6~12h | P2 전 | IN_PROGRESS (로컬 격리 브라우저·주기·이미지 후보) |
 
 작업량은 계획 가정이며 실제 경과 시간이나 완료 약속이 아니다. 휴면·일별 작업·보관 관찰 및 재실험 시간은 별도이다. SP-08/10의 전체 제품 검증은 P1 전, SP-11/12는 P2 전, 주기 접속 검사와 고도화 통계는 P3 전 수행한다.
 

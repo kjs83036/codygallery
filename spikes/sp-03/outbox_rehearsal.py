@@ -181,6 +181,30 @@ def case(report: dict, name: str, passed: bool, **details: object) -> None:
         raise RuntimeError("assertion_failed_" + name)
 
 
+def process_consume(queue: Queue, root: Path, base: str, now: int, *, crash: bool = False):
+    """별도 실행기 프로세스에서 claim부터 실행한다. 합성 암호는 표준 입력으로만 전달한다."""
+    script = """
+import json, os, sys
+from pathlib import Path
+from outbox_rehearsal import Queue, SyntheticPublisher, consume
+args = json.load(sys.stdin)
+q = Queue(args['container'], args['password'])
+job = q.claim(args['now'])
+if job is None:
+    print('no_claim')
+    raise SystemExit(0)
+result = consume(q, SyntheticPublisher(Path(args['root'])), job, args['now'], args['base'],
+                 fail_before_ack=args['crash'])
+if args['crash'] and result == 'crash_after_publication':
+    os._exit(73)
+print(result)
+"""
+    return subprocess.run([sys.executable, "-O", "-c", script], cwd=Path(__file__).resolve().parent,
+                          input=json.dumps({"container": queue.container, "password": queue.password,
+                                            "root": str(root), "base": base, "now": now, "crash": crash}),
+                          text=True, encoding="utf-8", capture_output=True, timeout=40)
+
+
 def run(output: Path) -> dict:
     if output.exists():
         raise ValueError("output already exists")
@@ -341,12 +365,31 @@ def run(output: Path) -> dict:
                     queue.enqueue(5, one("duplicate", URL_C))
                     case(report, "duplicate_enqueue_is_idempotent", queue.version() == 5 and
                          queue.count() == before)
-                    statuses = queue.states()
                     case(report, "no_pending_jobs_after_recovery", queue.count("status='pending' OR status='running'") == 0)
                     case(report, "final_http_and_db_consistent", http_read(base)[0] == 200 and
                          b"B final" in http_read(base)[1] and queue.version() == publisher.active()["version"])
+                    # 실제 별도 소비자의 ACK 직전 비정상 종료와 동시 재실행을 확인한다.
+                    queue.enqueue(6, one("process restart", URL_B))
+                    crashed = process_consume(queue, root, base, 200, crash=True)
+                    case(report, "process_exit_before_ack", crashed.returncode == 73 and
+                         queue.count("version=6 AND status='running'") == 1 and
+                         publisher.active()["version"] == 6 and b"process restart" in http_read(base)[1],
+                         exit_code=crashed.returncode)
+                    snapshots_before = len(list((root / "snapshots").iterdir()))
+                    early = process_consume(queue, root, base, 209)
+                    case(report, "separate_process_before_lease_expiry", early.returncode == 0 and
+                         early.stdout.strip() == "no_claim")
+                    with ThreadPoolExecutor(max_workers=2) as pool:
+                        processes = list(pool.map(lambda _: process_consume(queue, root, base, 210), range(2)))
+                    outcomes = sorted(p.stdout.strip() for p in processes)
+                    case(report, "two_process_recovery_one_ack", all(p.returncode == 0 for p in processes) and
+                         outcomes == ["already_published", "no_claim"] and
+                         queue.count("version=6 AND status='done' AND attempts=2") == 1 and
+                         len(list((root / "snapshots").iterdir())) == snapshots_before, outcomes=outcomes)
+                    case(report, "process_recovery_public_consistent", queue.version() == publisher.active()["version"] == 6
+                         and http_read(base)[0] == 200 and b"process restart" in http_read(base)[1])
                     report["final_active_version"] = publisher.active()["version"]
-                    report["outbox_states"] = statuses
+                    report["outbox_states"] = queue.states()
                 finally:
                     server.shutdown()
                     server_thread.join(timeout=5)

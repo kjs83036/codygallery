@@ -20,3 +20,7 @@
 ## 후속
 
 실제 예약 작업 lease·재시도 및 멀티프로세스 DB fencing과 HTTP 검증 실패/복구 시험을 확장한 뒤, 폐기 가능한 테스트 Cloudflare Pages 프로젝트에서 정확한 공개 manifest/캐시·이전 고유 URL을 검증한다. 최종 완료 표시는 실제 공개 URL 검증 이후로 제한해야 한다.
+
+2026-12-02 [process-recovery-001](evidence/process-recovery-001/summary.md): 실제 별도 소비자 프로세스 ACK 직전 비정상 종료 및 독립 프로세스 2개 재실행 경합을 추가해 격리 PG17/루프백 HTTP **32/32 PASS**, 관련 pytest **101 PASS**, 정리 확인. lease 시계는 가상이며 잠금 보유 중 종료/실제 스케줄러/멀티호스트 CAS·CDN 실증은 NOT_RUN. 전체 IN_PROGRESS.
+
+최종 소스 [process-recovery-002](evidence/process-recovery-002/summary.md) 재실행 **32/32 PASS**, 정리 확인.

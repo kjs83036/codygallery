@@ -1,0 +1,94 @@
+﻿TAP version 13
+# Subtest: HTML/JS/CSS는 정적 데이터·삭제 marker·이미지 바이트 없이 안전 shell만 포함한다
+ok 1 - HTML/JS/CSS는 정적 데이터·삭제 marker·이미지 바이트 없이 안전 shell만 포함한다
+  ---
+  duration_ms: 3.0358
+  type: 'test'
+  ...
+# Subtest: 카탈로그는 동일 오리진 절대 경로로 GET, 캐시·리다이렉트 차단
+ok 2 - 카탈로그는 동일 오리진 절대 경로로 GET, 캐시·리다이렉트 차단
+  ---
+  duration_ms: 26.482
+  type: 'test'
+  ...
+# Subtest: 비공개 매개 카탈로그는 세대와 정확한 이미지 경로를 확인하고 카드에 연결
+ok 3 - 비공개 매개 카탈로그는 세대와 정확한 이미지 경로를 확인하고 카드에 연결
+  ---
+  duration_ms: 1.3645
+  type: 'test'
+  ...
+# Subtest: 실험 UI 쿼리에서 비공개 API를 선택하며 503 차단 뒤 기존 카드를 제거
+ok 4 - 실험 UI 쿼리에서 비공개 API를 선택하며 503 차단 뒤 기존 카드를 제거
+  ---
+  duration_ms: 6.2042
+  type: 'test'
+  ...
+# Subtest: 비공개 카탈로그 형식/세대/이미지 변경 오류는 노출 없이 거부
+ok 5 - 비공개 카탈로그 형식/세대/이미지 변경 오류는 노출 없이 거부
+  ---
+  duration_ms: 1.09
+  type: 'test'
+  ...
+# Subtest: 차단 상태와 비정상 HTTP·응답 형식·본문 초과·JSON 손상은 항상 실패
+ok 6 - 차단 상태와 비정상 HTTP·응답 형식·본문 초과·JSON 손상은 항상 실패
+  ---
+  duration_ms: 1.9071
+  type: 'test'
+  ...
+# Subtest: 응답 시간 초과는 대기 중이던 요청을 abort하고 실패한다
+ok 7 - 응답 시간 초과는 대기 중이던 요청을 abort하고 실패한다
+  ---
+  duration_ms: 20.5081
+  type: 'test'
+  ...
+# Subtest: 카탈로그 버전/키/형식/중복 ID/비어 있지 않은 V2는 전부 거부한다
+ok 8 - 카탈로그 버전/키/형식/중복 ID/비어 있지 않은 V2는 전부 거부한다
+  ---
+  duration_ms: 0.6833
+  type: 'test'
+  ...
+# Subtest: 링크 origin allowlist·HTTPS·자격정보·제어 문자 검증
+ok 9 - 링크 origin allowlist·HTTPS·자격정보·제어 문자 검증
+  ---
+  duration_ms: 0.4226
+  type: 'test'
+  ...
+# Subtest: 이미지는 정해진 동일 오리진 API 프록시 경로만 허용
+ok 10 - 이미지는 정해진 동일 오리진 API 프록시 경로만 허용
+  ---
+  duration_ms: 0.4249
+  type: 'test'
+  ...
+# Subtest: XSS 형태의 제목은 텍스트로만 표시하고 안전한 새 탭 속성 유지
+ok 11 - XSS 형태의 제목은 텍스트로만 표시하고 안전한 새 탭 속성 유지
+  ---
+  duration_ms: 0.5719
+  type: 'test'
+  ...
+# Subtest: 이전 정상 목록도 차단 503·손상·안전 V2에서 잔존하지 않는다
+ok 12 - 이전 정상 목록도 차단 503·손상·안전 V2에서 잔존하지 않는다
+  ---
+  duration_ms: 1.29
+  type: 'test'
+  ...
+# Subtest: 느린 이전 응답이 뒤늦게 오더라도 최신 차단 결과를 덮어쓰지 않는다
+ok 13 - 느린 이전 응답이 뒤늦게 오더라도 최신 차단 결과를 덮어쓰지 않는다
+  ---
+  duration_ms: 1.4394
+  type: 'test'
+  ...
+# Subtest: 열린 탭의 주기·focus/pageshow/visibility 복귀 재검증, 타이머와 리스너 정리
+ok 14 - 열린 탭의 주기·focus/pageshow/visibility 복귀 재검증, 타이머와 리스너 정리
+  ---
+  duration_ms: 3.3599
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 158.829

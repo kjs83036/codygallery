@@ -53,7 +53,8 @@ def main():
             page.on("pageerror", lambda error: page_errors.append(str(error)))
             page.on("dialog", lambda dialog: (dialogs.append(dialog.message), dialog.dismiss()))
             page.goto(base + "/sample_cards.html", wait_until="load")
-            for width, expected in ((1440, 4), (800, 3), (390, 1)):
+            for width, expected in ((320, 1), (390, 1), (600, 1),
+                                    (601, 3), (800, 3), (920, 3), (921, 4), (1440, 4)):
                 page.set_viewport_size({"width": width, "height": 900})
                 columns = page.locator("#cards").evaluate(
                     "el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length")
@@ -62,12 +63,15 @@ def main():
                     "el => { const box=el.getBoundingClientRect(); return box.width/box.height; }")
                 record(f"viewport-{width}", columns == expected and not overflow and abs(image_ratio - 16 / 9) < .02,
                        {"columns": columns, "overflow": overflow, "ratio": round(image_ratio, 4)})
-                if width in (1440, 390):
+                if width in (320, 390, 601, 1440):
                     page.screenshot(path=str(args.output.parent / f"cards-{width}.png"), full_page=True)
 
             record("cards-and-escaped-text", page.locator(".card").count() == 4
                    and page.locator("script:not([src])").count() == 0
                    and page.locator("[onerror],[onclick],[onmouseover]").count() == 0)
+            record("report-buttons-within-cards", page.locator(".report-button").count() == 4
+                   and page.locator(".report-button").first.evaluate(
+                       "el => { const a=el.getBoundingClientRect(), b=el.closest('.card').getBoundingClientRect(); return a.top >= b.top && a.bottom <= b.bottom && a.width > 0; }"))
             first = page.locator(".card-link").first
             first.focus()
             record("keyboard-focus", first.evaluate("el => document.activeElement === el"))
@@ -75,9 +79,39 @@ def main():
                    and page.evaluate("matchMedia('(prefers-color-scheme: dark)').matches"))
             page.locator("#theme-toggle").click()
             record("manual-theme", page.evaluate("document.documentElement.dataset.theme === 'light'"))
+            page.set_viewport_size({"width": 390, "height": 900})
             page.screenshot(path=str(args.output.parent / "cards-light-390.png"), full_page=True)
             page.reload(wait_until="load")
             record("theme-persist-after-reload", page.evaluate("document.documentElement.dataset.theme === 'light'"))
+            page.set_viewport_size({"width": 320, "height": 900})
+            submit = page.locator("#submit-info")
+            submit.focus()
+            page.keyboard.press("Enter")
+            record("registration-dialog-open", page.locator("#info-dialog").evaluate("el => el.open")
+                   and "등록 요청을 전송하지 않습니다" in page.locator("#dialog-description").inner_text(),
+                   {"page_errors": page_errors, "focused": page.evaluate("document.activeElement.id")})
+            record("registration-dialog-focus", page.locator("#dialog-close").evaluate(
+                "el => document.activeElement === el"))
+            record("registration-dialog-fits-320", page.locator("#info-dialog").evaluate(
+                "el => { const b=el.getBoundingClientRect(); return b.left >= 0 && b.right <= window.innerWidth && b.height <= window.innerHeight; }"))
+            page.screenshot(path=str(args.output.parent / "dialog-320.png"), full_page=False)
+            page.keyboard.press("Enter")
+            record("registration-dialog-keyboard-close-restores-focus",
+                   not page.locator("#info-dialog").evaluate("el => el.open")
+                   and submit.evaluate("el => document.activeElement === el"))
+
+            report = page.locator(".report-button").nth(1)
+            report.focus()
+            page.keyboard.press("Enter")
+            record("report-dialog-open-escaped-title", page.locator("#info-dialog").evaluate("el => el.open")
+                   and '<script>alert("XSS")</script>' in page.locator("#dialog-description").inner_text()
+                   and page.locator("#dialog-description script").count() == 0)
+            page.keyboard.press("Escape")
+            record("report-dialog-escape-restores-focus", not page.locator("#info-dialog").evaluate(
+                "el => el.open") and report.evaluate("el => document.activeElement === el"))
+            record("dialog-aria-labels", page.locator("#info-dialog").get_attribute("aria-labelledby")
+                   == "dialog-title" and page.locator("#info-dialog").get_attribute("aria-describedby")
+                   == "dialog-description")
             record("no-script-error-or-xss-dialog", not page_errors and not dialogs,
                    {"page_errors": page_errors, "dialogs": dialogs})
             original = page.url
