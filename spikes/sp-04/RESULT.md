@@ -53,3 +53,8 @@ SP-03 통합 실험에서 DB 변경 → 긴급 차단 → 이전 공개 HTTP `50
 
 - [최초 MSP 60건 원시 결과](evidence/cdn-other-vantage-001/summary.md): GitHub [#46578011749](https://github.com/kjs83036/codygallery/actions/runs/46578011749)는 **20/60 FAIL**, 원시 파일 보존. 다른 네트워크 `CF-Ray MSP`, 과거 고유 URL 20/20 404, 기본·V2 고유 URL 40/40 HTTP 200이지만 CI의 LF 기대값과 Windows CRLF 업로드 실제 바이트 불일치로 `safe_fixture_mismatch` 발생. 저장된 응답 SHA를 **업로드 당시 CRLF 정확 바이트**와 대조해 60/60 동일성을 사후 확인했으나 이는 오프라인 재분석이며 CI PASS가 아니다.
 - 검증기에 이번 신규 소유 격리 프로젝트만을 위한 명시적 `--deployed-eol crlf`를 추가하고 GitHub GET workflow에서 사용하도록 수정했다. 현재 `SP-04` 제안 최대 60초 조건 **FAIL**과 원본 Runner 실패 이력·기존 `aliases:null` 차단은 유지. 새로운 Runner 재검증 결과는 별도 기록한다.
+
+## cdn-other-vantage-002 — 수정된 실제 GitHub Runner 원격 PASS (2026-12-01)
+
+- [원시 SEA 60건과 실행 요약](evidence/cdn-other-vantage-002/summary.md): [GitHub #46578814402](https://github.com/kjs83036/codygallery/actions/runs/46578814402) `completed/success`, `main` `b45fdf5`. CF-Ray **SEA 60건**, canonical 20/20·최신 V2 고유 주소 20/20 안전 원문 SHA/바이트 일치, 기존 V1 고유 URL 20/20 HTTP 404로 **60/60 PASS**. 기존 서울 ICN 60/60 PASS와 독립된 공급자 경로 실증.
+- MSP 첫 20/60 실패는 LF/CRLF 검증기 오차로 기록 유지, 이를 새로운 재실행 성공으로 소급하지 않는다. 실제 삭제 최초 전체 검증 **80.469초**이므로 max 60초 조건 **FAIL 유지**, 전역 모든 PoP·캐시 HIT/MISS·운영 이미지 경로·서비스 워커·기존 보존 Pages `aliases:null` 제거는 **NOT_RUN/BLOCKED**.
