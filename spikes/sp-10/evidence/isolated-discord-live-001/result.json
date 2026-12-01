@@ -1,0 +1,123 @@
+{
+  "status": "PASS",
+  "scope": "GitHub Runner 격리 loopback HTTP 503/200 + 실제 Discord 웹훅",
+  "checks": [
+    {
+      "case": "healthy",
+      "pass": true
+    },
+    {
+      "case": "incident",
+      "pass": true
+    },
+    {
+      "case": "duplicate",
+      "pass": true
+    },
+    {
+      "case": "recovered",
+      "pass": true
+    },
+    {
+      "case": "stable",
+      "pass": true
+    }
+  ],
+  "observations": [
+    {
+      "phase": "healthy",
+      "samples": [
+        {
+          "http_status": 200,
+          "healthy": true,
+          "reason": "ok"
+        },
+        {
+          "http_status": 200,
+          "healthy": true,
+          "reason": "ok"
+        }
+      ],
+      "transition": "healthy",
+      "discord_delivery": "NOT_SENT",
+      "discord_http_status": null
+    },
+    {
+      "phase": "incident",
+      "samples": [
+        {
+          "http_status": 503,
+          "healthy": false,
+          "reason": "http_status"
+        },
+        {
+          "http_status": 503,
+          "healthy": false,
+          "reason": "http_status"
+        }
+      ],
+      "transition": "incident",
+      "discord_delivery": "ACK",
+      "discord_http_status": 200
+    },
+    {
+      "phase": "duplicate",
+      "samples": [
+        {
+          "http_status": 503,
+          "healthy": false,
+          "reason": "http_status"
+        },
+        {
+          "http_status": 503,
+          "healthy": false,
+          "reason": "http_status"
+        }
+      ],
+      "transition": "incident",
+      "discord_delivery": "DEDUPLICATED",
+      "discord_http_status": null
+    },
+    {
+      "phase": "recovered",
+      "samples": [
+        {
+          "http_status": 200,
+          "healthy": true,
+          "reason": "ok"
+        },
+        {
+          "http_status": 200,
+          "healthy": true,
+          "reason": "ok"
+        }
+      ],
+      "transition": "recovered",
+      "discord_delivery": "ACK",
+      "discord_http_status": 200
+    },
+    {
+      "phase": "stable",
+      "samples": [
+        {
+          "http_status": 200,
+          "healthy": true,
+          "reason": "ok"
+        },
+        {
+          "http_status": 200,
+          "healthy": true,
+          "reason": "ok"
+        }
+      ],
+      "transition": "healthy",
+      "discord_delivery": "NOT_SENT",
+      "discord_http_status": null
+    }
+  ],
+  "actual_http_outage": true,
+  "actual_product_or_cloud_outage": "NOT_RUN",
+  "scheduled_trigger": "NOT_RUN",
+  "cross_run_durable_journal": "NOT_RUN",
+  "channel_visual_confirmation": "NOT_RUN"
+}

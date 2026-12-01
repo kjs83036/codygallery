@@ -19,3 +19,9 @@
 1. 소유·승인된 Discord 테스트 앱/서버/계정에서 가입·비가입·탈퇴·예외 흐름과 scope/콜백 및 권한 결정표 검증(05-A~D).
 2. 실제 테스트 브라우저/별도 PC에서 Tailscale Funnel HTTPS, CSRF·쿠키·로그아웃·OAuth 복귀를 검증(05-E/F). 노드 간 FQDN 연속성은 별도 T-005 시험.
 3. 7일 익명 쿠키와 24시간·동시 20회 신고 중복 제한(05-G), TBD-03/06/07에 의존하는 경계 승인 후 검증. 기존 Neon/실제 Discord 앱 설정은 변경하지 않는다.
+
+## discord-provider-local-001 — 실제 Discord OAuth 공급자 프로토콜 모듈 (2026-12-01)
+
+- [Discord OAuth 프로토콜 모듈](discord_provider.py) 및 [계약 회귀](tests/test_discord_provider.py) 추가. 공식 `/api/oauth2/token` 코드 교환, `/api/v10/users/@me` 식별, `/api/v10/users/@me/guilds/{id}/member` 서버 가입 조회를 구현했다. 최소 `identify guilds.members.read`만 요청한다. 외부 HTTP를 보내지 않는 mock 회귀 **15/15 PASS**, 기존 SP-05 합성 전체 pytest **30 PASS / 76 subtests**.
+- 고정 Discord HTTPS·TLS 검증, 리다이렉트·응답 과대·변조·401/403/429/5xx 차단, 탈퇴 404와 토큰 비노출 계약을 검증했다. [필수 CI](../../.github/workflows/sp10-synthetic-ci.yml)에 공급자 단위 테스트를 추가했다([PR #42](https://github.com/kjs83036/codygallery/pull/42)).
+- **NOT_RUN:** 실제 OAuth 앱/계정·소속 서버 가입/탈퇴·사용자 동의 화면, Django 상태/PKCE/iss 세션 결속과 callback, 작품/신고/소유권 DB, 고정 공개 HTTPS 및 전체 제품 E2E. 공급자 단독 코드를 실제 인증 성공으로 오인하지 않는다. 사용자 최종 E2E는 별도. SP-05 `IN_PROGRESS` 유지.

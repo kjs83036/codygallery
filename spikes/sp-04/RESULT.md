@@ -97,3 +97,9 @@ SP-03 통합 실험에서 DB 변경 → 긴급 차단 → 이전 공개 HTTP `50
 
 - [로컬 구현·증거](gate-worker/evidence/media-ui-local-002/summary.md): 기존 네 정적 파일로 운영하는 합성 shell의 기본 `/api/catalog`는 유지하며 `/?private-media=1`에서 `/api/media/catalog` 응답의 세대/항목/이미지 경로를 엄격하게 검증한다. HTTP 503·잘못된 응답 시 기존 카드 즉시 제거. **안전 shell Node 14/14, 비공개 Worker 9/9 PASS**; 실제 Cloudflare 배포·R2 객체·브라우저 E2E는 `NOT_RUN`.
 - Edge의 실제 R2 계정 화면에 구독 활성화가 필요하고 사용량 기반 과금·자동 갱신 조건이 표시됐다. 기존 비용 경계에 따라 구독/버킷 생성은 `BLOCKED_ACCOUNT_SUBSCRIPTION`. 기존 80.469초/60초 FAIL·SP-09 독립 원장·동일 t0 다지역 전파·제품 UI 실제 완성은 미충족으로 SP-04 전체 `IN_PROGRESS`.
+
+### kv-free-adapter-001 — 무과금 Workers KV 비공개 이미지 읽기 후보 (2026-12-01)
+
+- [PR #41](https://github.com/kjs83036/codygallery/pull/41) 병합: 기존 R2 미디어 읽기 계약과 DO 세대/이미지 해시 검증을 재사용하여 Workers KV Free의 `getWithMetadata`도 연결 가능하도록 변경했다. 실제 `127.0.0.1` HTTP·삭제/차단/경합 및 KV 오류 503·삭제 404를 포함한 Worker Node **23/23 PASS**, 안전 shell **14/14 PASS**. Free KV namespace 생성·실제 배포·이미지 업로드·제품 브라우저 E2E는 **NOT_RUN**.
+- 공식 [KV Free 가격/초과 오류](https://developers.cloudflare.com/kv/platform/pricing/)와 [KV Free 한도](https://developers.cloudflare.com/kv/platform/limits/), [최대 60초 이상 오래된 읽기](https://developers.cloudflare.com/kv/concepts/how-kv-works/)를 확인했다. **우선 후보**이지만 쓰기/삭제와 DO 세대 선행 원자 갱신, 실제 계정의 무과금 개설 여부·과금 경계·글로벌 동시 차단 검증 전에는 최종 저장소 **PROPOSED**. [D-010](../../docs/DECISIONS.md).
+- 기존 Pages 고유 URL의 첫 전체 제거 확인은 t0+80.469초로 **제안 60초 기준 FAIL**. 이 시각은 실제 노출 종료 확정 시각이 아니다. 구 URL은 별도의 도메인·배포 이력 경로로 Worker 게이트를 우회할 수 있으므로 실제 삭제·이전 자산 완전 차단·동일 t0 복수 PoP 시험은 **NOT_RUN**, SP-04 전체 `IN_PROGRESS` 유지. D-002에 따라 R2 활성화 금지.
