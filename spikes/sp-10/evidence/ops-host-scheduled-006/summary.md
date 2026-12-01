@@ -1,0 +1,6 @@
+# SP-10 10-D Windows 예약 모니터·실행 간 원장 (2026-12-01 KST)
+
+- **실제 수행:** [Windows 등록 스크립트](../../register_host_monitor.ps1)가 현재 사용자 계정에 `Codygallery-SP10-ReadOnly-Monitor`를 30분 간격으로 등록했다. 공개 합성 Pages canonical을 정해진 SHA-256으로 검증하는 [Python 실행기](../../run_host_monitor.py)의 SQLite 원장은 저장소 외부 사용자 로컬 데이터에 두었다. 테스트 카드·작품 데이터는 쓰지 않았다.
+- **스케줄러 증거:** 명시적 `Start-ScheduledTask` 실행 후 `LastTaskResult=0`을 확인했다. 이어서 실제 **17:20:20 KST 예약 자동 실행**을 작업 정보의 `LastRunTime=17:20:20`, `LastTaskResult=0`, `NumberOfMissedRuns=0`, `NextRunTime=17:50:50`으로 확인했다. [원시 기록의 비밀 제외 사본](runs.json)에는 4개 독립 실행의 UUID·UTC·HTTP 200·정확 본문 해시·영속 이력 누적 `1→2→3→4`를 보존한다. 자동 실행기의 UTC 타임스탬프는 `08:20:03 UTC`이며 작업 스케줄러 보고 시각과 **17초 차이**가 있어 시간 출처를 구분한다.
+- **회귀 검증:** `codygallery-sp01` 가상환경의 `pytest spikes/sp-10/tests/test_host_monitor.py spikes/sp-10/tests/test_external_durable_probe.py spikes/sp-10/tests/test_ops_monitor.py` **18 PASS**. 장애/중복 억제/복구 및 임대 만료 때 실제 발송되지 않은 Discord 메시지를 성공으로 기록하지 않는다. Python 구문·Git diff 공백 검사 PASS.
+- **경계:** GitHub Actions 최신 실행 100개에서 `event=schedule` 0건, 수동 `workflow_dispatch` 모니터 3건만 관찰했다(2026-12-01 17:15~17:18 KST 조회). 따라서 **GitHub 예약은 NOT_OBSERVED**. Windows 모니터는 PC·계정·작업 스케줄러가 가용할 때만 실행하는 **같은 PC의 로컬 영속 원장**이다. 클라우드 전체 OFF·Discord 테스트 채널 실제 송수신·독립 오프호스트 저장소는 `NOT_RUN`이며 SP-10 전체 `IN_PROGRESS`다.

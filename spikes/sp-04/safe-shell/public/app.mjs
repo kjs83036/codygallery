@@ -1,4 +1,4 @@
-import {fetchCatalog} from "./catalog.mjs";
+import {fetchCatalog, fetchPrivateCatalog} from "./catalog.mjs";
 
 const activeShells = new WeakMap();
 
@@ -42,8 +42,9 @@ export function renderCatalog(root, status, catalog, doc = document) {
   status.textContent = catalog.items.length === 0 ? "현재 공개된 작품이 없습니다." : "";
 }
 
-export function createApp({root, status, doc, fetchImpl} = {}) {
-  if (!root || !status || !doc || typeof fetchImpl !== "function") {
+export function createApp({root, status, doc, fetchImpl, loadCatalog = fetchCatalog} = {}) {
+  if (!root || !status || !doc || typeof fetchImpl !== "function" ||
+      typeof loadCatalog !== "function") {
     throw new Error("catalog_ui_missing");
   }
   let sequence = 0;
@@ -63,7 +64,7 @@ export function createApp({root, status, doc, fetchImpl} = {}) {
       status.hidden = false;
       status.textContent = "목록을 확인하는 중입니다.";
       try {
-        const catalog = await fetchCatalog({fetchImpl, signal: controller.signal});
+        const catalog = await loadCatalog({fetchImpl, signal: controller.signal});
         if (current !== sequence) return;
         renderCatalog(root, status, catalog, doc);
       } catch {
@@ -91,7 +92,9 @@ export function startShell({win = globalThis.window, doc = globalThis.document,
   if (activeShells.has(doc)) return activeShells.get(doc);
   const root = doc.getElementById("gallery");
   const status = doc.getElementById("catalog-status");
-  const app = createApp({root, status, doc, fetchImpl});
+  // /?private-media=1은 비공개 R2 매개 경로의 실험 UI만 활성화한다.
+  const loadCatalog = win.location?.search === "?private-media=1" ? fetchPrivateCatalog : fetchCatalog;
+  const app = createApp({root, status, doc, fetchImpl, loadCatalog});
   const revalidate = () => { if (!doc.hidden) app.refresh(); };
   const timer = win.setInterval(revalidate, intervalMs);
   doc.addEventListener("visibilitychange", revalidate);

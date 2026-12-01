@@ -21,6 +21,7 @@
 - [단위 테스트](tests/policy.test.mjs) 및 [Python 검증](tests/test_cloud_rehearsal.py)은 안전 후퇴·경합·본문 SHA·세대/토큰 전파 지연을 확인한다. GitHub 필수 CI에도 추가했으며, [별도 Runner 수동 검증](../../../.github/workflows/sp04-do-gate-readonly.yml)은 읽기 전용이다.
 - [04-E 오류 주입 회귀](evidence/failclosed-audit-001/summary.md): 실제 Worker 요청을 `src/public-gate.mjs`로 분리해 DO 누락/오류/비정상 상태 503 및 오래된 V1 재노출 차단을 Node **22/22 PASS**로 검증했다. 신규 코드는 Wrangler 번들 dry-run만 수행했고 실제 배포된 Worker는 읽기 전용으로 **50/50 PASS**를 재확인했다.
 - [비공개 작품·이미지 경로 후보](evidence/private-media-local-001/summary.md): `/api/media/catalog`과 `/api/media/images/<id>.webp`를 R2 비공개 바인딩 후보의 요청별 DO 안전 세대·카탈로그 SHA-256·삭제 목록 확인 경로로 추가했다. **로컬 127.0.0.1 합성 HTTP만 검증**, 실제 버킷 바인딩/제품 데이터·운영 배포는 NOT_RUN. 현재 Wrangler에는 `PRIVATE_MEDIA`가 없어 실전 경로는 503이며 기존 합성 공개 상태를 유지한다.
+- [비공개 API→합성 UI 연계](evidence/media-ui-local-002/summary.md): 기본 shell 동작은 유지하고 `/?private-media=1`만 새 `/api/media/catalog` 계약을 읽게 했다. Node 안전 shell 14 PASS·비공개 Worker API 9 PASS. Cloudflare 계정 R2는 구독 활성화 이전 상태이므로 실제 R2 권한/저장·게시·삭제 및 원격 UI E2E는 `BLOCKED/NOT_RUN`.
 
 ## 불변 한계
 

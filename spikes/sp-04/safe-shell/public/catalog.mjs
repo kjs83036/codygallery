@@ -1,7 +1,9 @@
 // 정적 빌드에는 작품 데이터가 없다. 동적 API는 요청마다 안전 원장을 확인해야 한다.
 const API_CATALOG = "/api/catalog";
+const PRIVATE_CATALOG = "/api/media/catalog";
 const ALLOWED_LINK_ORIGIN = "https://example.com";
 const SAFE_IMAGE_PATH = /^\/api\/images\/[a-zA-Z0-9_-]{1,80}\.(?:webp|png|jpe?g|svg)$/;
+const PRIVATE_IMAGE_PATH = /^\/api\/media\/images\/([a-zA-Z0-9_-]{1,64})\.webp$/;
 const MAX_ITEMS = 32;
 const MAX_BODY_LENGTH = 64 * 1024;
 
@@ -53,7 +55,29 @@ export function validateCatalog(value) {
   return {version: value.version, items};
 }
 
-export async function fetchCatalog({fetchImpl = globalThis.fetch, timeoutMs = 5000, signal} = {}) {
+export function validatePrivateCatalog(value) {
+  if (!hasExactKeys(value, ["generation", "items"]) ||
+      !Number.isSafeInteger(value.generation) || value.generation < 1 ||
+      !Array.isArray(value.items) || value.items.length > MAX_ITEMS) {
+    throw new Error("private_catalog_schema_invalid");
+  }
+  const seen = new Set();
+  const items = value.items.map(item => {
+    if (!hasExactKeys(item, ["id", "title", "href", "image"]) ||
+        typeof item.id !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(item.id) ||
+        typeof item.title !== "string" || item.title.length < 1 || item.title.length > 160 ||
+        /[\u0000-\u001f\u007f]/.test(item.title) || seen.has(item.id) ||
+        item.image !== `/api/media/images/${item.id}.webp` ||
+        !PRIVATE_IMAGE_PATH.test(item.image)) {
+      throw new Error("private_catalog_schema_invalid");
+    }
+    seen.add(item.id);
+    return {id: item.id, title: item.title, href: checkedHref(item.href), image: item.image};
+  });
+  return {generation: value.generation, items};
+}
+
+async function fetchValidatedCatalog({fetchImpl = globalThis.fetch, timeoutMs = 5000, signal} = {}, path, validator) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1) throw new Error("catalog_timeout_invalid");
   const controller = new AbortController();
   const cancel = () => controller.abort();
@@ -67,7 +91,7 @@ export async function fetchCatalog({fetchImpl = globalThis.fetch, timeoutMs = 50
     }, timeoutMs);
   });
   const request = (async () => {
-    const response = await fetchImpl(API_CATALOG, {
+    const response = await fetchImpl(path, {
       method: "GET", cache: "no-store", credentials: "same-origin",
       redirect: "error", signal: controller.signal,
       headers: {Accept: "application/json"},
@@ -81,7 +105,7 @@ export async function fetchCatalog({fetchImpl = globalThis.fetch, timeoutMs = 50
     if (raw.length > MAX_BODY_LENGTH) throw new Error("catalog_too_large");
     let data;
     try { data = JSON.parse(raw); } catch { throw new Error("catalog_json_invalid"); }
-    return validateCatalog(data);
+    return validator(data);
   })();
   try {
     return await Promise.race([request, timeout]);
@@ -89,4 +113,12 @@ export async function fetchCatalog({fetchImpl = globalThis.fetch, timeoutMs = 50
     clearTimeout(timer);
     signal?.removeEventListener("abort", cancel);
   }
+}
+
+export function fetchCatalog(options) {
+  return fetchValidatedCatalog(options, API_CATALOG, validateCatalog);
+}
+
+export function fetchPrivateCatalog(options) {
+  return fetchValidatedCatalog(options, PRIVATE_CATALOG, validatePrivateCatalog);
 }

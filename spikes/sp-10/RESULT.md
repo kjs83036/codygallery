@@ -139,3 +139,8 @@
 ## ops-monitor-manual-002 — 독립 Ubuntu HTTPS 모니터 재실행
 
 - [GitHub #46602663382](https://github.com/kjs83036/codygallery/actions/runs/46602663382)은 `main 7cc401f`, `workflow_dispatch`, 성공. [원시 원격 증거](evidence/ops-monitor-manual-002/summary.md)에서 별도 Linux 프로세스 **2개·HTTPS 3/3·조건 5/5 PASS**, 정상 상태 감사 0건. 실제 `schedule` 이벤트는 아직 **NOT_OBSERVED**이며 연속 감지·외부 SQLite 영속성·실제 Discord/전체 앱 OFF는 NOT_RUN. 관리자 Pages Write `ACCEPTED_RISK` 유지.
+
+## ops-host-scheduled-006 — Windows 30분 예약 자동 실행·영속 원장 (2026-12-01 KST)
+
+- [실측 예약 실행 및 안전 증거](evidence/ops-host-scheduled-006/summary.md): 현재 사용자의 Windows 작업 스케줄러 `Codygallery-SP10-ReadOnly-Monitor`를 실제 등록했다. CLI 2회·작업 수동 시작 1회 후 **17:20:20 KST 실제 예약 자동 발화 1회**를 확인했다(`LastTaskResult=0`, 누락 0). 네 번 모두 외부 Pages HTTPS 200·정확 SHA, 로컬 SQLite 원장 이력 `1→2→3→4` 지속 **PASS**. 관련 알림/외부 원장 회귀 **18 PASS**.
+- 읽기 전용 모니터는 클라우드 앱과 별도 Windows 호스트이지만 해당 PC의 전원과 사용자 세션에 의존한다. 실제 장애가 없어 Discord 메시지 전송과 재시도는 실행하지 않았다. `delivery_succeeded`를 허위 기록하지 않는 로직만 검증했다. GitHub Actions 최신 100개에 `schedule` 이벤트 **0**(수동 실행 3개), 외부 독립 SQLite·실제 Discord 테스트 채널·격리 클라우드 앱 전체 OFF·제품 E2E는 **NOT_RUN/NOT_OBSERVED**. 전체 SP-10 **IN_PROGRESS**, D-009 관리자 예외 정책 및 과거 제거 FAIL 유지.
