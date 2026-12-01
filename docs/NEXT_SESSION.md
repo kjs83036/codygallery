@@ -11,7 +11,7 @@
 - [원격 이중 GET 승인 후 실증 004](../spikes/sp-10/evidence/provider-preflight-004/summary.md): [실행 #46563158296](https://github.com/kjs83036/codygallery/actions/runs/46563158296), 보호 `main` `87627e6`, Environment 사용자 승인 후 실제 **두 GET 실행**. 공급자 현재 production ID 및 목록·과거 배포 동일 **PASS**, `provider_state_stable=true`; 과거 `aliases:null` → **BLOCKED**. 해당 run `completed/failure`는 의도한 안전 exit 2다. 관련 로컬 **145 PASS**, 삭제·배포 NOT_RUN.
 - [SP-04/SP-10 별칭 범위 독립 CLI](../spikes/sp-10/evidence/alias-scope-001/summary.md): Wrangler 인증 후 Preview **0건**, 기존 Production **3건**, 사용자 지정 도메인 **0건**, `PASS_SCOPE_ONLY`. 기존 `aliases:null` 의미는 미확정이며 삭제 사전 게이트 **BLOCKED**. 실제 배포 변경/삭제·purge NOT_RUN.
 - [SP-10 외부 감지](../spikes/sp-10/evidence/ops-monitor-003/summary.md): 전용 canonical 200/정확 바이트와 unavailable deployment 404를 구분하고 네 합성 사건의 첫 알림·중복 억제·delivery 실패 재시도·복구 후 재발 **13/13 PASS**. 실제 전체 앱 OFF와 Discord 실전 전달은 NOT_RUN.
-- [SP-10 provider 우회](../spikes/sp-10/evidence/provider-bypass-001/summary.md): **FAIL**. `main` required checks가 있어도 Wrangler Pages Write로 commit에 없는 로컬 바이트를 기존 `main` SHA Source로 production 배포 가능했고 최종 원격 **10/10**이 합성 payload와 일치했다. CI 전용 Pages Write 권한 경계가 필요하다.
+- [SP-10 provider 우회](../spikes/sp-10/evidence/provider-bypass-001/summary.md): **FAIL**. `main` required checks가 있어도 계정 소유자의 Wrangler Pages Write로 직접 production 배포 가능하다. **2026-11-30 사용자 합의에 따라 개인 관리 Cloudflare 계정의 관리자 직접 배포는 위험 수용**(정상 CI·승인형 배포는 필수), 기술적 강제 차단은 필수 게이트 아님. [D-009](DECISIONS.md) 참조.
 - [SP-10 GitHub 경계](../spikes/sp-10/CI_PAGES_ACCESS.md): 보호 `main` 두 필수 CI·strict·관리자 보호·승인형 Environment Secret 적용 PASS, 계정 수준 사람/로컬 Pages Write 우회 **FAIL 유지**. [DB readiness](../spikes/sp-10/evidence/django-host-ready-001/summary.md)의 최초 main CI #46463830094 **FAIL**은 보존, 후속 #46464784447에서 호스트 연결 2회·ORM migration **18/18 PASS**, 로컬 통합 **262 PASS/1 SKIP**.
 - [SP-08](../spikes/sp-08/RESULT.md): 합성 이미지 12/12·Python 3.12/Pillow 12.3 12/12·Edge 14/14 PASS, PR #2로 필수 CI와 `main`에 반영. 실제 업로드·스토리지/CDN·제품 접근성은 NOT_RUN. Dependabot 자동 PR 생성은 확인했고 개별 주요 버전 호환 검토는 남음.
 - [SP-10 로컬 Django 전체 OFF](../spikes/sp-10/evidence/local-app-off-002/summary.md): 임시 로컬 합성 Django 프로세스의 실제 종료→연결 오류→재기동 200→재종료와 알림 중복/재발 **2회 각 10/10 PASS**. GitHub run #46449317565의 Ubuntu 단계도 success이고 다운로드한 증거에서 10/10 및 기존 릴리스 15/15 PASS 재확인. 클라우드 실제 전체 OFF, 독립 감지와 Discord 전달은 여전히 NOT_RUN.
@@ -23,7 +23,7 @@
 - AWS 서울 EC2 1대·암호화 gp3는 유지. Free Plan 만료 2027-02-25 19:22 KST, 로컬 이전 목표 2027-02-11 이전. 월말 확정 비용·정식 운영 HTTPS/인증·DB 전체 장애는 미완료.
 
 ## 다음 3개 행동
-1. **SP-04/SP-10 공급자 안전:** 이중 GET `PASS`에 이어 [독립 Wrangler 별칭 경로 점검](../spikes/sp-10/evidence/alias-scope-001/summary.md)은 Preview 0건·사용자 지정 도메인 0건 `PASS_SCOPE_ONLY`. 과거 `aliases:null`은 끝내 **BLOCKED**이므로 동일 실험을 무작정 반복하지 않는다. 본 프로젝트의 증거용 배포는 삭제 금지. 다음에는 SP-10 **직접 Pages Write 우회 FAIL** 해소를 먼저 검토하고, SP-04 실제 운영 제거는 독립 원장·발행 정지/복귀·`t0`·타 PoP 검증을 갖춘 별도 격리 대상에서만 수행한다.
+1. **SP-10 다음 우선순위 — 안전 롤백·운영 감지:** **관리자 직접 Pages Write 우회는 사용자 위험 수용**(강제 차단 과제 재상정 금지). SP-10 10-C 안전 원장·차단 URL·DB 호환 롤백의 격리 통합 검증과 10-D 클라우드 전체 앱 OFF/독립 감지를 우선한다. SP-04의 과거 `aliases:null`은 `BLOCKED`; 기존 증거용 Pages 삭제 금지, 별도 안전 원장·발행 정지/복귀·`t0`·타 PoP 검증이 필요하다.
 2. **SP-09·SP-07:** 독립 오프호스트 백업은 `BLOCKED_TOOL_SAFETY`를 우회하지 않는다. SP-07 AWS 동일 시간·용량·동시성 및 공인 DNS·타 VPC/metadata 격리의 실제 경계 검증 재개 조건 확인.
 3. **SP-05/SP-10 10-D:** 사용자가 소유한 테스트 Discord 앱·채널/계정이 준비되면 실제 OAuth·가입·알림 전달 및 격리된 클라우드 전체 앱 OFF를 검증한다. 사용자 최종 제품 E2E·P1 공개는 별도 승인이 필요하다.
 

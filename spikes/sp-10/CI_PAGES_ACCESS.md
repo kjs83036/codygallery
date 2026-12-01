@@ -29,7 +29,7 @@ GitHub에는 이 브랜치를 `main`에 검토 가능한 형태로 반영하기 
 
 1. 기존 Cloudflare 계정을 그대로 사용한다. 실험 프로젝트의 검증/증거 보존이 끝난 뒤 불필요한 프로젝트를 별도 범위에서 정리한다. 새 계정 생성은 현재 필수로 보지 않는다.
 2. 계정 API 토큰의 `Pages Write` 한 개 권한 및 GitHub **Environment `sp10-pages-probe`의 Secret** 등록은 **완료**. 회수·회전 시에도 토큰 값을 로그, 대화, Git, 화면 기록에 남기지 않는다. 2027-03-01 만료 전 회전해야 한다.
-3. 계정 소유자·로컬 Wrangler OAuth의 Pages Write는 개인 프로젝트 비상 복구 경로로 남는다. 기존 [provider 우회 FAIL](evidence/provider-bypass-001/summary.md)을 별개 위험으로 기록하고, CI를 통해서만 공급자 변경이 가능하다는 강제 보증은 주장하지 않는다.
+3. 계정 소유자·로컬 Wrangler OAuth의 Pages Write는 개인 프로젝트 비상 복구 경로로 남는다. 사용자 합의에 따라 관리자 직접 배포 우회는 **위험 수용**으로 관리하고, 정상 운영에서는 필수 CI·승인형 배포를 사용한다. 기존 [provider 우회 FAIL](evidence/provider-bypass-001/summary.md)은 실험 사실로 보존하며 CI를 통한 변경만 기술적으로 강제할 수 있다고 주장하지 않는다. 관리자의 Pages Write 완전 차단은 **필수 공개 차단 조건이 아니다**([D-009](../../docs/DECISIONS.md)).
 4. 최종 검증된 `main` **`e3ea6a7`**의 [push CI #46464784447](https://github.com/kjs83036/codygallery/actions/runs/46464784447) 성공과 [사용자 승인형 배포 #46464992801](https://github.com/kjs83036/codygallery/actions/runs/46464992801)의 두 작업 success를 확인했다. 기존 구 SHA 대기 실행 [#46462087236](https://github.com/kjs83036/codygallery/actions/runs/46462087236)은 취소됐고 새 전용 Pages 배포만 실행했다.
 5. [실제 원격 확인](evidence/pages-ci-deploy-001/summary.md): canonical·신규 배포 고유 주소의 두 파일 **20/20 바이트 일치 PASS**, 과거 고유 URL 두 곳도 **18/18 접근·바이트 일치**. 잘못된 자격증명이나 관리자 직접 공급자 변경 거부, 실제 안전 원장·차단 작품·schema 연동 등 provider 경계 잔여는 미검증이다.
 
@@ -38,6 +38,6 @@ GitHub에는 이 브랜치를 `main`에 검토 가능한 형태로 반영하기 
 - GitHub 계정 측 격리 Environment와 보호 브랜치·승인 규칙: **PASS** (실제 API 조회).
 - GitHub CI run·아티팩트 검증 코드와 변경 범위 테스트: 로컬 **PASS**.
 - Cloudflare Pages 계정 **쓰기 토큰** 발급·GitHub 환경 Secret 등록·해당 토큰의 로컬 Pages 목록 조회: **PASS**. 보호된 `main`의 성공한 push CI·승인된 [배포 #46464992801](https://github.com/kjs83036/codygallery/actions/runs/46464992801)와 공급자 실제 배포·원격 바이트 확인 **PASS**. 기존 `BLOCKED_USER_APPROVAL`은 해소됐다.
-- 기존 계정 소유자·로컬 Wrangler의 Pages Write 경로는 유지하므로 provider 우회 원격 재시험 **NOT_RUN**, 앞선 우회 **FAIL 유지**. 따라서 10-A 전체 **IN_PROGRESS**.
+- 기존 계정 소유자·로컬 Wrangler의 Pages Write 경로는 유지하며 provider 우회 원격 재시험 **NOT_RUN**, 앞선 우회 **FAIL 유지**. **사용자가 위험 수용한 운영 예외**이므로 이 사실만으로 10-A를 차단하거나 권한 회수를 최우선 과제로 설정하지 않는다. 실제 제품의 안전 원장·배포/롤백 호환성 및 운영 검증 등 다른 미완료 조건 때문에 SP-10 전체는 **IN_PROGRESS**다.
 
 참고: [Cloudflare CI Direct Upload](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/), [Pages 권한](https://developers.cloudflare.com/workers/authorization/workers/#cloudflare-pages), [GitHub 배포 환경](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
