@@ -12,3 +12,9 @@
 - 새 워크플로를 보호된 `main`에 반영한 뒤 기존 GitHub Environment의 승인 절차에서 API 신원 조회를 실행한다. 공급자 REST `canonical_deployment.id`·`latest_deployment.id`와 과거 2건의 `aliases=[]`, 정확한 도메인, 전체 배포 목록을 확인하고 바이트/원격 재조회와 결속한다.
 - 공급자 신원·alias가 확인돼도 실제 삭제 전에는 새 목록을 다시 조회해 경합 여부를 판단하고, `t0`/`t_verified`/타 PoP/복귀 조건을 검증해야 한다. 기존 증거용 프로젝트는 보존하며 `--force`, API `DELETE`·purge·rollback은 이번 실행에서 모두 **NOT_RUN**이다.
 - 기존 관리자/로컬 Wrangler Pages Write 경로의 CI 우회 **FAIL 유지**. 서비스 공개는 계속 보류한다.
+
+## 보호된 원격 GET 조회 실행 상태 (2026-12-01 KST)
+
+- [PR #11](https://github.com/kjs83036/codygallery/pull/11)을 필수 GitHub CI 성공 후 `main` 커밋 `1a10382f45d47de4ea70678927f7aad72767e903`에 병합했다. 코드 병합만 했으며 Pages 배포·제거는 수행하지 않았다.
+- [GitHub 수동 실행 #46559396901](https://github.com/kjs83036/codygallery/actions/runs/46559396901)을 같은 `main`에 요청했다. 확인 시 작업 `승인 후 Cloudflare 배포 신원 읽기 전용 확인`의 상태는 **`waiting`**이며, Environment `sp10-pages-probe` 승인 대기다. **GET API 요청 및 공급자 상세 실증은 아직 NOT_RUN**으로 유지한다.
+- 이후 승인되면 해당 실행의 두 대상 `canonical_deployment`·`latest_deployment`와 과거 alias 증거, 원격 작업 성공/실패·아티팩트·실제 URL을 확인하고 본 판정과 인계 상태를 갱신한다. Environment 승인자는 GitHub 사용자 승인 경계를 따른다.
