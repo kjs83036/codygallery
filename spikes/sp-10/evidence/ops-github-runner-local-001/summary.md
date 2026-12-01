@@ -1,0 +1,8 @@
+# SP-10 10-D Ubuntu 수동 Runner 워크플로 로컬 선행 검증
+
+- 실행 시각(UTC): 2026-12-01 05:29:38. 입력 기준: 작업 브랜치 `feat/sp04-gate-next-20261201`, 시작 HEAD `e0a1d89`. 실행기는 [run_external_runner_smoke.py](../../run_external_runner_smoke.py), 실제 GitHub workflow는 [sp10-external-monitor-readonly.yml](../../../../.github/workflows/sp10-external-monitor-readonly.yml)이다.
+- **로컬 PASS 5/5:** Windows / Python 3.12에서 SP-10 합성 Pages canonical `https://codygallery-sp10-20261130a.pages.dev/` 읽기 전용 HTTPS **3회**, 별도 Python 프로세스 **2개**(각 2회, 1회). 세 요청 모두 HTTP **200**·기대 digest `1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd` 일치. 실제 관찰 지연 **145.172ms, 112.983ms, 104.293ms**.
+- 변경 파일에 대한 회귀 **21/21 PASS** (`test_external_runner_smoke.py`, `test_external_durable_probe.py`, `test_ops_monitor.py`). 고정 Pages 후보 바이트 SHA 검증, 정상·원격 실패·자식 프로세스 타임아웃·잘못된 로컬 fixture에서 증거 생성/안전 차단 확인. Python 문법 컴파일 PASS.
+- [원시 결과](result.json), [원시 HTTPS 요청 CSV](samples.csv), [SQLite 감사](journal.json)을 보관했다. 일회용 `monitor.sqlite3`는 로컬 실증 후 바이너리 보관 대상에서 제외했다. 정상 응답만 수신해 감사 기록은 **0건**이다. 이 빈 원장은 실패 감지가 작동하지 않았다는 뜻이 아니라, 이번 원격 검사 동안 장애가 관찰되지 않았다는 뜻이다.
+- **수동 workflow_dispatch 준비:** `main`에서만 실행, GitHub `ubuntu-latest` Runner, `contents: read`, checkout 자격증명 보존 비활성, 비밀값·Cloudflare 변경 자격증명·Discord 미사용. 결과가 실패해도 `always()`로 원시 결과를 artifact에 업로드하도록 작성. 실제 GitHub Runner 실행은 `main` 병합 뒤 총괄 작업자가 진행할 예정이므로 현재 **NOT_RUN**이다.
+- **NOT_RUN:** 실제 GitHub Ubuntu Runner 외부 네트워크 경로, 운영 앱 전체 강제 OFF, Discord 메시지 발송·수신, 스케줄러 상시 실행, 오프호스트 원장 지속성. 10-D 부분 실증 유지. D-009 관리자 직접 Pages Write는 사용자 수용 `ACCEPTED_RISK`, 기술적 차단 `NOT_REQUIRED`이며 과거 provider 우회 `FAIL` 사실을 그대로 보존한다.
