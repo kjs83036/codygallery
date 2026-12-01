@@ -1,0 +1,34 @@
+name: SP10 격리 HTTP 실제 장애 Discord 검증
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-outage:
+    name: 격리 503·복구 HTTP 감지와 Discord ACK
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: GitHub Runner 격리 HTTP 장애와 Discord 실전 전송
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          python spikes/sp-10/run_isolated_discord_outage.py --output sp10-discord-http-outage
+      - name: 비밀값 제외된 검증 증거 보존
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sp10-discord-http-outage-${{ github.run_id }}
+          path: sp10-discord-http-outage/result.json
+          if-no-files-found: ignore
+          retention-days: 7

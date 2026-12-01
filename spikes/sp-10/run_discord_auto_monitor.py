@@ -27,8 +27,8 @@ from run_external_runner_smoke import CANONICAL_URL, FIXTURE, PINNED_SHA256
 EVENT_KEY = "github-auto:synthetic-pages"
 
 
-def _event_state(database: Path, kind: str) -> dict | None:
-    event_id = AlertLedger._event_id(kind, EVENT_KEY)
+def _event_state(database: Path, kind: str, event_key: str = EVENT_KEY) -> dict | None:
+    event_id = AlertLedger._event_id(kind, event_key)
     with sqlite3.connect(str(database), timeout=10) as conn:
         conn.row_factory = sqlite3.Row
         row = conn.execute(
@@ -38,8 +38,8 @@ def _event_state(database: Path, kind: str) -> dict | None:
     return dict(row) if row else None
 
 
-def _is_open(database: Path, kind: str) -> bool:
-    state = _event_state(database, kind)
+def _is_open(database: Path, kind: str, event_key: str = EVENT_KEY) -> bool:
+    state = _event_state(database, kind, event_key)
     return state is not None and not bool(state["resolved"])
 
 
@@ -47,9 +47,14 @@ def run(
     state_dir: Path, output_dir: Path, *, webhook_url: str,
     transport: DiscordTransport, probe=probe_external,
     fixture_path: Path = FIXTURE, now: int | None = None,
-    sleep=time.sleep,
+    sleep=time.sleep, mode: str = "pages",
 ) -> dict:
     """확정된 두 번의 관찰만 전환으로 처리하고 ACK/재시도 상태를 저장한다."""
+    if mode not in ("pages", "isolated-http") or (mode == "isolated-http" and probe is probe_external):
+        raise ValueError("auto_monitor_mode_invalid")
+    event_key = EVENT_KEY if mode == "pages" else "github-auto:isolated-runner-http"
+    target = "SP-10 synthetic Pages only" if mode == "pages" else "SP-10 isolated runner HTTP only"
+    subject = "합성 Pages" if mode == "pages" else "격리 GitHub Runner HTTP 서버"
     # 비밀값 오류가 나면 네트워크/상태 기록에 영향을 주기 전에 거부한다.
     validate_webhook_url(webhook_url)
     at = int(time.time()) if now is None else now
@@ -89,16 +94,16 @@ def run(
     dedup_reason = None
 
     if all(healthy):
-        down_open = _is_open(database, "backend_down")
-        recovery = _event_state(database, "backend_recovered")
+        down_open = _is_open(database, "backend_down", event_key)
+        recovery = _event_state(database, "backend_recovered", event_key)
         if down_open:
-            journal.resolve("backend_down", EVENT_KEY, at)
+            journal.resolve("backend_down", event_key, at)
             transition = "recovered"
-            claim = journal.observe("backend_recovered", EVENT_KEY, at)
+            claim = journal.observe("backend_recovered", event_key, at)
         elif recovery is not None and not recovery["resolved"] and recovery["last_delivered"] is None:
             # 지난 실행의 복구 메시지가 실패했을 때만 재시도한다.
             transition = "recovery_retry"
-            claim = journal.observe("backend_recovered", EVENT_KEY, at)
+            claim = journal.observe("backend_recovered", event_key, at)
         else:
             transition = "healthy"
             claim = None
@@ -107,22 +112,22 @@ def run(
             if claim["notify"]:
                 result = deliver_claim(
                     journal, claim["event_id"], claim["claim_id"], at,
-                    "[CodyGallery SP-10 자동 감시] 합성 Pages 복구 확인\n"
+                    f"[CodyGallery SP-10 자동 감시] {subject} 복구 확인\n"
                     "테스트 대상 응답이 2회 연속 정상입니다. 실제 제품의 복구 알림이 아닙니다.",
                     webhook_url=webhook_url, transport=transport,
                 )
                 delivery_state = "ACK" if result.acknowledged else result.reason
                 delivery_http_status = result.http_status
     elif not any(healthy):
-        if _is_open(database, "backend_recovered"):
-            journal.resolve("backend_recovered", EVENT_KEY, at)
+        if _is_open(database, "backend_recovered", event_key):
+            journal.resolve("backend_recovered", event_key, at)
         transition = "incident"
-        claim = journal.observe("backend_down", EVENT_KEY, at)
+        claim = journal.observe("backend_down", event_key, at)
         dedup_reason = claim["reason"]
         if claim["notify"]:
             result = deliver_claim(
                 journal, claim["event_id"], claim["claim_id"], at,
-                "[CodyGallery SP-10 자동 감시] 합성 Pages 응답 오류\n"
+                f"[CodyGallery SP-10 자동 감시] {subject} 응답 오류\n"
                 "동일 테스트 대상에 대한 2회 연속 점검이 실패했습니다. "
                 "실제 제품 장애 알림이 아닙니다.",
                 webhook_url=webhook_url, transport=transport,
@@ -138,7 +143,7 @@ def run(
     report = {
         "status": status,
         "checked_at_utc": datetime.fromtimestamp(at, timezone.utc).isoformat(),
-        "target": "SP-10 synthetic Pages only",
+        "target": target,
         "samples": samples,
         "transition": transition,
         "discord_delivery": delivery_state,
