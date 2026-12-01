@@ -163,6 +163,61 @@ def test_invalid_fixture_rejects_without_sending(tmp_path):
     assert not calls and not (tmp_path / "state").exists()
 
 
+def test_cache_loss_fails_before_probe_and_does_not_reopen_incident(tmp_path):
+    probes = []
+    sends = []
+    with pytest.raises(ValueError, match="auto_monitor_previous_state_missing"):
+        run(
+            tmp_path / "restored", tmp_path / "out",
+            webhook_url=WEBHOOK, transport=lambda req: sends.append(req),
+            probe=lambda *args, **kwargs: probes.append(True),
+            now=100, require_prior_state=True,
+        )
+    assert not probes and not sends
+    assert not (tmp_path / "restored").exists()
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("contents", [b"invalid sqlite file", b""])
+def test_corrupt_or_uninitialized_cache_fails_closed(tmp_path, contents):
+    directory = tmp_path / "restored"
+    directory.mkdir()
+    database = directory / "alerts.sqlite3"
+    database.write_bytes(contents)
+    sends = []
+    with pytest.raises(ValueError, match="auto_monitor_previous_state_invalid"):
+        run(
+            directory, tmp_path / "out", webhook_url=WEBHOOK,
+            transport=lambda req: sends.append(req),
+            probe=probe_for([True, True]), now=100,
+            require_prior_state=True, sleep=lambda _: None,
+        )
+    assert not sends and not (tmp_path / "out").exists()
+    assert database.read_bytes() == contents
+
+
+def test_restored_cache_preserves_incident_state_and_recovery_ack(tmp_path):
+    sends = []
+
+    def accept(req):
+        sends.append(req)
+        return DiscordHTTPResponse(200, ACK)
+
+    initial = execute(tmp_path, "down", [False, False], 100, accept)
+    assert initial["discord_delivery"] == "ACK"
+    recovery = run(
+        tmp_path / "state", tmp_path / "recovery",
+        webhook_url=WEBHOOK, transport=accept,
+        probe=probe_for([True, True]), now=140, sleep=lambda _: None,
+        require_prior_state=True,
+    )
+    assert recovery["status"] == "PASS"
+    assert recovery["transition"] == "recovered"
+    assert recovery["discord_delivery"] == "ACK"
+    assert recovery["prior_state_required"] and recovery["prior_state_validated"]
+    assert len(sends) == 2
+
+
 def test_workflow_scope_schedule_secret_cache_and_no_deploy():
     source = WORKFLOW.read_text(encoding="utf-8")
     assert "  workflow_dispatch:" in source and "  schedule:" in source
@@ -175,6 +230,7 @@ def test_workflow_scope_schedule_secret_cache_and_no_deploy():
     assert "if: always()" in source
     assert "DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}" in source
     assert "run_discord_auto_monitor.py" in source
+    assert "--require-prior-state" in source
     assert "persist-credentials: false" in source
     assert "contents: write" not in source
     assert "wrangler deploy" not in source and "aws deploy" not in source
