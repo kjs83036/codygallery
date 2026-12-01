@@ -27,7 +27,7 @@ Discord 공식 HTTPS `wait=true`가 **HTTP 200 + 유효 메시지 ID**를 각각
 
 ## 미충족 범위
 
-- 실제 Discord 사용자 채널 화면의 육안 확인: **NOT_RUN**. 서버 ACK를 화면 확인과 동일시하지 않는다.
+- 실제 Discord 사용자 채널 화면의 육안 확인: 서버 ACK 검증 당시에는 **NOT_RUN**이었으나, **2026-12-01 사용자가 가상 장애·복구 두 건이 채널에 표시됐다고 직접 확인**했다(USER_CONFIRMED_2/2). 화면 캡처나 독립 실행기 검증은 제공되지 않았으므로 서버 ACK 실측과 사용자의 화면 확인을 분리해 기록한다.
 - 실제 클라우드 앱 전원/서비스 전체 OFF→감지→복구: **NOT_RUN**. 가상 사건은 실제 장애가 아니다.
 - GitHub 서로 다른 워크플로 실행 간 영속 SQLite, 운영 예약 감시가 감지한 실제 장애의 Discord 자동 발송: **NOT_RUN**. 현재는 `workflow_dispatch` 수동 검사만 송신한다.
 - 실제 Discord 429/5xx를 강제로 발생시킨 재시도: **NOT_RUN**. 모의 HTTP/SQLite 테스트로 계약만 검증했으며, 외부 rate limit 유발을 시도하지 않았다.
