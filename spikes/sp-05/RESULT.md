@@ -30,3 +30,9 @@
 
 - [증거](evidence/django-oauth-local-001/summary.md): [PR #46](https://github.com/kjs83036/codygallery/pull/46) CI 성공·main 병합. 안전 HTTPS/Host·state+PKCE S256·Discord issuer·5분 한 번 쓰는 원자 nonce·서버 DB 세션/CSRF·30분 idle/로그아웃, 매 등록·수정 POST의 길드 가입 확인과 제한 정책 fail-closed를 구현했다. 실제 **Django SessionMiddleware/CsrfViewMiddleware+임시 SQLite Client** 및 외부 Discord 모의 전송에서 **SP-05 54 PASS·122 subtests**, 별도 Client 통합 8조건 PASS.
 - 실제 Discord 앱/사용자 동의·가입/탈퇴, 서비스 코드 URLConf·제품 DB/작품·신고·소유권, 안정 HTTPS origin·공유 영속 원자 nonce·사용자 최종 E2E는 **NOT_RUN**. 실제 개인정보/운영 인증 값 미사용, SP-05 전체 `IN_PROGRESS`.
+
+## local-product-001 — 합성 SQLite 제품·소유권·신고 쿠키 (2026-12-02 KST)
+
+- [검증 범위·실패 경계](evidence/local-product-001/summary.md) · [pytest JUnit](evidence/local-product-001/test-results.xml). 기존 Django 인증 게이트에 세션 신원 기반 `protect_identity`를 추가하고, 분리된 일회용 SQLite의 최초 등록 동의·작품 등록/수정·URL 중복·소유자 삭제·24시간 신고/익명 7일 서명 쿠키를 실험했다. 등록·수정은 Discord 가입 조회 모의, 본인 작품 삭제는 유효한 세션 신원·소유권 검사로 수행한다. 합성 조회는 SP-08 카드 필드에 맞춘 허용 필드만 반환한다.
+- **PASS (로컬 합성 범위):** SP-05 전체 **80 PASS / 122 subtests**, 새 합성 제품/신고 경계 26조건. SQLite 트랜잭션에서 동일 쿠키·작품 **동시 20건 중 1건만 신고 접수**, 24시간 경계·7일 쿠키 변조/만료·CSRF/Origin 거부, 탈퇴 상태 본인 삭제와 타인 거부, 50/100자 원문 경계, 중복 URL 및 숨김 작품 수정·URL 변경/추천 해제, 타인 요청의 외부 URL 검사 선행 차단, 방문자 식별 키 정리 등을 확인했다. 독립 검토 후 **작품 ID 재사용 위험**을 SQLite `AUTOINCREMENT`로 차단하고 A 삭제→B 등록→오래된 A 신고·수정·삭제 거절, 비ASCII 서명 쿠키의 500 오류 차단, 앞뒤 공백으로 50자 제한 우회 차단을 추가 재검증했다.
+- **NOT_RUN/BLOCKED:** 실제 Discord 테스트 앱·인증 사용자·길드 탈퇴 및 공인 HTTPS/Funnel E2E, 제품 PostgreSQL·기존 Neon, SP-07 실제 URL 접속 확인, SP-04 긴급 CDN 제거·SP-09 복원, 관리자/계정 삭제·등록 제한(TBD-06/07), 신고 보관/예약 정리, 발행 최종 ACK 및 운영 인수 시험. SQLite 모형과 `202 pending` 응답을 실제 공개 완료로 간주하지 않는다. SP-05 전체 **IN_PROGRESS** 유지.
