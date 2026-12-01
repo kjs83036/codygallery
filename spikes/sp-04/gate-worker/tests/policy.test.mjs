@@ -38,6 +38,7 @@ test("차단 전 안전 후보 재개와 변조 상태는 거부", () => {
   assert.equal(transition(INITIAL_STATE, {expected_generation: 0, next_generation: 1, mode: "v2"}).ok, false);
   assert.equal(publicVersion({generation: 1, barrier: 2, mode: "v2"}), null);
   assert.equal(publicVersion({generation: 3, barrier: 2, mode: "v1"}), null);
+  assert.equal(publicVersion({generation: 5, barrier: 0, mode: "v1"}), null);
   assert.equal(validState({generation: true, barrier: 0, mode: "v1"}), false);
 });
 

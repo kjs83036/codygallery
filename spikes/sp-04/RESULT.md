@@ -81,3 +81,9 @@ SP-03 통합 실험에서 DB 변경 → 긴급 차단 → 이전 공개 HTTP `50
 
 - [GitHub #46590630252 원시 두 결과](gate-worker/evidence/mediated-github-remote-001/summary.md): 보호 `main` `aebcb30`에서 기존 안전 DO GET **20/20 PASS**, 신규 정적 HTML/JS/CSS 20/20·V2 빈 카탈로그 5/5·옛 이미지 404 5/5로 **별도 MSP 30/30 PASS(합계 50/50)**. `CF-Ray MSP`, 세대5 동일, 삭제 marker 재노출 0건. 실제 Cloudflare 상태 변경 없이 GET만 수행.
 - 앞선 최초 LAX 버전 전파 **28/30 FAIL**과 최종 LAX **30/30 PASS**, 신규 MSP **30/30 PASS**를 시간순으로 구분. 기존 Pages의 `t_verified-t0=80.469초/제안 60초 FAIL`, 전체 PoP·실제 사용자 데이터/이미지·오프호스트 floor·브라우저 E2E는 미해결. SP-04 전체 **IN_PROGRESS**.
+
+### failclosed-audit-001 — DO 오류·안전 상태 변조 및 독립 원격 재검증
+
+- [로컬·원격 원시 증거](gate-worker/evidence/failclosed-audit-001/summary.md): 실제 Worker 공개 함수에서 합성 DO 조회 실패·무효 상태·제어 인증·V1→차단→V2를 재현했다. 최초 비정상 `v1 generation=5/barrier=0`이 통과한 결함을 찾아 상태 불변식으로 수정, Node 최종 **22/22 PASS**, 관련 Python **20 PASS**, Wrangler `--dry-run` PASS. **실제 Cloudflare Worker 변경 배포 NOT_RUN**.
+- [GitHub Ubuntu #46598065983](https://github.com/kjs83036/codygallery/actions/runs/46598065983) 안전 DO 20/20·정적 shell/매개 API 30/30 합계 **50/50 PASS**(`CF-Ray MSP`). [별도 격리 CDN #46598070174](evidence/cdn-cross-vantage-003/summary.md) 삭제 상태 **60/60 PASS**. 원격 검증은 변경 전 Worker/기존 Cloudflare 배포의 읽기 전용 상태 관찰이다.
+- 기존 삭제 **80.469초/60초 FAIL**, `aliases:null` 차단, 실제 분산 t0·무료 한도 fail-closed·운영 사용자 데이터/이미지·독립 외부 floor·브라우저 E2E 미완료. SP-04 전체 `IN_PROGRESS`, P1 공개 보류.
