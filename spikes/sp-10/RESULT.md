@@ -50,7 +50,7 @@
 
 ## pages-ci-boundary-001 — 승인형 GitHub 배포 경로·권한 경계 준비 (2026-12-01 KST)
 
-- [설계·검증 기록](CI_PAGES_ACCESS.md): GitHub Environment `sp10-pages-probe` 생성 후 API 재조회. `main`과 같은 보호 브랜치만 배포 가능하며 계정 소유자 승인 필요. 이후 [pages-ci-token-001](evidence/pages-ci-token-001/summary.md)에서 `Pages Write` 계정 토큰 생성 및 GitHub 환경 Secret 2개 등록·조회 PASS, 토큰을 사용한 로컬 `wrangler pages project list`도 PASS. 실제 Cloudflare CI 배포는 NOT_RUN.
+- [설계·검증 기록](CI_PAGES_ACCESS.md): GitHub Environment `sp10-pages-probe` 생성 후 API 재조회. `main`과 같은 보호 브랜치만 배포 가능하며 계정 소유자 승인 필요. 이후 [pages-ci-token-001](evidence/pages-ci-token-001/summary.md)에서 `Pages Write` 계정 토큰 생성 및 GitHub 환경 Secret 2개 등록·조회 PASS, 토큰을 사용한 로컬 `wrangler pages project list`도 PASS. **당시** 실제 Cloudflare CI 배포는 NOT_RUN이었으며 2026-12-01 [승인형 배포](evidence/pages-ci-deploy-001/summary.md)에서 후속 PASS했다.
 - [합성 배포 워크플로](../../.github/workflows/sp10-pages-gated-deploy.yml): 수동 실행·보호된 `main`·성공한 CI push run/HEAD/필수 job 확인·소스 바이트와 artifact digest 검사 후에만 Environment를 사용하는 공급자 배포 작업으로 넘어간다. 대상은 전용 `codygallery-sp10-20261130a`로 고정했다.
 - [검증 코드](verify_pages_ci.py)와 [보안 회귀](tests/test_verify_pages_ci.py) 추가. 로컬 SP-10 **65 PASS** (계속 추가될 테스트는 최신 실행 결과를 따른다).
 - [PR 리뷰 게이트 001](evidence/pr-review-gate-001/summary.md) 후속: Environment 승인 대기 중 `main`이 바뀐 뒤 이전 후보가 배포될 수 있는 경계를 발견해 배포 **직전** 원격 `main` SHA 재조회를 추가했다. 로컬 SP-10 **67 PASS**. 합성 fixture 외 실제 안전 원장/URL 차단·스키마와 Cloudflare production 결과의 원격 증명은 아직 NOT_RUN.
@@ -68,10 +68,16 @@
 
 - [실패와 수정·로컬 근거](evidence/django-host-ready-001/summary.md): PR #2 병합 후 `main` CI #46463830094에서 실제 PG17 Django migration 단계 `OperationalError`로 **FAIL**, 후보 생성 skipped, 컨테이너 정리 PASS. 원격 원시 아티팩트를 조회했고 최초 실패를 보존했다.
 - `docker exec pg_isready` 이후 별도의 **호스트 127.0.0.1 PostgreSQL 인증 연결 확인**을 최대 60회 재시도하는 게이트를 추가했다. 일회용 PG17 실제 migration·rollback **18/18 PASS**, 단위 회귀 3 PASS, 전체 SP-03/04/08/09/10 **262 PASS / 1 SKIP / 27 subtests PASS**.
-- **판정:** 이전 CI 실패는 계속 FAIL이며, 해당 수정 반영 후 새 보호 `main` CI 검증은 별도 수행해야 한다. 운영 DB·제품 스키마 이전은 NOT_RUN.
+- **판정:** 이전 CI 실패는 계속 FAIL. 이후 새 보호 `main`의 [CI #46464784447](https://github.com/kjs83036/codygallery/actions/runs/46464784447)는 두 필수 작업 success, 실제 내려받은 Ubuntu 리허설 아티팩트의 호스트 인증 시도 2회 및 Django migration **18/18 PASS·정리 PASS**. 운영 DB·제품 스키마 이전은 NOT_RUN.
+
+## pages-ci-deploy-001 — 사용자 승인 후 GitHub→Pages 실제 배포 (2026-12-01 KST)
+
+- [원시 원격 증거·요약](evidence/pages-ci-deploy-001/summary.md): 성공한 보호 `main` CI #46464784447의 HEAD `e3ea6a7`·합성 후보 manifest/바이트 확인 후 [배포 #46464992801](https://github.com/kjs83036/codygallery/actions/runs/46464992801)에서 사전 검사와 승인 후 Pages 배포 작업 **둘 다 success**. 대상은 `codygallery-sp10-20261130a`, 신규 고유 배포 ID `23f0d23b`.
+- **독립 원격 검증:** canonical + 신규 고유 배포 주소의 `index.html`·`catalog.json` 각 5회 **20/20 PASS**. 기존 고유 주소 2곳의 동일 파일 각 3회 **18/18 PASS**로 지속 접근 위험 재확인.
+- **부분 PASS:** GitHub Environment 승인형 정상 경로의 CI→Cloudflare 실제 배포와 바이트 무결성 검증 완료. 기존 관리자/로컬 Pages Write 우회 **FAIL 유지**, 실제 안전 원장·차단 상태·제품 배포/복구·CDN 전체 제거는 미완료.
 
 ## 게이트
 
 - **PARTIAL PASS:** 10-A는 실제 GitHub CI와 정확한 HEAD/합성 산출물 SHA 결속, `merge_group`, Django 배포 설정 검사까지 확인했고 10-C는 로컬 안전 rollback과 실제 격리 Cloudflare production rollback까지 통과했다. 실제 provider rollback은 동일 안전 후보끼리만 검증했다.
-- **NOT_RUN:** provider 직접 쓰기 권한을 CI 전용 경로로 제한하는 실제 권한 변경, 실제 AWS 배포 rollback, 제품 Django migration/운영 DB schema rollback, 실제 비밀 저장소·Dependabot의 원격 PR 동작, 실제 전체 앱 OFF 감지와 durable 모니터 운영, Discord 실제 전달·수신·실패·중복, 실제 제품 E2E.
+- **NOT_RUN:** provider 직접 쓰기 권한을 CI 전용 경로로 제한하는 실제 권한 변경, 실제 AWS 배포 rollback, 제품 Django migration/운영 DB schema rollback, 실제 비밀 저장소·Dependabot 업데이트 PR 호환성 검증, 실제 전체 앱 OFF 감지와 durable 모니터 운영, Discord 실제 전달·수신·실패·중복, 실제 제품 E2E.
 - **BLOCKED:** SP-09 오프호스트 데이터 복구·실제 안전 원장 분리는 미완료; 해당 항목을 우회해 공개할 수 없다. 최종 P1 공개 게이트는 계속 보류한다.

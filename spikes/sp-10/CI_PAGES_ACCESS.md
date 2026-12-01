@@ -8,7 +8,7 @@
 - [별도 배포 워크플로](../../.github/workflows/sp10-pages-gated-deploy.yml)는 **수동 실행만** 허용한다. `main`의 정확한 SHA에 대한 `sp10-synthetic-ci.yml`의 **성공한 push run** 및 필수 작업 2개의 success를 GitHub API에서 재조회한다.
 - 해당 run의 `sp10-synthetic-candidate-<run_id>-<attempt>`를 다운로드해 manifest/바이트를 저장소 소스의 합성 고정 후보와 비교한다. 확인된 `index.html`·`catalog.json` 두 파일만 다음 작업으로 넘긴다.
 - 승인 뒤에는 최신 원격 `main` HEAD가 검증 시작 SHA와 같은지 다시 확인한 다음 `codygallery-sp10-20261130a` **격리 실험 프로젝트만** 지정해 배포한다. AWS, 기존 Pages 프로젝트, 운영 DB 및 실제 제품은 대상으로 삼지 않는다.
-- Environment Secret에는 `SP10_CLOUDFLARE_ACCOUNT_ID`와 `SP10_CLOUDFLARE_API_TOKEN` **2개**를 등록해 GitHub API에서 재확인했다. 실제 생성·등록·목록 조회는 [pages-ci-token-001](evidence/pages-ci-token-001/summary.md) 참고. 외부 Pages CI 업로드는 아직 `NOT_RUN`.
+- Environment Secret에는 `SP10_CLOUDFLARE_ACCOUNT_ID`와 `SP10_CLOUDFLARE_API_TOKEN` **2개**를 등록해 GitHub API에서 재확인했다. 실제 생성·등록·목록 조회는 [pages-ci-token-001](evidence/pages-ci-token-001/summary.md) 참고. 승인 후 실제 배포·원격 바이트 검증은 [pages-ci-deploy-001](evidence/pages-ci-deploy-001/summary.md)에서 **PASS**.
 
 ## Cloudflare 권한 경계의 한계와 적용 조건
 
@@ -30,14 +30,14 @@ GitHub에는 이 브랜치를 `main`에 검토 가능한 형태로 반영하기 
 1. 기존 Cloudflare 계정을 그대로 사용한다. 실험 프로젝트의 검증/증거 보존이 끝난 뒤 불필요한 프로젝트를 별도 범위에서 정리한다. 새 계정 생성은 현재 필수로 보지 않는다.
 2. 계정 API 토큰의 `Pages Write` 한 개 권한 및 GitHub **Environment `sp10-pages-probe`의 Secret** 등록은 **완료**. 회수·회전 시에도 토큰 값을 로그, 대화, Git, 화면 기록에 남기지 않는다. 2027-03-01 만료 전 회전해야 한다.
 3. 계정 소유자·로컬 Wrangler OAuth의 Pages Write는 개인 프로젝트 비상 복구 경로로 남는다. 기존 [provider 우회 FAIL](evidence/provider-bypass-001/summary.md)을 별개 위험으로 기록하고, CI를 통해서만 공급자 변경이 가능하다는 강제 보증은 주장하지 않는다.
-4. `main` 병합(`cd589c2`)과 새 CI push run [#46461847934](https://github.com/kjs83036/codygallery/actions/runs/46461847934) 성공, 승인형 배포 [#46462087236](https://github.com/kjs83036/codygallery/actions/runs/46462087236)의 `preflight` 성공까지 확인했다. 사용자 Environment 승인만 대기 중이며, 승인 후 실제 Cloudflare 배포 검증을 수행한다.
-5. 실제 배포가 완료된 후 Cloudflare 원격 파일 SHA·구배포 URL·잘못된 자격증명 또는 무단 배포 시도 거부를 검증해야 provider 경계 부분 PASS로 평가할 수 있다.
+4. 최종 검증된 `main` **`e3ea6a7`**의 [push CI #46464784447](https://github.com/kjs83036/codygallery/actions/runs/46464784447) 성공과 [사용자 승인형 배포 #46464992801](https://github.com/kjs83036/codygallery/actions/runs/46464992801)의 두 작업 success를 확인했다. 기존 구 SHA 대기 실행 [#46462087236](https://github.com/kjs83036/codygallery/actions/runs/46462087236)은 취소됐고 새 전용 Pages 배포만 실행했다.
+5. [실제 원격 확인](evidence/pages-ci-deploy-001/summary.md): canonical·신규 배포 고유 주소의 두 파일 **20/20 바이트 일치 PASS**, 과거 고유 URL 두 곳도 **18/18 접근·바이트 일치**. 잘못된 자격증명이나 관리자 직접 공급자 변경 거부, 실제 안전 원장·차단 작품·schema 연동 등 provider 경계 잔여는 미검증이다.
 
 ## 현재 판정
 
 - GitHub 계정 측 격리 Environment와 보호 브랜치·승인 규칙: **PASS** (실제 API 조회).
 - GitHub CI run·아티팩트 검증 코드와 변경 범위 테스트: 로컬 **PASS**.
-- Cloudflare Pages 계정 **쓰기 토큰** 발급·GitHub 환경 Secret 등록·해당 토큰의 로컬 Pages 목록 조회: **PASS**. [PR #1](https://github.com/kjs83036/codygallery/pull/1) `main` 병합 및 새 push CI·수동 배포 사전 검증까지 **PASS**. [배포 #46462087236](https://github.com/kjs83036/codygallery/actions/runs/46462087236)는 보호 Environment의 승인 대기(`waiting`)이며 실제 Cloudflare 배포/원격 검증은 **BLOCKED_USER_APPROVAL / NOT_RUN**.
+- Cloudflare Pages 계정 **쓰기 토큰** 발급·GitHub 환경 Secret 등록·해당 토큰의 로컬 Pages 목록 조회: **PASS**. 보호된 `main`의 성공한 push CI·승인된 [배포 #46464992801](https://github.com/kjs83036/codygallery/actions/runs/46464992801)와 공급자 실제 배포·원격 바이트 확인 **PASS**. 기존 `BLOCKED_USER_APPROVAL`은 해소됐다.
 - 기존 계정 소유자·로컬 Wrangler의 Pages Write 경로는 유지하므로 provider 우회 원격 재시험 **NOT_RUN**, 앞선 우회 **FAIL 유지**. 따라서 10-A 전체 **IN_PROGRESS**.
 
 참고: [Cloudflare CI Direct Upload](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/), [Pages 권한](https://developers.cloudflare.com/workers/authorization/workers/#cloudflare-pages), [GitHub 배포 환경](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
