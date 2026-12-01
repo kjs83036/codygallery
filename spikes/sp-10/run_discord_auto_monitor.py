@@ -27,6 +27,21 @@ from run_external_runner_smoke import CANONICAL_URL, FIXTURE, PINNED_SHA256
 EVENT_KEY = "github-auto:synthetic-pages"
 
 
+def _validate_prior_state(database: Path) -> None:
+    """캐시 복원 실패를 신규 정상 원장으로 오인하지 않고 감시를 중단한다."""
+    if not database.is_file():
+        raise ValueError("auto_monitor_previous_state_missing")
+    try:
+        with sqlite3.connect(str(database), timeout=10) as conn:
+            check = conn.execute("PRAGMA quick_check").fetchone()
+            if check is None or check[0] != "ok":
+                raise ValueError("auto_monitor_previous_state_invalid")
+            conn.execute("SELECT event_id, resolved FROM alert_events LIMIT 1").fetchone()
+            conn.execute("SELECT event_id, action FROM alert_journal LIMIT 1").fetchone()
+    except sqlite3.DatabaseError:
+        raise ValueError("auto_monitor_previous_state_invalid") from None
+
+
 def _event_state(database: Path, kind: str, event_key: str = EVENT_KEY) -> dict | None:
     event_id = AlertLedger._event_id(kind, event_key)
     with sqlite3.connect(str(database), timeout=10) as conn:
@@ -48,6 +63,7 @@ def run(
     transport: DiscordTransport, probe=probe_external,
     fixture_path: Path = FIXTURE, now: int | None = None,
     sleep=time.sleep, mode: str = "pages",
+    require_prior_state: bool = False,
 ) -> dict:
     """확정된 두 번의 관찰만 전환으로 처리하고 ACK/재시도 상태를 저장한다."""
     if mode not in ("pages", "isolated-http") or (mode == "isolated-http" and probe is probe_external):
@@ -67,9 +83,13 @@ def run(
     output_dir = Path(output_dir)
     if output_dir.exists():
         raise FileExistsError("auto_monitor_output_exists")
+    if type(require_prior_state) is not bool:
+        raise ValueError("auto_monitor_prior_state_policy_invalid")
+    database = state_dir / "alerts.sqlite3"
+    if require_prior_state:
+        _validate_prior_state(database)
     state_dir.mkdir(parents=True, exist_ok=True)
     output_dir.mkdir(parents=True)
-    database = state_dir / "alerts.sqlite3"
     journal = DurableAlertJournal(database)
 
     samples = []
@@ -150,6 +170,8 @@ def run(
         "discord_http_status": delivery_http_status,
         "dedup_reason": dedup_reason,
         "run_state_storage": "GitHub Actions cache (eviction possible)",
+        "prior_state_required": require_prior_state,
+        "prior_state_validated": require_prior_state,
         "actual_product_outage": "NOT_RUN",
         "actual_channel_visual_confirmation": "NOT_RUN",
     }
@@ -163,12 +185,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--require-prior-state", action="store_true")
     args = parser.parse_args()
     try:
         report = run(
             args.state_dir, args.output,
             webhook_url=os.environ.get("DISCORD_WEBHOOK_URL", ""),
             transport=https_transport,
+            require_prior_state=args.require_prior_state,
         )
     except (ValueError, FileExistsError, OSError, sqlite3.DatabaseError):
         # 예외 메시지에 비밀값이 포함되어도 출력하지 않는다.
