@@ -108,3 +108,8 @@
 - [실제 독립 프로세스 합성 증거](evidence/ops-monitor-durable-004/summary.md): 기존 단일 프로세스 `AlertLedger`에서 동일 사건의 발송 전 재관찰·독립 인스턴스가 각각 알림을 시도할 수 있는 문제를 확인했다. 별도 [SQLite 원장](durable_alert_journal.py)에서 `BEGIN IMMEDIATE`로 원자적 선점하고 30초 임대 만료·stale ACK 거부·전달 성공 1시간 억제·실패 시 재시도·해결 후 재발을 기록한다. 독립 프로세스 10회에서 **9/9 PASS**, 감사 이력 **13건**. 동시 실행기 8개 중 1개만 선점, 관련 **7 PASS**, SP-10 전체 **145 PASS**(실행 시점).
 - 파일은 동일 호스트의 임시 SQLite이며 외부 알림의 정확히 한 번 전달, 불변/독립 스토리지, 실제 외부 스케줄러, 클라우드 전체 앱 OFF, Discord 실제 발송·수신 **NOT_RUN**. 10-D 로컬 상태 지속 가능성만 **부분 PASS**, SP-10 전체 `IN_PROGRESS`.
 - [경계 보강 005](evidence/ops-monitor-durable-005/summary.md): 임대 만료 뒤 다른 실행기의 재선점 전에도 늦은 ACK를 거부하도록 수정하고 별도 프로세스 리허설에 경계 재현을 추가했다. **독립 프로세스 11회·10/10 PASS**, 새 감지/서명 관련 회귀 **14 PASS**. 기존 004 결과는 이력으로 보존한다.
+
+## ops-external-durable-002 — 외부 HTTPS 반복 감지·SQLite 재시작 (2026-12-01 KST)
+
+- [원격 요청·모의 알림 원시 증거](evidence/ops-external-durable-002/summary.md): 별도 Python 프로세스 **8개**, SP-10 기존 합성 Pages HTTPS **11회** 읽기 전용 조회(현재 200/정확 SHA, 없는 alias 404), 100ms 설정 반복 점검 시작 간격 실제 **234.216ms** 관찰. 기대 digest를 합성 변경해 장애·복구·재발을 만들고 SQLite 원장의 중복 억제·재시작·모의 ACK **12/12 PASS**, 감사 **16건**, 관련 회귀 **15 PASS**.
+- 기존 클라우드 앱을 실제 종료하지 않았으며 `body_mismatch`는 **합성 기대 digest 오류**이고 `delivery_succeeded`는 실제 Discord 메시지가 아닌 **로컬 모의 ACK**다. 실제 전체 클라우드 OFF, Discord 전달/수신/실패, 상시 외부 스케줄러, 오프호스트 원장 **NOT_RUN**. 10-D 실제 외부 감지 경로 **부분 PASS**, SP-10 전체 `IN_PROGRESS`, D-009 관리자 위험 수용 `ACCEPTED_RISK` 및 공급자 직접 우회 `FAIL`은 유지.
