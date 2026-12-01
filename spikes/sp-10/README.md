@@ -20,6 +20,7 @@
 - [10-D 별도 GitHub Runner 읽기 전용 감지](run_external_runner_smoke.py): 고정 Pages 정상 URL/후보 SHA를 2개 별도 Python 프로세스에서 확인·감사 이력을 저장하고 실패를 artifact로 남기는 [수동·30분 예약 workflow](../../.github/workflows/sp10-external-monitor-readonly.yml)를 구성했다. 매시 7분·37분 예약은 GitHub 실행 지연·누락 가능성이 있으며 각 실행의 SQLite 원장은 별도로 생성된다.
 - [GitHub 별도 Ubuntu Runner 실제 실행](evidence/ops-github-runner-remote-001/summary.md): [#46585884442](https://github.com/kjs83036/codygallery/actions/runs/46585884442) `completed/success`, 독립 Python 프로세스 2개·실제 합성 Pages HTTPS 3/3 정확 SHA, 검증 **5/5 PASS**. 위 증거는 수동 1회 감지에 해당하며 예약 반복의 실제 실행·실제 Discord 발송과는 구분한다.
 - [10-D Discord 전송·ACK 계약](discord_alert.py): 공식 HTTPS webhook 호스트·경로 검증, `wait=true` 메시지 ID 승인, 리다이렉트/실패 거부, 비밀 노출 방지, SQLite 알림 원장에 실패·성공 및 429 `Retry-After`를 결속했다. [합성 계약 증거](evidence/discord-contract-001/summary.md)는 실제 전송 없이 48건 회귀를 확인했으며 현재 예약 Runner와 실전 연결은 별도다.
+- [10-D Windows 호스트 예약 감지](evidence/ops-host-scheduled-006/summary.md): [등록 스크립트](register_host_monitor.ps1)와 [실행기](run_host_monitor.py)로 PC에서 30분 간격 합성 Pages HTTPS/SHA 읽기 점검을 실행하고 저장소 외부 사용자 로컬 SQLite에 기록한다. 2026-12-01 17:20 KST 실제 자동 발화·정상 종료 `0`, 4회 실행 간 누적 4건 **PASS**. Discord 미발송은 ACK로 기록하지 않으며, GitHub `schedule` 이벤트는 여전히 관찰되지 않았다. PC 전원/계정/스케줄러가 독립 오프호스트 모니터를 대체하지 않는다.
 
 ## 운영 전 미충족
 

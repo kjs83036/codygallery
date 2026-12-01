@@ -1,0 +1,18 @@
+{
+  "task_name": "Codygallery-SP10-ReadOnly-Monitor",
+  "last_run_local": "2026-12-01T17:20:20+09:00",
+  "last_task_result": 0,
+  "next_run_local_at_observation": "2026-12-01T17:50:50+09:00",
+  "missed_runs": 0,
+  "pinned_sha256": "1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd",
+  "runs": [
+    {"id": "b1f89c5da1a2487198d1d99735015c65", "at_utc": "2026-12-01T08:18:34+00:00", "source": "manual_cli", "http_status": 200, "digest_verified": true, "persistent_runs": 1, "status": "PASS"},
+    {"id": "f415f549e11146e383b3370a20c9ab7b", "at_utc": "2026-12-01T08:18:34+00:00", "source": "manual_cli", "http_status": 200, "digest_verified": true, "persistent_runs": 2, "status": "PASS"},
+    {"id": "19890c2da3e842428a6dd35b6a4becc8", "at_utc": "2026-12-01T08:19:13+00:00", "source": "task_start_manual", "http_status": 200, "digest_verified": true, "persistent_runs": 3, "status": "PASS"},
+    {"id": "fa54b3b75b0b496b94ca4f22ecc09718", "at_utc": "2026-12-01T08:20:03+00:00", "source": "task_trigger_automatic", "http_status": 200, "digest_verified": true, "persistent_runs": 4, "status": "PASS"}
+  ],
+  "actual_discord_delivery": "NOT_RUN",
+  "github_actions_schedule": "NOT_OBSERVED",
+  "off_host_journal": "NOT_RUN",
+  "cloud_app_off": "NOT_RUN"
+}
