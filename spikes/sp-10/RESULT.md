@@ -145,6 +145,11 @@
 - [GitHub 예약 워크플로](../../.github/workflows/sp10-discord-monitor-auto.yml)와 [실행기](run_discord_auto_monitor.py): 기존 GitHub Secret만 Discord 전송기에 주입한다. 공개 합성 canonical의 고정 digest를 두 번 연속 검사한 뒤 장애·복구 상태가 확정될 때만 발송하며, GitHub Actions cache에 저장한 SQLite 원장을 다음 예약 실행에서 복원하고 같은 workflow를 직렬화한다. cache는 축출·누락될 수 있어 실행 간 정확히 한 번 전송을 보장하지 않는다.
 - 로컬 **신규 10 PASS**, 관련 Discord 회귀 **69 PASS**, SP-10 전체 **231 PASS**. GitHub 예약 이벤트 실제 발화, 원격 cache 상태 복원, 실제 장애 후 자동 전송은 이 시점 **NOT_RUN**이며 10-D 부분 구현, 전체 SP-10 **IN_PROGRESS**다. 유료 클라우드 리소스·구독을 만들지 않는다.
 
+## discord-auto-github-001 — GitHub 원격 연속 2회 정상 감시·상태 캐시 복원 (2026-12-01)
+
+- [원격 증거](evidence/discord-auto-github-001/summary.md): [수동 실행 #46649310692](https://github.com/kjs83036/codygallery/actions/runs/46649310692)와 [#46649396856](https://github.com/kjs83036/codygallery/actions/runs/46649396856) 모두 completed/success. 합성 Pages HTTPS **정확 상태 4/4 HTTP 200**, Discord **불필요한 전송 0건**, 각 실행의 공개 JSON artifact를 실제 다운로드해 확인했다.
+- 두 번째 실행에서 이전 첫 실행의 SQLite 캐시 복원 키 및 새로운 캐시 저장 키를 원격 GitHub Actions 로그로 확인했다. **실행 간 상태 전달 PASS**, 캐시의 영구 지속성·실제 장애 발생 시 자동 전송은 별개다. 신규 예약 schedule 이벤트 **NOT_OBSERVED**, 실제 앱 전체 OFF/복구·실패 도메인 독립 원장 **NOT_RUN**. SP-10 전체 **IN_PROGRESS**와 D-009 위험 수용 및 과거 제거 FAIL 유지.
+
 ## ops-host-scheduled-006 — Windows 30분 예약 자동 실행·영속 원장 (2026-12-01 KST)
 
 - [실측 예약 실행 및 안전 증거](evidence/ops-host-scheduled-006/summary.md): 현재 사용자의 Windows 작업 스케줄러 `Codygallery-SP10-ReadOnly-Monitor`를 실제 등록했다. CLI 2회·작업 수동 시작 1회 후 **17:20:20 KST 실제 예약 자동 발화 1회**를 확인했다(`LastTaskResult=0`, 누락 0). 네 번 모두 외부 Pages HTTPS 200·정확 SHA, 로컬 SQLite 원장 이력 `1→2→3→4` 지속 **PASS**. 관련 알림/외부 원장 회귀 **18 PASS**.
