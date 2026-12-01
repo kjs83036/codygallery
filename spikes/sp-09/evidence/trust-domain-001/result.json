@@ -1,0 +1,65 @@
+{
+  "experiment": "sp09-trust-domain-001",
+  "scope": "synthetic-local-files-only",
+  "result": "PARTIAL_PASS_WITH_CONFIRMED_GAP",
+  "checks_passed": 8,
+  "gaps_confirmed": 1,
+  "cases": [
+    {
+      "name": "current_with_separate_floor",
+      "status": "PASS",
+      "observed": {
+        "sequence": 105,
+        "public_generation": 106
+      }
+    },
+    {
+      "name": "missing_latest_ledger_record",
+      "status": "PASS",
+      "observed": "checkpoint_history_incomplete"
+    },
+    {
+      "name": "replayed_old_checkpoint_only",
+      "status": "PASS",
+      "observed": "checkpoint_rollback_detected"
+    },
+    {
+      "name": "replayed_ledger_and_checkpoint",
+      "status": "PASS",
+      "observed": "checkpoint_rollback_detected"
+    },
+    {
+      "name": "independent_floor_missing",
+      "status": "PASS",
+      "observed": "trusted_floor_missing_or_corrupt"
+    },
+    {
+      "name": "independent_floor_corrupt",
+      "status": "PASS",
+      "observed": "trusted_floor_missing_or_corrupt"
+    },
+    {
+      "name": "incorrect_independent_floor_key",
+      "status": "PASS",
+      "observed": "trusted_floor_signature_invalid"
+    },
+    {
+      "name": "floor_sequence_decrease",
+      "status": "PASS",
+      "observed": "trusted_floor_non_monotonic_update"
+    },
+    {
+      "name": "replayed_all_stores_same_failure_domain",
+      "status": "GAP_CONFIRMED",
+      "observed": {
+        "accepted_sequence": 104,
+        "accepted_public_generation": 103
+      }
+    }
+  ],
+  "cleanup_confirmed": true,
+  "external_transfer": "BLOCKED_TOOL_SAFETY",
+  "off_host_acl_immutable_storage": "NOT_RUN",
+  "permanent_key_and_floor": "NOT_RUN",
+  "multi_writer_atomicity": "NOT_RUN"
+}
