@@ -1,0 +1,12 @@
+{
+  "project": "codygallery-sp10-20261130a",
+  "deployments": [
+    "1c5eac80",
+    "8c70d695"
+  ],
+  "repeats": 3,
+  "total": 18,
+  "passed": 3,
+  "status": "FAIL",
+  "mode": "history_removed"
+}
