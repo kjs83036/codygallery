@@ -93,7 +93,7 @@ cloud-001 후속: Render를 실제 Suspend하여 `/healthz/` 503인 상태에서
 - **관리자 직접 Pages Write:** `ACCEPTED_RISK` — 코디갤러리 개인 운영 계정의 소유자/로컬 Wrangler 직접 쓰기 예외를 인지하고 수용
 - **관리자 직접 쓰기 기술적 차단:** `NOT_REQUIRED` — 이 예외의 완전한 차단은 SP-10 완료나 P1 공개의 필수 조건이 아님
 - **공급자 직접 배포 우회 실험:** `FAIL` — 우회가 실제 가능하다는 증거 보존, 정책 수용을 기술적 PASS로 오인하지 않음
-- **다음 검증:** `10-C, 10-D` — 안전 원장·호환 롤백, 클라우드 전체 장애 감지·알림
+- **다음 검증:** `10-D, 10-C` — 예약 감지·실제 장애 자동 알림을 먼저 실증하고, 안전 원장·운영 호환 롤백을 검증
 - **대체(SUPERSEDED) 범위:** 2026-11-30~12-01의 사람/로컬 Pages Write 회수·완전 차단을 필수로 규정한 **과거 조건만** 대체하며, 정상 배포의 CI/승인과 삭제·백업·복구 안전 게이트는 유지
 - **재검토 트리거:** 다른 배포 관리자 추가, 계정·토큰 침해 징후, 서비스 운영·권한 경계 변경 등 기존 위험 수용 전제의 변화
 <!-- ACTIVE_POLICY:D-009 END -->
@@ -120,3 +120,14 @@ cloud-001 후속: Render를 실제 Suspend하여 `/healthz/` 503인 상태에서
 2026-12-01 [실제 승인형 배포](../spikes/sp-10/evidence/pages-ci-deploy-001/summary.md): 보호된 `main` `e3ea6a7`의 두 필수 CI 작업 통과 뒤 사용자 Environment 승인으로 GitHub Actions→Cloudflare Pages 전용 합성 프로젝트 production 배포를 완료하고, canonical·신규 고유 URL의 공개 두 파일 **20/20 SHA-256·본문 바이트 일치 PASS**를 확인했다. 이전 고유 URL은 **18/18 접근 지속**하여 안전 제거 필요성을 재확인했다. 실사용 승인형 배포 경로의 가능성은 확인됐으나 관리자/OAuth Pages Write 우회 **FAIL**, 안전 원장·차단 URL·실제 제품 DB/백업·운영 알림 등 미검증이 남아 있어 D-009 **PROPOSED 유지**.
 
 2026-12-01 [사용자 기존 합의 재확인 — 관리자 직접 배포 위험 수용]: 2026-11-30 사용자는 **본인이 관리하는 코디갤러리 전용 Cloudflare 계정**을 사용하고 실험 프로젝트는 추후 정리하며, 관리자가 직접 Wrangler로 배포할 수 있는 능력은 **개인 운영에서 수용할 위험**으로 판단했다. 정상적인 변경·배포에는 GitHub 필수 CI 및 승인형 배포 경로를 적용하지만, **계정 소유자/로컬 Wrangler Pages Write 권한을 기술적으로 완전히 차단하는 것은 필수 작업이나 P1 공개 차단 조건으로 삼지 않는다.** 과거 [우회 실증](../spikes/sp-10/evidence/provider-bypass-001/summary.md)의 FAIL 사실은 지우거나 PASS로 바꾸지 않는다. 이는 운영자가 정책을 따르고 자격증명이 보호된다는 전제의 **위험 수용**으로, 제3자 자격증명 탈취까지 불가능함을 증명하는 것은 아니다. D-009 전체는 안전 원장·과거 URL 제거·운영 롤백·장애 알림 등의 미검증으로 **PROPOSED 유지**한다. 이전 11/30~12/01 문장의 '사람/로컬 Pages Write 차단이 필수'라는 조건은 이 사용자 합의로 **대체**하며 별도 최우선 작업으로 재상정하지 않는다.
+
+2026-12-01 추가 [현재 사용자 지정 우선순위]: 이번 작업 순서를 **10-D 예약 감지·Discord 실제 장애 알림 → 10-C 안전 롤백·SP-09 기록 → SP-04 무과금 이미지/긴급 삭제 → SP-05 실제 인증/E2E**로 갱신한다. 기존 10-C 선행 우선순위는 **SUPERSEDED(순서만 대체)**하며 10-C 자체의 완료 기준·과거 실험 사실은 변경하지 않는다. 현재 격리 10-D 실제 HTTP 장애/복구 Discord ACK [#46664877307](https://github.com/kjs83036/codygallery/actions/runs/46664877307) PASS와 10-C PG17 재검증 26/26 PASS는 각각 제품 운영 실증이 아니므로 D-009 **PROPOSED 유지**.
+
+## D-010 비공개 이미지용 무과금 저장소와 안전 삭제 경로 (PROPOSED)
+
+2026-12-01, G-002/T-003·G-003/T-005, D-002 무과금 절대 조건과 D-005~006 데이터/안전 원장 계약에 연계. Cloudflare R2 계정은 구독 비활성이고 활성화 시 자동 청구 위험이 있어 신규 자원 생성은 BLOCKED_ACCOUNT_SUBSCRIPTION. 학생 이미지가 과거 Pages 정적 배포에 포함되면 고유 URL이 삭제 전까지 남을 수 있으므로 저장소를 분리하고 공개 경로에서 **현재 DO 안전 세대를 확인한 후에만 매개 응답**한다.
+
+- **대안 비교:** (A) R2(현 계정 구독·과금 경계 위반), (B) Workers KV Free(무료 저장 1GB, 읽기 10만/일·쓰기 1천/일의 실패형 한도; 전역 캐시 stale 읽기는 60초 이상 가능), (C) D1 Free BLOB 또는 DO SQLite(스키마·쓰기/읽기 한도와 장애 결속 재검증 필요), (D) Pages 정적 Assets(과거 고유 URL 우회 위험). 이중 **(B)를 우선 무료 실증 후보**로 검토하되 최종 운영 저장소 채택은 보류한다. [KV 공식 한도](https://developers.cloudflare.com/kv/platform/limits/) · [초과 오류](https://developers.cloudflare.com/kv/platform/pricing/) · [전역 일관성](https://developers.cloudflare.com/kv/concepts/how-kv-works/).
+- **구현 근거:** [SP-04 kv-free-adapter-001](../spikes/sp-04/RESULT.md) [PR #41](https://github.com/kjs83036/codygallery/pull/41)에서 기존 R2 읽기 인터페이스와 호환되는 KV 어댑터를 구현했다. 1MiB WebP SHA-256·카탈로그 세대·DO 안전 상태 전후 검사, 삭제 404·오류 503을 포함하여 Worker Node **23 PASS**, 안전 shell **14 PASS**. 실제 KV namespace 바인딩·원격 쓰기/삭제·동시 t0 다지역 응답은 NOT_RUN.
+- **공개 게이트:** 이미지와 카탈로그의 쓰기·삭제에 앞서 DO 단조 세대를 높이고, 구세대 KV/오래된 Pages 고유 URL을 재노출하지 않도록 안전 확인과 공급자 삭제 범위를 검증해야 한다. **KV 같은 키에서 오래된 응답이 가능하므로 저장소의 읽기/쓰기만으로 삭제 60초를 보장하지 않는다.** 기존 Pages 최초 전체 제거 확인 t0+80.469초는 제안 60초 **FAIL**, 그 시각이 실제 노출 종료 시각이라는 의미는 아니다. [원시 검증](../spikes/sp-04/evidence/cdn-gated-removal-003/summary.md).
+- **채택 전 조건:** 현재 계정에서 카드·유료 구독·초과 자동 청구 없이 KV Free를 사용할 수 있는지 실제 읽기 전용 계정/요금 확인, 쓰기와 DO 안전 세대 선행 갱신의 원자 실패 처리, 불변 이미지 키·유효 SHA, 일별/총 용량 상한 실패 동작, 같은 t0의 독립 PoP·브라우저·기존 Pages 고유 URL 60초, SP-09 독립 영구 신뢰 하한·백업을 검증한다. 하나라도 미충족이면 미디어 발행을 차단한다. **PROPOSED**; 기존 D-002는 그대로 **ACCEPTED**.

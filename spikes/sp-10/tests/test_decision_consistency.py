@@ -27,7 +27,7 @@ EXPECTED = {
     "관리자 직접 Pages Write": "ACCEPTED_RISK",
     "관리자 직접 쓰기 기술적 차단": "NOT_REQUIRED",
     "공급자 직접 배포 우회 실험": "FAIL",
-    "다음 검증": "10-C, 10-D",
+    "다음 검증": "10-D, 10-C",
 }
 
 
@@ -84,8 +84,8 @@ def decision_errors(documents: dict[str, str]) -> list[str]:
         first = next((line for line in next_actions.splitlines()
                       if line.lstrip().startswith("1.")), "")
         if not ("10-C" in first and "10-D" in first
-                and first.index("10-C") < first.index("10-D")):
-            errors.append("다음 우선순위가 10-C 안전 롤백 → 10-D 감지·알림과 불일치")
+                and first.index("10-D") < first.index("10-C")):
+            errors.append("다음 우선순위가 10-D 감지·알림 → 10-C 안전 롤백과 불일치")
         old_mandatory = (
             "직접 Pages Write 우회 FAIL** 해소를 먼저",
             "관리자 직접 배포 차단을 최우선",
@@ -143,7 +143,7 @@ def test_regressions_are_detected(scenario, expected):
         documents["readme"] += "\nCI 전용 배포 자격증명/권한 경계가 필요하다\n"
     elif scenario == "restore_old_priority":
         documents["handoff"] = re.sub(
-            r"(?m)^1\. \*\*SP-10 다음 우선순위[^\n]+",
+            r"(?m)^1\. \*\*SP-10[^\n]+",
             "1. **SP-10 직접 Pages Write 우회 FAIL** 해소를 먼저 검토한다.",
             documents["handoff"], count=1,
         )

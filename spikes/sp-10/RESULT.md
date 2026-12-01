@@ -160,3 +160,12 @@
 - **사용자 화면 확인 추가(2026-12-01):** 테스트 전용 Discord 채널에 가상 장애·가상 복구 메시지 **2건 모두 표시됨**을 사용자가 확인했다(USER_CONFIRMED_2/2). 기존 원격 API ACK 결과와 구별하며 독립 화면 캡처나 예약 자동 알림 증거는 아니다.
 - [실제 원격 테스트](evidence/discord-live-002/summary.md): 사용자가 등록한 GitHub Actions Secret `DISCORD_WEBHOOK_URL`을 `main`의 `workflow_dispatch` 전용 읽기 권한 워크플로에 연결했다. [#46643121873](https://github.com/kjs83036/codygallery/actions/runs/46643121873), `main 0fdba99e`, `completed/success`. 다운로드한 원격 아티팩트에서 가상 장애 **HTTP 200+메시지 ID ACK**, 가상 복구 **HTTP 200+메시지 ID ACK**, 두 사건의 SQLite 재연결 중복 억제 **PASS** 확인. 해당 채널에 대한 비밀 URL/ID를 로그·아티팩트에 노출하지 않는다. 로컬 SP-10 **221 PASS**, PR #36 필수 CI 두 작업 성공.
 - 실제 서버 장애 유발·클라우드 전체 OFF·예약 모니터의 자동 Discord 통지·서로 다른 GitHub run 사이의 영속 원장·채널 UI 육안 확인은 **NOT_RUN**. 강제 Discord 429/5xx는 기존 모의 transport 회귀만 통과했으며 실제 외부 rate limit을 유발하지 않았다. **10-D 부분 PASS / SP-10 전체 IN_PROGRESS**. D-002의 절대 무과금 조건에 따라 R2 유료 구독 활성화는 금지한다. D-009 관리자 Pages Write 위험 수용과 과거 우회 FAIL 기록을 유지한다.
+
+## isolated-discord-live-001 — 격리 실제 HTTP 장애 자동 Discord ACK (2026-12-01)
+
+- [원격 원시 증거](evidence/isolated-discord-live-001/summary.md): [PR #40](https://github.com/kjs83036/codygallery/pull/40) 필수 CI 두 작업 성공·main 병합, GitHub Actions [#46664877307](https://github.com/kjs83036/codygallery/actions/runs/46664877307) 실제 실행 SUCCESS. Runner 내부 HTTP 상태를 정상 200/200→장애 503/503→지속 503/503→복구 200/200→안정 200/200으로 전환하여 **5/5 PASS**. Discord **장애·복구 각각 HTTP 200 ACK**, 같은 장애 중복 발송 억제, 정상 발송 0; 로컬 관련 **61 PASS**.
+- 실제 Discord 채널 UI 확인은 별도이며 신규 메시지 **NOT_RUN**. GitHub `workflow_dispatch` 실증이므로 `schedule` 이벤트는 **NOT_OBSERVED**, 실제 Cloudflare/AWS 전체 OFF·실제품 장애·호스트 간 영구 상태·키 관리 **NOT_RUN**. 상태 `IN_PROGRESS` 유지.
+
+## signed-rollback-local-004 — 격리 안전 원장·스키마 롤백 재검증 (2026-12-01)
+
+- [신규 원시 증거](evidence/signed-rollback-local-004/summary.md): 일회용 PostgreSQL17·로컬 HTTP·서명 원장 및 스키마 2↔3 통합 회귀 **26/26 PASS**, 컨테이너 삭제 확인. 실제 운영 DB·Cloudflare 고유 URL의 롤백·영구 원장 **NOT_RUN**. 기존 [003](evidence/signed-rollback-local-003/summary.md)의 실험 결과를 대체하지 않고 독립 재현으로 보존한다.

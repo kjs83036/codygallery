@@ -63,3 +63,7 @@
 
 - [합성 실제 실행과 미해결 위험](evidence/monotonic-floor-002/summary.md): 독립 저장소의 *계약*을 모형화하여 `GET` floor 최신값과 `POST` 예상 revision을 통한 CAS, 하한 선행 갱신→원장 미완료·checkpoint 미완료 공개 거부, 정상 checkpoint 복구, 서명된 과거 head 재생 차단, API 장애 fail-closed와 응답 유실 뒤 상태 재확인 **9/9 PASS**. 동시 writer **8개 중 1개만 CAS 성공**, 로컬 단위 **8 PASS**.
 - 이 코드는 외부 원격 서비스가 아닌 단일 PC 메모리 시뮬레이터이다. 기존 서명 하한·원장 공동 rollback **1 GAP_CONFIRMED는 미해결**이며 오프호스트 ACL·독립 장애 도메인·영구 키/상태·실제 CAS·Cloudflare 안전 공개 결속은 **NOT_RUN**, 실제 전송 `BLOCKED_TOOL_SAFETY` 유지. SP-09 전체 `IN_PROGRESS`.
+
+## monotonic-floor-003 — 독립 로컬 재실행 (2026-12-01)
+
+- [신규 원시 증거](evidence/monotonic-floor-003/summary.md): 8명 동시 writer 1명 CAS 승자·floor 선행 게시·오류·역행·재생 차단을 **9/9 PASS**로 재확인. 원시 결론 `PARTIAL_PASS_PRIOR_GAP_REMAINS`; ledger·checkpoint·floor를 **모두 공동 롤백하면 기존 `GAP_CONFIRMED`가 재현 가능한 구조**이다. 독립 오프호스트 영구 신뢰 anchor·실제 ACL/서명 키·복구·다중 호스트 CAS 및 공개 게이트 실증은 `NOT_RUN`, 원격 전송 `BLOCKED_TOOL_SAFETY` 유지.
