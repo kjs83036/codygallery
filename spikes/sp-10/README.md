@@ -11,6 +11,7 @@
 - [CI 전용 Pages 권한 설계](CI_PAGES_ACCESS.md): GitHub `sp10-pages-probe` Environment에 보호 브랜치·승인 규칙을 적용하고, `main`의 신뢰된 CI 결과를 재검증하는 별도 수동 합성 배포 경로를 준비했다. 실제 Cloudflare 토큰/Environment Secret 및 기존 소유자 권한 축소는 아직 미완료다.
 - [Cloudflare probe](cloud_pages_probe.py): `codygallery-sp10-*` 전용 프로젝트와 8자리 고유 deployment id만 허용하고, canonical/고유 URL의 실제 바이트를 로컬 검증 후보와 반복 대조한다. [cloud-release-001](evidence/cloud-release-001/summary.md)에서 실제 production rollback 후 30/30 PASS했다.
 - [과거 URL 제거 게이트](evidence/history-removal-002/summary.md): `cloud_pages_probe.py --expect-history-removed`는 canonical의 정확 바이트를 확인하면서 과거 고유 주소의 404/410만 제거 성공으로 인정한다. 2026-12-01 읽기 전용 재측정은 canonical 6/6 정상·과거 12/12 접근 지속으로 **제거 FAIL**이다. 원격 삭제·타 PoP·안전 원장 검증은 별도다.
+- [공급자 삭제 전 신원 확인](evidence/provider-preflight-001/summary.md): `provider_removal_preflight.py`가 기존 production 3개·정확한 활성 배포 ID·구 배포 alias를 검증한다. 실제 Wrangler CLI 목록 재검증은 PASS지만 canonical ID 및 alias를 별도 공급자 API로 확인할 때까지 **BLOCKED**. `cloudflare_provider_snapshot.py`와 [승인형 GET 전용 워크플로](../../.github/workflows/sp10-provider-readonly-preflight.yml)가 후속 경로이며 배포/삭제 명령은 없다.
 - [운영 감지 후보](ops_monitor.py): canonical 또는 같은 SP-10 프로젝트의 8자리 deployment host만 허용하고 HTTPS 200+정확 바이트를 정상으로 판정한다. 합성 사건 원장은 첫 알림, 중복 억제, delivery 실패 backoff/retry, resolve 후 재발을 다룬다. [ops-monitor-003](evidence/ops-monitor-003/summary.md)에서 외부 200/404와 합성 사건 **13/13 PASS**했다.
 
 ## 운영 전 미충족

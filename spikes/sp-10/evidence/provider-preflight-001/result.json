@@ -1,0 +1,27 @@
+{
+  "project": "codygallery-sp10-20261130a",
+  "operation": "READ_ONLY_PREFLIGHT",
+  "status": "BLOCKED",
+  "blockers": [
+    "historical_aliases_unverified",
+    "provider_active_identity_unverified"
+  ],
+  "baseline_ids": [
+    "1c5eac80-3868-4dfa-8230-8e7b15e014c5",
+    "23f0d23b-7bd3-4e60-8314-292ef74cc9e3",
+    "8c70d695-6724-4ae6-acfe-06948f9037e5"
+  ],
+  "observed_ids": [
+    "1c5eac80-3868-4dfa-8230-8e7b15e014c5",
+    "23f0d23b-7bd3-4e60-8314-292ef74cc9e3",
+    "8c70d695-6724-4ae6-acfe-06948f9037e5"
+  ],
+  "current_protected_id": "23f0d23b-7bd3-4e60-8314-292ef74cc9e3",
+  "historical_candidates": [
+    "1c5eac80-3868-4dfa-8230-8e7b15e014c5",
+    "8c70d695-6724-4ae6-acfe-06948f9037e5"
+  ],
+  "delete_executed": false,
+  "deletion_approved": false,
+  "observed_utc": "2026-12-01T02:05:46.496118+00:00"
+}
