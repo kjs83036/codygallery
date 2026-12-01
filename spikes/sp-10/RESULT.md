@@ -95,3 +95,5 @@
 - **PARTIAL PASS:** 10-A는 실제 GitHub CI와 정확한 HEAD/합성 산출물 SHA 결속, `merge_group`, Django 배포 설정 검사까지 확인했고 10-C는 로컬 안전 rollback과 실제 격리 Cloudflare production rollback까지 통과했다. 실제 provider rollback은 동일 안전 후보끼리만 검증했다.
 - **NOT_RUN:** provider 직접 쓰기 권한을 CI 전용 경로로 제한하는 실제 권한 변경, 실제 AWS 배포 rollback, 제품 Django migration/운영 DB schema rollback, 실제 비밀 저장소·Dependabot 업데이트 PR 호환성 검증, 실제 전체 앱 OFF 감지와 durable 모니터 운영, Discord 실제 전달·수신·실패·중복, 실제 제품 E2E.
 - **BLOCKED:** SP-09 오프호스트 데이터 복구·실제 안전 원장 분리는 미완료; 해당 항목을 우회해 공개할 수 없다. 최종 P1 공개 게이트는 계속 보류한다.
+
+**운영 결정 정정(2026-12-01):** 앞서 실증한 provider 직접 Pages Write 우회 **FAIL은 기술적 사실로 보존**한다. 다만 2026-11-30 사용자가 명시적으로 합의한 **개인 소유 계정·코디갤러리 전용 운영의 관리자 예외 위험 수용**을 적용한다. 정상 배포의 GitHub 필수 CI·승인 경로는 계속 필수이나 **관리자/로컬 Wrangler의 직접 배포 권한 차단은 SP-10 완료의 필수 조건에서 제외**한다. 미완료 안전 원장·제품/DB 롤백·클라우드 전체 장애 및 Discord 실제 알림은 그대로 검증한다([D-009](../../docs/DECISIONS.md)).
