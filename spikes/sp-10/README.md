@@ -23,6 +23,9 @@
 - [10-D Windows 호스트 예약 감지](evidence/ops-host-scheduled-006/summary.md): [등록 스크립트](register_host_monitor.ps1)와 [실행기](run_host_monitor.py)로 PC에서 30분 간격 합성 Pages HTTPS/SHA 읽기 점검을 실행하고 저장소 외부 사용자 로컬 SQLite에 기록한다. 2026-12-01 17:20 KST 실제 자동 발화·정상 종료 `0`, 4회 실행 간 누적 4건 **PASS**. Discord 미발송은 ACK로 기록하지 않으며, GitHub `schedule` 이벤트는 여전히 관찰되지 않았다. PC 전원/계정/스케줄러가 독립 오프호스트 모니터를 대체하지 않는다.
 - [10-D Discord 테스트 전용 실제 송신](../../.github/workflows/sp10-discord-webhook-smoke.yml): `workflow_dispatch` + 보호 `main`에서만 GitHub Actions Secret `DISCORD_WEBHOOK_URL`을 [실행기](run_discord_delivery_smoke.py)의 HTTPS 전송기에 주입한다. [실제 GitHub 실행 #46643121873](evidence/discord-live-002/summary.md)에서 가상 장애·복구 각 한 건을 Discord 공식 HTTPS로 전송하여 **HTTP 200+메시지 ID ACK 2/2 PASS**, 같은 실행의 SQLite 재연결 사건별 중복 억제 2/2 PASS. 공개 artifact는 비밀값/메시지 ID 없는 `result.json`만 보관한다. 채널 UI 확인, 서로 다른 GitHub run 간 SQLite 영속성, 실제 장애·복구 및 예약 모니터 자동 송신은 **별도 미검증**이다. 과금/구독이 필요한 Cloudflare R2는 사용하지 않는다.
 
+- **Discord 채널 사용자 확인(2026-12-01):** 실제 수동 테스트의 가상 장애·가상 복구 메시지 두 건을 사용자가 채널에서 직접 확인했다([수신 검증 기록](evidence/discord-live-002/summary.md)). API ACK와 사용자 관찰을 구분하며 자동 감지/발송 실증을 뜻하지 않는다.
+- [10-D GitHub 예약 자동 감시 후보](../../.github/workflows/sp10-discord-monitor-auto.yml): 기존 GitHub Secret만 Runner 내부에서 사용한다. [실행기](run_discord_auto_monitor.py)가 합성 Pages HTTPS를 연속 두 번 확인하고, 저장한 SQLite 상태를 GitHub Actions cache로 복구하여 사건별 중복·재시도·복구 메시지를 관리한다. 건강/장애 관측이 엇갈리면 전송하지 않는다. cache 손실·예약 실행 지연/누락·ACK와 캐시 저장 사이 중단 시 중복 가능성이 있으며 강한 영구 상태 또는 상시 감시를 보장하지 않는다. 실제 원격 실행 증거는 별도로 판정한다.
+
 ## 운영 전 미충족
 
 - 10-A: [GitHub 원격 CI 002](evidence/github-actions-002/summary.md)에서 최신 run/커밋/합성 산출물 digest 일치와 `merge_group` 지원, [branch-protection-001](evidence/branch-protection-001/summary.md)에서 `main` 보호와 필수 두 검사 적용, [실제 승인형 Pages 배포](evidence/pages-ci-deploy-001/summary.md)에서 정상 경로의 바이트 일치 **PASS**를 확인했다.

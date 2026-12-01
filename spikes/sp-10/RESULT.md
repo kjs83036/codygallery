@@ -140,6 +140,11 @@
 
 - [GitHub #46602663382](https://github.com/kjs83036/codygallery/actions/runs/46602663382)은 `main 7cc401f`, `workflow_dispatch`, 성공. [원시 원격 증거](evidence/ops-monitor-manual-002/summary.md)에서 별도 Linux 프로세스 **2개·HTTPS 3/3·조건 5/5 PASS**, 정상 상태 감사 0건. 실제 `schedule` 이벤트는 아직 **NOT_OBSERVED**이며 연속 감지·외부 SQLite 영속성·실제 Discord/전체 앱 OFF는 NOT_RUN. 관리자 Pages Write `ACCEPTED_RISK` 유지.
 
+## discord-auto-local-001 — GitHub 예약 합성 Pages 조건부 알림 준비 (2026-12-01)
+
+- [GitHub 예약 워크플로](../../.github/workflows/sp10-discord-monitor-auto.yml)와 [실행기](run_discord_auto_monitor.py): 기존 GitHub Secret만 Discord 전송기에 주입한다. 공개 합성 canonical의 고정 digest를 두 번 연속 검사한 뒤 장애·복구 상태가 확정될 때만 발송하며, GitHub Actions cache에 저장한 SQLite 원장을 다음 예약 실행에서 복원하고 같은 workflow를 직렬화한다. cache는 축출·누락될 수 있어 실행 간 정확히 한 번 전송을 보장하지 않는다.
+- 로컬 **신규 10 PASS**, 관련 Discord 회귀 **69 PASS**, SP-10 전체 **231 PASS**. GitHub 예약 이벤트 실제 발화, 원격 cache 상태 복원, 실제 장애 후 자동 전송은 이 시점 **NOT_RUN**이며 10-D 부분 구현, 전체 SP-10 **IN_PROGRESS**다. 유료 클라우드 리소스·구독을 만들지 않는다.
+
 ## ops-host-scheduled-006 — Windows 30분 예약 자동 실행·영속 원장 (2026-12-01 KST)
 
 - [실측 예약 실행 및 안전 증거](evidence/ops-host-scheduled-006/summary.md): 현재 사용자의 Windows 작업 스케줄러 `Codygallery-SP10-ReadOnly-Monitor`를 실제 등록했다. CLI 2회·작업 수동 시작 1회 후 **17:20:20 KST 실제 예약 자동 발화 1회**를 확인했다(`LastTaskResult=0`, 누락 0). 네 번 모두 외부 Pages HTTPS 200·정확 SHA, 로컬 SQLite 원장 이력 `1→2→3→4` 지속 **PASS**. 관련 알림/외부 원장 회귀 **18 PASS**.
@@ -147,5 +152,6 @@
 
 ## discord-live-002 — 등록된 웹훅으로 실제 Discord 가상 장애·복구 2회 전송 (2026-12-01)
 
+- **사용자 화면 확인 추가(2026-12-01):** 테스트 전용 Discord 채널에 가상 장애·가상 복구 메시지 **2건 모두 표시됨**을 사용자가 확인했다(USER_CONFIRMED_2/2). 기존 원격 API ACK 결과와 구별하며 독립 화면 캡처나 예약 자동 알림 증거는 아니다.
 - [실제 원격 테스트](evidence/discord-live-002/summary.md): 사용자가 등록한 GitHub Actions Secret `DISCORD_WEBHOOK_URL`을 `main`의 `workflow_dispatch` 전용 읽기 권한 워크플로에 연결했다. [#46643121873](https://github.com/kjs83036/codygallery/actions/runs/46643121873), `main 0fdba99e`, `completed/success`. 다운로드한 원격 아티팩트에서 가상 장애 **HTTP 200+메시지 ID ACK**, 가상 복구 **HTTP 200+메시지 ID ACK**, 두 사건의 SQLite 재연결 중복 억제 **PASS** 확인. 해당 채널에 대한 비밀 URL/ID를 로그·아티팩트에 노출하지 않는다. 로컬 SP-10 **221 PASS**, PR #36 필수 CI 두 작업 성공.
 - 실제 서버 장애 유발·클라우드 전체 OFF·예약 모니터의 자동 Discord 통지·서로 다른 GitHub run 사이의 영속 원장·채널 UI 육안 확인은 **NOT_RUN**. 강제 Discord 429/5xx는 기존 모의 transport 회귀만 통과했으며 실제 외부 rate limit을 유발하지 않았다. **10-D 부분 PASS / SP-10 전체 IN_PROGRESS**. D-002의 절대 무과금 조건에 따라 R2 유료 구독 활성화는 금지한다. D-009 관리자 Pages Write 위험 수용과 과거 우회 FAIL 기록을 유지한다.
