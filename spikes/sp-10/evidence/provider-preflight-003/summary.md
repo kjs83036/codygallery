@@ -15,3 +15,8 @@
 - **비원자성 경계:** API 두 차례 GET의 안정성은 바로 이후 상태 변경 방지를 보증하지 않는다. 실제 삭제 작업은 다시 최신 시점 대상/안전 원장/발행 정지를 확인하고 변경 가능 시점에 따라 fail-closed 처리해야 한다. 이 검사만으로 삭제·캐시 완전 제거·복귀를 승인하지 않는다.
 - `t0`(삭제 요청), `t_block`(최초 차단), `t_last_seen`(마지막 노출), `t_verified`(최종 확인), `t_resume`(복귀)은 **실제 삭제를 실행하지 않았으므로 모두 NOT_RUN**. 독립 PoP/브라우저 및 활성 preview alias 분리 게이트도 NOT_RUN이다.
 - 사용자 데이터·운영 Pages·기존 증거용 배포·Cloudflare 도메인/설정·AWS/Neon은 변경하지 않았다. 관리자 직접 Pages Write 우회 **FAIL**, P0 IN_PROGRESS 및 공개 보류 유지.
+
+## 원격 이중 조회 실행 상태
+
+- [PR #14](https://github.com/kjs83036/codygallery/pull/14)가 필수 CI 두 작업 성공 후 `main` **`87627e62f5e5486562e90bad1a177ffb3da584ce`**에 병합됐다. `main`에서 [GET 전용 이중 조회 #46563158296](https://github.com/kjs83036/codygallery/actions/runs/46563158296)를 실제 시작했고, 확인 시 GitHub Environment `sp10-pages-probe`의 승인 대기 **`waiting`**이다. **공급자 API 이중 GET 실제 실행은 NOT_RUN**, 기존 단일 GET #46559396901 및 UI/HTTP 증거와 구분한다.
+- GitHub Environment 승인 및 두 GET의 원격 아티팩트를 실제 확인하기 전에는 공급자 시점 간 변화 여부를 PASS로 보고하지 않는다. 승인 후에도 `aliases:null`이 이어지면 **BLOCKED가 정상**이며 삭제는 진행하지 않는다.
