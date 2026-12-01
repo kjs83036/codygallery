@@ -1,0 +1,7 @@
+# SP-04/10-C 비공개 작품·이미지 매개 경로 후보 (2026-12-01)
+
+- **범위:** 합성 Worker의 `src/private-media.mjs`를 `src/public-gate.mjs`의 `/api/media/catalog`, `/api/media/images/<id>.webp` 경로에 결선했다. **실제 R2·운영 학생 작품·이미지 바인딩이나 클라우드 배포는 하지 않았다.** 현재 `wrangler.jsonc`에는 `PRIVATE_MEDIA` 바인딩이 없으므로 이 경로의 실제 공개 응답은 안전하게 503이다. 기존 합성 `/api/catalog`·정적 안전 shell·DO 세대 5와 과거 Pages 프로젝트는 그대로 유지한다.
+- **안전 정책:** Worker가 먼저 Durable Object의 유효한 V2 상태를 확인한 뒤, 공개 주소가 없는 **비공개 R2 바인딩 후보** `PRIVATE_MEDIA.get()`으로 목록/이미지를 가져온다. 카탈로그 문서는 **현재 DO 세대와 정확히 일치**해야 하고 각 작품도 동일 세대에 게시된 것으로 확인되어야 한다. 작품이 없는 이전 이미지 경로는 저장소의 이미지 원본을 읽지 않고 **404**를 반환한다. 이미지 응답은 `image/webp`·1MiB 이하·카탈로그 SHA-256 일치만 허용한다.
+- **동시 변경·장애:** 원본 조회 뒤 같은 DO의 세대와 barrier를 **재확인**한다. 그 사이 차단되거나 새 세대로 바뀌면 503이다. R2 누락·예외·손상된 JSON·구 세대 백업·이미지 해시/콘텐츠 유형 오류·과도한 크기도 503과 `Cache-Control: no-store`. HTML/JS/정적 파일에 학생 콘텐츠를 빌드하지 않으며, 저장소 직접 URL·원본 객체 경로는 서비스가 제공하지 않는다.
+- **검증:** [Node 전체 회귀 TAP](node-results.tap)에서 Worker·정적 shell **31/31 PASS**(신규 비공개 경로 9/9: 단위 8/8·127.0.0.1 HTTP 1/1), 관련 Python **219/219 PASS** 및 SP-03/04/08/09/10 광범위 **420 PASS·1 SKIP·27 subtests PASS**. Wrangler 4.169.1 `deploy --dry-run` PASS: 정적 파일 4개, SAFETY DO 바인딩, **PRIVATE_MEDIA 미연결** 확인. 신규 로컬 HTTP 실측은 V2 200→이미지 200→목록 삭제 뒤 404→안전 차단 503 순서를 확인했다.
+- **미실증/구조 위험:** 실제 비공개 R2의 public.dev/커스텀 도메인 비활성화·권한·외부 직접 객체 URL, 진짜 이미지 저장·게시 트랜잭션/삭제 운영, 제품 UI와의 연결, 외부 불변 floor와 실제 키, 여러 PoP 동시 차단 60초, 인플라이트 응답 회수는 **NOT_RUN**. DO·R2가 함께 예전 세대로 복구되면 이 후보만으로 재노출을 막을 수 없다(**SP-09 공동 롤백 GAP_CONFIRMED**). 오래된 Pages 삭제 **80.469초/60초 FAIL** 및 P1 공개 보류 유지.

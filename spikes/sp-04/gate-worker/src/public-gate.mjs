@@ -1,5 +1,6 @@
 import {publicVersion} from "./policy.mjs";
 import {API_PATHS, apiContentFor} from "./api-content.mjs";
+import {isPrivateMediaPath, privateMediaContent} from "./private-media.mjs";
 
 const PATHS = new Set(["/", "/gallery/", "/catalog.json", "/images/card.svg", "/sitemap.xml"]);
 const MARKER = "SP04-GATE-SYNTHETIC-DELETE-CANDIDATE";
@@ -58,7 +59,8 @@ export async function handlePublicFetch(request, env) {
       }));
     } catch { return unavailable(); }
   }
-  if (request.method !== "GET" || (!PATHS.has(url.pathname) && !API_PATHS.has(url.pathname))) {
+  if (request.method !== "GET" || (!PATHS.has(url.pathname) && !API_PATHS.has(url.pathname) &&
+                                   !isPrivateMediaPath(url.pathname))) {
     return new Response("not found", {status: 404, headers: HEADERS});
   }
   try {
@@ -69,6 +71,18 @@ export async function handlePublicFetch(request, env) {
     const state = await response.json();
     const version = publicVersion(state);
     if (!version) return unavailable();
+    if (isPrivateMediaPath(url.pathname)) {
+      const content = await privateMediaContent(url.pathname, env?.PRIVATE_MEDIA, state, async () => {
+        const latest = await stub.fetch("https://safety.invalid/state");
+        return latest.status === 200 ? await latest.json() : null;
+      });
+      if (!content) return unavailable();
+      return new Response(content.body, {
+        status: content.status,
+        headers: {...HEADERS, "Content-Type": content.type,
+                  "X-Synthetic-Safety-Generation": String(state.generation)},
+      });
+    }
     if (API_PATHS.has(url.pathname)) {
       const content = apiContentFor(version, url.pathname);
       if (!content) return unavailable();
