@@ -295,6 +295,8 @@ spikes/
 
 **GitHub/Cloudflare 후속 실증:** [GitHub Actions run #46438842655](../spikes/sp-10/evidence/github-actions-002/summary.md)는 HEAD `d01a4aa`의 테스트·Django 배포 검사·합성 후보 job 모두 success, Ubuntu **226 PASS/2 SKIP**와 후보 digest 일치를 확인했다. [main 보호 규칙](../spikes/sp-10/evidence/branch-protection-001/summary.md)은 `protected=true`와 두 required Actions check 적용을 확인했다. [Cloudflare 실제 격리 rollback](../spikes/sp-10/evidence/cloud-release-001/summary.md)은 동일 안전 후보 두 production deployment의 rollback 뒤 **30/30** 바이트 일치 PASS. 반면 [provider-bypass-001](../spikes/sp-10/evidence/provider-bypass-001/summary.md)은 GitHub commit에 없는 로컬 바이트를 기존 `main` SHA Source로 직접 production 배포해 **provider CI 우회 FAIL**을 확인했다. [schema-migration-002](../spikes/sp-10/evidence/schema-migration-002/summary.md)는 실제 합성 PG17 v2↔v3 migration/rollback·실패 원상복구·구버전 앱 차단 **13/13 PASS**. [외부 감지 003](../spikes/sp-10/evidence/ops-monitor-003/summary.md)은 **13/13 PASS**. 실제 Pages Write 권한 제한·제품 migration·전체 앱 OFF·Discord 실전 알림은 미완료다.
 
+**승인형 실제 Pages CI 배포 후속(2026-12-01):** 보호된 `main` SHA `e3ea6a7`에 대한 [CI #46464784447](https://github.com/kjs83036/codygallery/actions/runs/46464784447) 두 필수 작업 성공과 [승인형 배포 #46464992801](https://github.com/kjs83036/codygallery/actions/runs/46464992801)의 사전 검증·Cloudflare 실제 업로드 성공을 확인했다. [원격 후보 바이트 증거](../spikes/sp-10/evidence/pages-ci-deploy-001/summary.md)는 canonical·신규 고유 배포 주소 **20/20 PASS**, 과거 고유 주소의 여전한 접근 **18/18 PASS**. 승인 대기는 해소됐지만 공급자 관리자 직접 쓰기 우회 **FAIL**, 실제 안전 원장/차단·운영 Discord·제품 DB 연동 **NOT_RUN**이므로 SP-10 전체 IN_PROGRESS 및 P1 공개 보류를 유지한다.
+
 ## 5. P2 전에 수행할 확장 실험 (P1 공개 요건을 대체하지 않음)
 
 ### SP-11 — 클릭 수집·정적 탐색 및 인기순

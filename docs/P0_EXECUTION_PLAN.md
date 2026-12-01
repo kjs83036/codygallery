@@ -109,7 +109,7 @@ flowchart TD
 | SP-07 | 최우선 | 상 | 6~16h | P0 | IN_PROGRESS (AWS 직접 DNS·안전 redirect 28/28, 제어 DNS rebind·취소 26/26 일부, 로컬 자원 10/10·IPv4/IPv6·합성 DB 내부망 26/26·절대 HTTPS 302/사설 DNS 목적지 12/12; AWS 동일 자원 BLOCKED·공인 DNS/타 VPC 미검증) |
 | SP-08 | 보통 | 중 | 2~5h(축소) | P0/P1 | IN_PROGRESS (합성 이미지 12/12·Python 3.12/Pillow 12.3 12/12·Edge 14/14 PASS, 4/3/1열·16:9 및 이미지 크기/CPU 계측; 실제 서버·스토리지·CDN 복구·광범위 접근성 NOT_RUN) |
 | SP-09 | 높음 | 상 | 5~10h | P0 | IN_PROGRESS (실제 합성 PG17 대용량 청크 암호화·복원 2회 각 13/13, 복구키 재래핑 19/19, Docker 읽기 역할 분리 8/8, AEAD 소형 묶음 14/14, checkpoint/경계 29/29 및 Windows 일회용 예약 복원 PASS; 실제 오프호스트 전송/복원 BLOCKED_TOOL_SAFETY, 영구 키·외부 ACL·DB/이미지 전체 원자 백업·지속 자동화/실 복구 NOT_RUN) |
-| SP-10 | 높음 | 중 | 3~6h(축소) | P0/P1 | IN_PROGRESS (PR #1 보호된 `main` 병합, 새 push CI 필수 두 작업·승인형 배포 preflight PASS, Environment 승인 **BLOCKED**. Cloudflare 기존 rollback 30/30·합성 schema migration/rollback 13/13·알림 13/13 PASS. provider 직접 Pages Write 우회 **FAIL**, 실제 원격 CI 업로드·제품 migration·Discord 전달 미완료) |
+| SP-10 | 높음 | 중 | 3~6h(축소) | P0/P1 | IN_PROGRESS (보호된 `main` CI #46464784447 필수 두 작업 PASS, 사용자 승인형 Pages 실제 배포 #46464992801 성공 및 canonical·신규 고유 URL **20/20 바이트 일치**. 기존 고유 URL **18/18 접근 지속**. 기존 rollback 30/30·합성 schema migration/rollback 13/13·알림 13/13 PASS. provider 직접 Pages Write 우회 **FAIL**, 안전 원장/제품 migration·실전 Discord 전달 미완료) |
 | SP-11 | 보통 | 중 | 4~8h | P2 전 | NOT_RUN |
 | SP-12 | 보통 | 상 | 6~12h | P2 전 | NOT_RUN |
 
