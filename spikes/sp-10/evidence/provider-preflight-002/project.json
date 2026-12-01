@@ -1,0 +1,13 @@
+{
+  "name": "codygallery-sp10-20261130a",
+  "subdomain": "codygallery-sp10-20261130a.pages.dev",
+  "domains": [
+    "codygallery-sp10-20261130a.pages.dev"
+  ],
+  "canonical_deployment": {
+    "id": "23f0d23b-7bd3-4e60-8314-292ef74cc9e3"
+  },
+  "latest_deployment": {
+    "id": "23f0d23b-7bd3-4e60-8314-292ef74cc9e3"
+  }
+}

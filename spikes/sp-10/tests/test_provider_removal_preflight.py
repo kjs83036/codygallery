@@ -57,6 +57,23 @@ def test_verified_snapshot_is_precheck_only_and_never_deletes():
     assert (result["delete_executed"], result["deletion_approved"]) == (False, False)
 
 
+def test_actual_provider_nullable_aliases_remain_unverified():
+    """실제 API의 null 별칭을 []로 정규화해 삭제 허용하지 않는다."""
+    evidence = Path(__file__).resolve().parents[1] / "evidence" / "provider-preflight-002"
+    baseline, _, _ = fixture()
+    project = json.loads((evidence / "project.json").read_text(encoding="utf-8"))
+    live = json.loads((evidence / "deployments.json").read_text(encoding="utf-8"))
+    historical = json.loads((evidence / "historical.json").read_text(encoding="utf-8"))
+
+    assert all(item["aliases"] is None for item in historical)
+    result = inspect(baseline, live, project, historical)
+    assert result["status"] == "BLOCKED"
+    assert result["blockers"] == ["historical_deployment_alias_or_unknown"]
+    assert result["current_protected_id"] == CURRENT_ID
+    assert result["delete_executed"] is False
+    assert result["deletion_approved"] is False
+
+
 @pytest.mark.parametrize("changed", [
     "current_rolled_back", "latest_different", "wrong_project", "wrong_subdomain",
     "missing_domain", "historical_alias", "historical_detail_missing",

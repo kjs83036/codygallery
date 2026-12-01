@@ -82,6 +82,8 @@
 
 후속: [PR #11](https://github.com/kjs83036/codygallery/pull/11) 병합 `1a10382`, [GET 전용 워크플로 #46559396901](https://github.com/kjs83036/codygallery/actions/runs/46559396901)을 실제 요청했다. 해당 실행은 Environment 승인 **`waiting`** 중이다. 따라서 위의 *워크플로 실행 NOT_RUN*은 작성 시점 기록이며 현재 **dispatch PASS / 공급자 API GET 자체 NOT_RUN**으로 구분한다. 승인·검증 없이 이전 증거 배포 제거를 진행하지 않는다.
 
+최신 후속 [provider-preflight-002](evidence/provider-preflight-002/summary.md): 사용자 승인 후 GET 워크플로는 실제 실행됐으나 `aliases: null` 2건의 증명 부족으로 `completed/failure`(의도된 `BLOCKED`, exit 2). 공급자 `canonical_deployment.id`와 `latest_deployment.id`는 동일한 보호 배포 `23f0d23b`로 **활성 신원 PASS**, 전체 production 3건 ID/source/branch/domain 일치 PASS. 구 alias의 **없음 여부는 미확정**, 직접 고유 URL 제거는 여전히 **0/12 FAIL**(현재 정확 바이트는 6/6 PASS). 이전 `waiting`/GET NOT_RUN은 시점별 기록으로만 남긴다. 실제 삭제/배포/강제 차단/rollback **NOT_RUN**, SP-10 IN_PROGRESS 유지.
+
 2026-12-01 [history-removal-002](evidence/history-removal-002/summary.md): **읽기 전용 과거 URL 제거 게이트 FAIL**. `cloud_pages_probe.py --expect-history-removed`로 현재 canonical 바이트 **6/6 PASS**, 이전 고유 주소 두 곳은 **12/12 HTTP 200·과거 합성 바이트 일치**로 제거 조건 0/12. 최초 001은 `/index.html` 308로 canonical을 오판한 실패 기록을 보존하고 `/` 직접 조회로 수정했다. SP-10 **80 PASS**, SP-04 **28 PASS**. 실제 삭제·purge·타 PoP·안전 원장 연동은 NOT_RUN, 관리자 직접 Pages Write 우회 FAIL 유지.
 
 - **PARTIAL PASS:** 10-A는 실제 GitHub CI와 정확한 HEAD/합성 산출물 SHA 결속, `merge_group`, Django 배포 설정 검사까지 확인했고 10-C는 로컬 안전 rollback과 실제 격리 Cloudflare production rollback까지 통과했다. 실제 provider rollback은 동일 안전 후보끼리만 검증했다.
