@@ -1,12 +1,12 @@
 # 다음 세션 인계 — 코디갤러리
 - 기준: 2026-12-01 KST. 시작 시 `AGENTS.md`, `git status --short --branch`, `git rev-parse HEAD`, 최근 커밋을 확인한다.
 - 마지막으로 확인한 배포 기준 원격 `main` 커밋: **`e3ea6a79500e2df368eee774037bae450921ff73`**. [push CI #46464784447](https://github.com/kjs83036/codygallery/actions/runs/46464784447) 필수 두 작업 PASS, 승인형 Cloudflare [배포 #46464992801](https://github.com/kjs83036/codygallery/actions/runs/46464992801) 완료. **문서 병합 뒤 HEAD는 달라질 수 있으므로 시작 때 직접 조회**한다.
-- 마지막 확인 저장소 `main`: PR #11 병합 **`1a10382f45d47de4ea70678927f7aad72767e903`**. 위 `e3ea6a7`은 **마지막 배포 기준**이고 현재 Git HEAD와 다르다. [공급자 GET 전용 실행 #46559396901](https://github.com/kjs83036/codygallery/actions/runs/46559396901)은 `main`에서 시작했으나 승인형 Environment에 `waiting`; 원격 API GET은 아직 NOT_RUN.
+- 마지막 확인 저장소 `main`: PR #11/#12 병합 **`2ac12130c94709deb97ef054dbc4c1784a0bcb3c`**(이 문서는 이후 HEAD가 변경될 수 있으므로 직접 재조회). 위 `e3ea6a7`은 **마지막 배포 기준**이다. [공급자 GET 전용 실행 #46559396901](https://github.com/kjs83036/codygallery/actions/runs/46559396901)은 승인 후 실행됐으나 alias 신원 확인 차단으로 `completed/failure`(exit 2); 인증 실패가 아니다.
 - 목표: `G-002/T-002~004`, `G-003/T-005` IN_PROGRESS, `T-001` DONE, `T-006` PLANNED. D-003 ACCEPTED, D-004~D-009 PROPOSED.
 
 ## 확인된 증거
 - [SP-10 최신 승인형 Pages](../spikes/sp-10/evidence/pages-ci-deploy-001/summary.md): GitHub Environment 승인 완료, `main` `e3ea6a7` CI→전용 Pages production 실제 배포 **PASS**. canonical·신규 고유 주소 `23f0d23b`의 두 파일 **20/20 바이트 일치**; 구 고유 URL 두 곳도 **18/18 접근 지속**. 구 버전 대기 #46462087236 취소, 실제 #46464992801 성공. [2026-12-01 읽기 전용 제거 게이트](../spikes/sp-10/evidence/history-removal-002/summary.md)는 canonical **6/6 PASS**, 구 주소 **12/12 여전히 200**, 제거 **FAIL**; SP-10 80·SP-04 28 테스트 PASS. 기존 안전 제거·provider 우회 문제는 별도 미완료.
-- [SP-04/SP-10 삭제 전 안전 게이트](../spikes/sp-10/evidence/provider-preflight-001/summary.md): Wrangler 최신 production 3개 UUID·source·URL과 기준 인벤토리 **일치 PASS**, 보호할 `23f0d23b`와 구 후보 `8c70d695`, `1c5eac80` 고정. Cloudflare REST의 실제 `canonical_deployment`/`latest_deployment` 및 옛 배포 alias 결속은 **BLOCKED**. 읽기 전용 공급자 API 조회 Python 및 보호 GitHub Environment 수동 워크플로는 구현, 실행·실제 삭제 NOT_RUN.
+- [SP-04/SP-10 공급자 안전 게이트 002](../spikes/sp-10/evidence/provider-preflight-002/summary.md): GitHub Environment 사용자 승인 후 Cloudflare REST GET 성공. 활성 `canonical_deployment`=`latest_deployment`=`23f0d23b` 및 전체 production 3개 UUID·소스/호스트 **PASS**. 과거 두 배포 `aliases:null` → 별칭 부재 미확정 **BLOCKED**, 로컬 null 회귀 추가. 원격 canonical **6/6 PASS**, 과거 URL **12/12 HTTP 200**으로 제거 **FAIL**. 실제 삭제·purge·롤백 NOT_RUN.
 - [SP-10 외부 감지](../spikes/sp-10/evidence/ops-monitor-003/summary.md): 전용 canonical 200/정확 바이트와 unavailable deployment 404를 구분하고 네 합성 사건의 첫 알림·중복 억제·delivery 실패 재시도·복구 후 재발 **13/13 PASS**. 실제 전체 앱 OFF와 Discord 실전 전달은 NOT_RUN.
 - [SP-10 provider 우회](../spikes/sp-10/evidence/provider-bypass-001/summary.md): **FAIL**. `main` required checks가 있어도 Wrangler Pages Write로 commit에 없는 로컬 바이트를 기존 `main` SHA Source로 production 배포 가능했고 최종 원격 **10/10**이 합성 payload와 일치했다. CI 전용 Pages Write 권한 경계가 필요하다.
 - [SP-10 GitHub 경계](../spikes/sp-10/CI_PAGES_ACCESS.md): 보호 `main` 두 필수 CI·strict·관리자 보호·승인형 Environment Secret 적용 PASS, 계정 수준 사람/로컬 Pages Write 우회 **FAIL 유지**. [DB readiness](../spikes/sp-10/evidence/django-host-ready-001/summary.md)의 최초 main CI #46463830094 **FAIL**은 보존, 후속 #46464784447에서 호스트 연결 2회·ORM migration **18/18 PASS**, 로컬 통합 **262 PASS/1 SKIP**.
@@ -20,7 +20,7 @@
 - AWS 서울 EC2 1대·암호화 gp3는 유지. Free Plan 만료 2027-02-25 19:22 KST, 로컬 이전 목표 2027-02-11 이전. 월말 확정 비용·정식 운영 HTTPS/인증·DB 전체 장애는 미완료.
 
 ## 다음 3개 행동
-1. **SP-04/SP-10 공급자 안전:** [실행 #46559396901](https://github.com/kjs83036/codygallery/actions/runs/46559396901)의 `waiting` 승인 경계를 확인하고 **GitHub 환경 승인이 완료된 뒤** 실제 GET 응답·검사 아티팩트를 검증한다. 인벤토리 PASS/활성 ID·alias BLOCKED 상태를 보존한다. 이후 삭제 대상/복귀/`t0`·타 PoP 게이트를 검토하되 기존 증거 프로젝트는 별도 제거 게이트 전 삭제·강제 차단 금지. Pages Write 우회 **FAIL**, 안전 원장·rollback 연계 NOT_RUN 유지.
+1. **SP-04/SP-10 공급자 안전:** [승인된 GET 실제 증거](../spikes/sp-10/evidence/provider-preflight-002/summary.md)에서 활성 production ID **PASS**. 과거 2개 배포의 `aliases:null`이 alias 부재임을 독립 입증하기 전에는 삭제 전 게이트 **BLOCKED**. 다음에는 alias UI/공급자 별도 확인, 같은 구간 재조회, `t0`·안전 복귀·타 PoP 게이트를 준비한다. 기존 증거용 프로젝트 삭제·강제 차단 금지. Pages Write 관리자 우회 **FAIL**, 안전 원장/rollback 연계 NOT_RUN.
 2. **SP-09·SP-07:** 독립 오프호스트 백업은 `BLOCKED_TOOL_SAFETY`를 우회하지 않는다. SP-07 AWS 동일 시간·용량·동시성 및 공인 DNS·타 VPC/metadata 격리의 실제 경계 검증 재개 조건 확인.
 3. **SP-05/SP-10 10-D:** 사용자가 소유한 테스트 Discord 앱·채널/계정이 준비되면 실제 OAuth·가입·알림 전달 및 격리된 클라우드 전체 앱 OFF를 검증한다. 사용자 최종 제품 E2E·P1 공개는 별도 승인이 필요하다.
 
