@@ -1,5 +1,10 @@
 # SP-07 결과 — 진행 중
 
+## limits-local-003 — 현 소스 자원 상한 재확인 (2026-12-02 KST)
+
+- [원시 결과](evidence/limits-local-003/result.json) · [실행 조건](evidence/limits-local-003/summary.md): 개발 PC Linux Docker에서 비root, read-only, 네트워크 없음, 메모리 96MiB, PID 32개를 적용해 소유 루프백 fixture로 **10/10 PASS**. 1MiB 선언/스트림 초과, 느린 응답, 10초 초과 판정, 동시 2개와 초과 거부·슬롯 회복을 재현했다.
+- **AWS 실제 동일 실행 BLOCKED 유지.** 로컬 상한 재검증만으로 AWS 07-F, DNS 전범위 격리, 강제 작업 종료 또는 운영 공개를 승인하지 않는다.
+
 ## absolute-local-001 — 실제 절대 HTTPS 302·사설 DNS 목적지 차단 (2026-11-30 KST)
 
 - [최신 실측](evidence/absolute-local-001/summary.md) · [원시 결과](evidence/absolute-local-001/result.json): 소유 Cloudflare preview가 실제 절대 URL 302를 반환, Linux Docker가 실제 공인→공인 HTTPS **2 hop·V2 SHA 일치**를 검증했다. 별도 검사에서 1차 실제 HTTPS 302 이후 목적지 DNS를 소유 사설 canary IP로 통제하자 **2차 소켓 생성 전 차단**, canary 비허용 GET **0건**, **12/12 PASS**, 임시 Docker 자원 정리 PASS.

@@ -2,6 +2,7 @@
 
 - 기준: [`TECHNICAL_VALIDATION.md` 07-A~F](../../docs/TECHNICAL_VALIDATION.md), [`P0_EXECUTION_PLAN.md`](../../docs/P0_EXECUTION_PLAN.md).
 - **IN_PROGRESS:** [AWS 07-F 직접 DNS·안전 redirect 28/28](evidence/aws-07f-010/summary.md), [제어 DNS 기반 실제 HTTPS 302→사설 IP 재바인딩 26/26](evidence/aws-rebind-001/summary.md), [로컬 Linux 자원 제한 10/10](evidence/limits-local-002/summary.md), [개발 PC IPv4·IPv6·합성 DB 내부망 26/26](evidence/ipv6-internal-003/summary.md), [실제 HTTPS 절대 302·통제된 사설 DNS 목적지 12/12](evidence/absolute-local-001/summary.md) 부분 PASS. 실제 공인 권한 DNS·다른 AWS VPC/LAN/metadata/IPv6 공격·운영 DB/앱 연동·AWS 동일 자원 제한은 NOT_RUN/BLOCKED.
+- 2026-12-02 [동일 로컬 Docker 자원 제한 재현](evidence/limits-local-003/summary.md) **10/10 PASS**. AWS 재실행 보안 도구 차단은 해제되지 않았으며 로컬 재현을 AWS 합격으로 표시하지 않는다.
 - `run_local_canary.py`는 고정된 이름이 이미 존재하면 시작을 거부하고, 생성한 Docker 리소스만 종료·삭제한다. 호스트에 포트를 공개하거나 기존 네트워크/서비스를 변경하지 않는다.
 - 테스트 이미지는 이미 로컬에 설치된 `python:3.12-alpine`; 두 HTTP fixture와 검사 컨테이너에 읽기 전용 파일시스템, 모든 capability 제거, `no-new-privileges`, 메모리 128MiB·프로세스 64개 상한을 적용했다.
 

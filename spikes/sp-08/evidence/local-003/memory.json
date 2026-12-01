@@ -1,0 +1,41 @@
+{
+  "run_at_utc": "2026-12-01T15:39:43.107214+00:00",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "pillow": "12.3.0"
+  },
+  "scope": "합성 JPEG, 별도 자식 프로세스 단일·2개 동시 변환, 네트워크/클라우드 없음",
+  "status": "PASS",
+  "samples": [
+    {
+      "workers": 1,
+      "source_bytes": 66166,
+      "source_pixels": 4194304,
+      "output_bytes": 1012,
+      "output_sha256": "15f3f9173055793c276f4d75d447d7693232f0e0e8372ebccb4568800ce32935",
+      "baseline_rss_bytes": 24076288,
+      "baseline_peak_rss_bytes": 40288256,
+      "peak_rss_bytes": 81940480,
+      "final_rss_bytes": 26443776,
+      "wall_ms": 219.849,
+      "rss_source": "Windows WorkingSet",
+      "same_output": true
+    },
+    {
+      "workers": 2,
+      "source_bytes": 66166,
+      "source_pixels": 4194304,
+      "output_bytes": 1012,
+      "output_sha256": "15f3f9173055793c276f4d75d447d7693232f0e0e8372ebccb4568800ce32935",
+      "baseline_rss_bytes": 23871488,
+      "baseline_peak_rss_bytes": 40083456,
+      "peak_rss_bytes": 137338880,
+      "final_rss_bytes": 26226688,
+      "wall_ms": 190.511,
+      "rss_source": "Windows WorkingSet",
+      "same_output": true
+    }
+  ],
+  "limit_note": "RSS 실측은 메모리 상한 강제나 운영 다중 사용자 안정성 증명이 아니다"
+}
