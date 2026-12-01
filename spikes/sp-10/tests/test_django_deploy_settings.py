@@ -13,12 +13,26 @@ MANAGE = ROOT / "spikes" / "sp-01" / "app" / "manage.py"
 def _cloud_env(secret: str) -> dict[str, str]:
     env = os.environ.copy()
     env.update({
+        "DJANGO_SETTINGS_MODULE": "config.settings",
         "SP01_ENV": "cloud",
         "DJANGO_SECRET_KEY": secret,
         "ALLOWED_HOSTS": "gallery.example.invalid",
         "DATABASE_URL": "postgresql://sp10:synthetic@127.0.0.1:5432/sp10?sslmode=require",
     })
     return env
+
+
+def test_cloud_subprocess_ignores_inherited_oauth_fixture(monkeypatch):
+    monkeypatch.setenv("DJANGO_SETTINGS_MODULE", "origin_probe")
+    result = subprocess.run(
+        [sys.executable, str(MANAGE), "check", "--deploy"],
+        cwd=ROOT,
+        env=_cloud_env("Sp10SyntheticOnly_4zQ8vN2kL7xR5cT1mP9sW3dF6gH0jK2qV8bN4"),
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_django_check_deploy_has_only_deferred_hsts_warnings():

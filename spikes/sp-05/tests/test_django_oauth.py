@@ -15,10 +15,17 @@ from urllib.parse import parse_qs, urlsplit
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "origin_probe")
+_previous_settings_module = os.environ.get("DJANGO_SETTINGS_MODULE")
+os.environ["DJANGO_SETTINGS_MODULE"] = "origin_probe"
 
-import django
-django.setup()
+try:
+    import django
+    django.setup()
+finally:
+    if _previous_settings_module is None:
+        os.environ.pop("DJANGO_SETTINGS_MODULE", None)
+    else:
+        os.environ["DJANGO_SETTINGS_MODULE"] = _previous_settings_module
 
 from django.http import HttpResponse
 from django.test import RequestFactory, SimpleTestCase, override_settings
