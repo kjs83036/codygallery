@@ -1,0 +1,64 @@
+{
+  "started_at_utc": "2026-12-01T03:53:34.595174+00:00",
+  "completed_at_utc": "2026-12-01T03:53:36.278475+00:00",
+  "scope": "SP-10 SQLite monitor durability and cross-process synthetic delivery; no remote probing",
+  "separate_processes": 10,
+  "journal_entries": 13,
+  "journal_actions": [
+    "observed",
+    "claimed",
+    "observed",
+    "observed",
+    "claimed",
+    "delivery_succeeded",
+    "observed",
+    "observed",
+    "claimed",
+    "resolved",
+    "reopened",
+    "observed",
+    "claimed"
+  ],
+  "checks": [
+    {
+      "case": "initial_claim",
+      "pass": true
+    },
+    {
+      "case": "separate_process_inflight_suppressed",
+      "pass": true
+    },
+    {
+      "case": "crash_recovery_at_lease_boundary",
+      "pass": true
+    },
+    {
+      "case": "superseded_claim_ack_rejected",
+      "pass": true
+    },
+    {
+      "case": "current_claim_ack_persisted",
+      "pass": true
+    },
+    {
+      "case": "restart_dedup_window",
+      "pass": true
+    },
+    {
+      "case": "restart_dedup_boundary",
+      "pass": true
+    },
+    {
+      "case": "resolved_incident_recurs",
+      "pass": true
+    },
+    {
+      "case": "durable_audit_history",
+      "pass": true
+    }
+  ],
+  "actual_discord_delivery": false,
+  "actual_full_app_shutdown": false,
+  "actual_external_monitor_scheduler": false,
+  "status": "PASS"
+}

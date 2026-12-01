@@ -97,3 +97,13 @@
 - **BLOCKED:** SP-09 오프호스트 데이터 복구·실제 안전 원장 분리는 미완료; 해당 항목을 우회해 공개할 수 없다. 최종 P1 공개 게이트는 계속 보류한다.
 
 **운영 결정 정정(2026-12-01):** 앞서 실증한 provider 직접 Pages Write 우회 **FAIL은 기술적 사실로 보존**한다. 다만 2026-11-30 사용자가 명시적으로 합의한 **개인 소유 계정·코디갤러리 전용 운영의 관리자 예외 위험 수용 `ACCEPTED_RISK`**을 적용한다. 정상 배포의 GitHub 필수 CI·승인 경로는 계속 필수이나 **관리자/로컬 Wrangler의 직접 배포 권한 차단은 `NOT_REQUIRED`**로 SP-10 완료의 필수 조건에서 제외한다. 미완료 안전 원장·제품/DB 롤백·클라우드 전체 장애 및 Discord 실제 알림은 그대로 검증한다([D-009](../../docs/DECISIONS.md)).
+
+## signed-rollback-local-003 — 서명 원장·실제 격리 DB·HTTP 공개 통합 (2026-12-01 KST)
+
+- [최종 증거](evidence/signed-rollback-local-003/summary.md): SP-09 서명 연속 원장/체크포인트와 SP-10 공개 포인터 게이트를 연결했다. 기존 차단 URL의 SHA-256 안전 이벤트를 sequence `10→11`로 반영한 즉시 로컬 HTTP `503`, 재포장된 구 링크 차단, 안전 후보 `200` 복구. 일회용 PostgreSQL17 실제 스키마 `2→3→2`에서 비호환 앱 HTTP 중단·이전 코드 rollback 거부·호환 코드 재활성화, 신뢰 하한 아래 유효한 과거 원장 재생 및 체크포인트 변조 차단까지 **26/26 PASS**. 신규 단위 회귀 **7 PASS** 및 SP-09 원장 단위 함께 **22 PASS**.
+- 실패한 002 재실증은 초기 `pg_isready`만으로 사용자/DB 준비를 판단한 간헐적 실패로 보존하고, 실제 인증 SQL 성공 대기 후 003 **26/26 PASS**. 비밀·서명 하한은 실험 프로세스의 임시 값, CI 영수증은 합성, PostgreSQL 스키마는 전용 fixture다. 외부 독립 원장·영구 키·진짜 제품 migration·Cloudflare 과거 URL 차단/원격 rollback **NOT_RUN**. SP-10 전체 `IN_PROGRESS`, D-009 현재 위험 수용 정책 유지.
+
+## ops-monitor-durable-004 — SQLite 알림 원장 재시작·동시성 (2026-12-01 KST)
+
+- [실제 독립 프로세스 합성 증거](evidence/ops-monitor-durable-004/summary.md): 기존 단일 프로세스 `AlertLedger`에서 동일 사건의 발송 전 재관찰·독립 인스턴스가 각각 알림을 시도할 수 있는 문제를 확인했다. 별도 [SQLite 원장](durable_alert_journal.py)에서 `BEGIN IMMEDIATE`로 원자적 선점하고 30초 임대 만료·stale ACK 거부·전달 성공 1시간 억제·실패 시 재시도·해결 후 재발을 기록한다. 독립 프로세스 10회에서 **9/9 PASS**, 감사 이력 **13건**. 동시 실행기 8개 중 1개만 선점, 관련 **7 PASS**, SP-10 전체 **145 PASS**(실행 시점).
+- 파일은 동일 호스트의 임시 SQLite이며 외부 알림의 정확히 한 번 전달, 불변/독립 스토리지, 실제 외부 스케줄러, 클라우드 전체 앱 OFF, Discord 실제 발송·수신 **NOT_RUN**. 10-D 로컬 상태 지속 가능성만 **부분 PASS**, SP-10 전체 `IN_PROGRESS`.

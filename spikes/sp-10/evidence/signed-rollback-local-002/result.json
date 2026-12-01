@@ -1,0 +1,23 @@
+{
+  "started_at_utc": "2026-12-01T03:52:39.316581+00:00",
+  "scope": "isolated synthetic signed ledger, local HTTP, postgres:17-alpine",
+  "ci_receipt_provider_verified": false,
+  "external_trust_floor_persistent": false,
+  "real_postgresql_migration": true,
+  "remote_cdn_rollback": false,
+  "checks": [
+    {
+      "case": "postgres_not_published",
+      "pass": true
+    },
+    {
+      "case": "postgres_network_none",
+      "pass": true
+    }
+  ],
+  "status": "FAIL",
+  "failure_type": "RuntimeError",
+  "failure_code": "RuntimeError",
+  "container_cleanup_confirmed": true,
+  "completed_at_utc": "2026-12-01T03:52:41.759318+00:00"
+}

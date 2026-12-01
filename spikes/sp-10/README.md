@@ -14,6 +14,8 @@
 - [공급자 삭제 전 신원 확인](evidence/provider-preflight-001/summary.md): `provider_removal_preflight.py`가 기존 production 3개·정확한 활성 배포 ID·구 배포 alias를 검증한다. 실제 Wrangler CLI 목록 재검증은 PASS지만 canonical ID 및 alias를 별도 공급자 API로 확인할 때까지 **BLOCKED**. `cloudflare_provider_snapshot.py`와 [승인형 GET 전용 워크플로](../../.github/workflows/sp10-provider-readonly-preflight.yml)가 후속 경로이며 배포/삭제 명령은 없다.
 - [공급자 이중 조회·별칭 확인](evidence/provider-preflight-003/summary.md): 실제 `aliases:null`은 별칭 부재 미확정이므로 차단. 공급자 REST GET을 연속 두 차례 실행해 시점 간 대상·alias 변경을 거부하는 조회 전용 사전 게이트를 추가했다. 두 조회 일치도 삭제 승인/원자적 경쟁 방지를 뜻하지 않는다.
 - [운영 감지 후보](ops_monitor.py): canonical 또는 같은 SP-10 프로젝트의 8자리 deployment host만 허용하고 HTTPS 200+정확 바이트를 정상으로 판정한다. 합성 사건 원장은 첫 알림, 중복 억제, delivery 실패 backoff/retry, resolve 후 재발을 다룬다. [ops-monitor-003](evidence/ops-monitor-003/summary.md)에서 외부 200/404와 합성 사건 **13/13 PASS**했다.
+- [서명 안전 원장 연동](signed_release_adapter.py): SP-09에서 매 요청 확인한 서명 이벤트의 URL SHA-256을 릴리스 HTML/카탈로그의 실제 주소와 대조하고, 일회용 DB의 실제 schema와 안전 sequence까지 확인해 503/200을 판정한다. [10-C 통합 검증](evidence/signed-rollback-local-003/summary.md)은 격리 PostgreSQL17 schema `2→3→2`, 서명 후퇴·변조·구 링크 거부와 안전 rollback **26/26 PASS**. 키·외부 신뢰 하한은 합성 임시값으로 운영용 기능이 아니다.
+- [10-D SQLite 알림 상태 지속 실험](durable_alert_journal.py): 기존 메모리 원장의 중복 발송 위험을 독립 검토해 원자적 선점·임대 만료·재시도·ACK 차단·감사 이력을 추가했다. [서로 다른 Python 프로세스 10회 리허설](evidence/ops-monitor-durable-004/summary.md)은 **9/9 PASS**. 로컬 SQLite만 실증했으며 실제 Discord 발송·클라우드 전체 중단·외부 모니터 스케줄러는 별도다.
 
 ## 운영 전 미충족
 
