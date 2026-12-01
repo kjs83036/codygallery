@@ -1,6 +1,6 @@
 # SP-04/SP-10 과거 Pages 고유 URL 제거 게이트 — 읽기 전용 재검증 (2026-12-01 KST)
 
-- 대상: 기존 합성 증거용 `codygallery-sp10-20261130a`의 canonical 및 과거 고유 배포 `1c5eac80`, `8c70d695`. 비교 원본은 [승인형 CI 후보](../pages-ci-deploy-001/candidate) 두 파일이다. Cloudflare 인증·쓰기·삭제·purge·롤백은 실행하지 않았다.
+- 대상: 기존 합성 증거용 `codygallery-sp10-20261130a`의 canonical 및 과거 고유 배포 `1c5eac80`, `8c70d695`. 비교 원본은 [승인형 CI 후보](../pages-ci-deploy-001/candidate) 두 파일이다. Cloudflare 인증은 배포 목록의 **읽기 전용 조회**에 사용했으며, 쓰기·삭제·purge·롤백은 실행하지 않았다.
 - [`cloud_pages_probe.py`](../../cloud_pages_probe.py)에 `--expect-history-removed` 모드를 추가했다. canonical의 `/`·`/catalog.json`은 정확한 후보 바이트가 200이어야 하고, 구 고유 주소의 두 경로는 **404/410과 안전한 오류 본문**이어야 PASS다. 리다이렉트는 따라가지 않고 실패로 판정하며, 응답 본문은 1 MiB 이내에서 확인한다. 일반 바이트 일치 모드는 유지했다.
 - 최초 [001 원시 CSV](../history-removal-001/responses.csv)·[요약](../history-removal-001/summary.json) **3/18 PASS, 전체 FAIL**: `/index.html`의 공급자 `308 → /` 정규화를 제거 실패로 처리해 canonical 3건도 실패했다. 이 진단은 기록으로 보존한다.
 - 보정 후 [002 원시 CSV](responses.csv)·[요약](summary.json) **6/18 PASS, 전체 FAIL**. canonical `/`·`/catalog.json`은 각각 3/3 정확한 바이트로 6/6 PASS. 이전 두 배포의 `/`·`/catalog.json`은 각각 3/3씩 **총 12/12 HTTP 200·과거 합성 파일 바이트 일치**로 노출 지속. 따라서 **과거 고유 URL 제거 조건 0/12 PASS**다.
