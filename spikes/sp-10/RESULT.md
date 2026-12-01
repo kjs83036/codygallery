@@ -86,6 +86,8 @@
 
 다음 [provider-preflight-003](evidence/provider-preflight-003/summary.md): Microsoft Edge 공급자 대시보드에 Production 3건·현재 분기 `main`·사용자 설정 도메인 미등록 관찰. 과거 두 배포의 `aliases:null` 자체는 여전히 **미확정/BLOCKED**. Cloudflare GET을 연속 두 번 조회해 중간에 배포/별칭/도메인 상태가 바뀌면 `BLOCKED`하는 코드와 회귀를 추가했고 로컬 SP-04/10 **144 PASS**. HTTP 재조회 canonical 6/6 정확 바이트, 구 URL 12/12 접근으로 제거 **FAIL**. 두 조회만으로 실제 삭제를 허용하지 않으며 t0·복귀·타 PoP 실증은 **NOT_RUN**.
 
+승인 후 [provider-preflight-004](evidence/provider-preflight-004/summary.md): 보호된 GitHub [이중 GET #46563158296](https://github.com/kjs83036/codygallery/actions/runs/46563158296) 실제 실행. 공급자 프로젝트·3개 Production 배포·과거 2개 상세 **1차/2차 완전 동일 PASS**(`provider_state_stable=true`), 현재 `canonical_deployment=latest_deployment=23f0d23b` 유지. 두 시점 모두 옛 배포 `aliases:null`로 **별칭 부재 BLOCKED**. GitHub `completed/failure`/exit 2는 의도된 차단이며 배포 실패가 아니다. 실제 데이터 회귀 포함 로컬 SP-04/10 **145 PASS**. 삭제·purge·롤백 NOT_RUN, 기존 구 고유 URL 제거 **FAIL 유지**.
+
 2026-12-01 [history-removal-002](evidence/history-removal-002/summary.md): **읽기 전용 과거 URL 제거 게이트 FAIL**. `cloud_pages_probe.py --expect-history-removed`로 현재 canonical 바이트 **6/6 PASS**, 이전 고유 주소 두 곳은 **12/12 HTTP 200·과거 합성 바이트 일치**로 제거 조건 0/12. 최초 001은 `/index.html` 308로 canonical을 오판한 실패 기록을 보존하고 `/` 직접 조회로 수정했다. SP-10 **80 PASS**, SP-04 **28 PASS**. 실제 삭제·purge·타 PoP·안전 원장 연동은 NOT_RUN, 관리자 직접 Pages Write 우회 FAIL 유지.
 
 - **PARTIAL PASS:** 10-A는 실제 GitHub CI와 정확한 HEAD/합성 산출물 SHA 결속, `merge_group`, Django 배포 설정 검사까지 확인했고 10-C는 로컬 안전 rollback과 실제 격리 Cloudflare production rollback까지 통과했다. 실제 provider rollback은 동일 안전 후보끼리만 검증했다.

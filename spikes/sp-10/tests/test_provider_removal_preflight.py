@@ -120,6 +120,24 @@ def test_double_read_real_nullable_aliases_stay_blocked():
     assert result["blockers"] == ["historical_deployment_alias_or_unknown"]
 
 
+def test_approved_remote_double_read_evidence_still_blocks_deletion():
+    """승인형 실제 원격 이중 GET 두 시점 일치와 별칭 null 차단을 회귀로 검증한다."""
+    evidence = Path(__file__).resolve().parents[1] / "evidence" / "provider-preflight-004"
+    known, _, _ = fixture()
+    reads = json.loads((evidence / "double-read.json").read_text(encoding="utf-8"))
+    actual = json.loads((evidence / "preflight.json").read_text(encoding="utf-8"))
+    assert reads["before"] == reads["after"]
+    assert len(reads["after"]["inventory"]) == 3
+    assert all(item["aliases"] is None for item in reads["after"]["previous"])
+    result = inspect_double_read(known, reads["before"], reads["after"])
+    assert result == actual
+    assert result["status"] == "BLOCKED"
+    assert result["provider_state_stable"] is True
+    assert result["blockers"] == ["historical_deployment_alias_or_unknown"]
+    assert result["delete_executed"] is False
+    assert result["deletion_approved"] is False
+
+
 def test_double_read_requires_both_complete_snapshots():
     known, _, _ = fixture()
     with pytest.raises(ValueError, match="provider_double_read_invalid"):
