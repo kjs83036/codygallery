@@ -1,0 +1,35 @@
+name: SP10 Discord 수동 웹훅 테스트
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  discord-smoke:
+    name: 테스트 전용 Discord 장애·복구 알림 수신 ACK
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 가상 장애·복구 웹훅 실제 송신 및 중복 억제
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          python spikes/sp-10/run_discord_delivery_smoke.py \
+            --output sp10-discord-smoke --send
+      - name: 비밀값 없는 검증 요약 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sp10-discord-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: sp10-discord-smoke/result.json
+          if-no-files-found: ignore
+          retention-days: 7

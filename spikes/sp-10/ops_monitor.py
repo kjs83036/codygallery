@@ -14,6 +14,7 @@ PROJECT_HOST = re.compile(
 )
 EVENT_TYPES = frozenset({
     "publish_failed", "report_created", "free_limit_near", "backend_down",
+    "backend_recovered",
 })
 
 
