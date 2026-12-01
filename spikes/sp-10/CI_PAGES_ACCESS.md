@@ -29,7 +29,7 @@ GitHub에는 이 브랜치를 `main`에 검토 가능한 형태로 반영하기 
 
 1. 기존 Cloudflare 계정을 그대로 사용한다. 실험 프로젝트의 검증/증거 보존이 끝난 뒤 불필요한 프로젝트를 별도 범위에서 정리한다. 새 계정 생성은 현재 필수로 보지 않는다.
 2. 계정 API 토큰의 `Pages Write` 한 개 권한 및 GitHub **Environment `sp10-pages-probe`의 Secret** 등록은 **완료**. 회수·회전 시에도 토큰 값을 로그, 대화, Git, 화면 기록에 남기지 않는다. 2027-03-01 만료 전 회전해야 한다.
-3. 계정 소유자·로컬 Wrangler OAuth의 Pages Write는 개인 프로젝트 비상 복구 경로로 남는다. 사용자 합의에 따라 관리자 직접 배포 우회는 **위험 수용**으로 관리하고, 정상 운영에서는 필수 CI·승인형 배포를 사용한다. 기존 [provider 우회 FAIL](evidence/provider-bypass-001/summary.md)은 실험 사실로 보존하며 CI를 통한 변경만 기술적으로 강제할 수 있다고 주장하지 않는다. 관리자의 Pages Write 완전 차단은 **필수 공개 차단 조건이 아니다**([D-009](../../docs/DECISIONS.md)).
+3. 계정 소유자·로컬 Wrangler OAuth의 Pages Write는 개인 프로젝트 비상 복구 경로로 남는다. 사용자 합의에 따라 관리자 직접 배포 우회는 `ACCEPTED_RISK`, 기술적 완전 차단은 `NOT_REQUIRED`다. 정상 운영에서는 필수 CI·승인형 배포를 사용한다. 기존 [provider 우회 FAIL](evidence/provider-bypass-001/summary.md)은 실험 사실로 보존하며 CI를 통한 변경만 기술적으로 강제할 수 있다고 주장하지 않는다([D-009](../../docs/DECISIONS.md)).
 4. 최종 검증된 `main` **`e3ea6a7`**의 [push CI #46464784447](https://github.com/kjs83036/codygallery/actions/runs/46464784447) 성공과 [사용자 승인형 배포 #46464992801](https://github.com/kjs83036/codygallery/actions/runs/46464992801)의 두 작업 success를 확인했다. 기존 구 SHA 대기 실행 [#46462087236](https://github.com/kjs83036/codygallery/actions/runs/46462087236)은 취소됐고 새 전용 Pages 배포만 실행했다.
 5. [실제 원격 확인](evidence/pages-ci-deploy-001/summary.md): canonical·신규 배포 고유 주소의 두 파일 **20/20 바이트 일치 PASS**, 과거 고유 URL 두 곳도 **18/18 접근·바이트 일치**. 잘못된 자격증명이나 관리자 직접 공급자 변경 거부, 실제 안전 원장·차단 작품·schema 연동 등 provider 경계 잔여는 미검증이다.
 
