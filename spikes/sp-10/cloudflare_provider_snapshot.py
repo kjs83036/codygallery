@@ -14,7 +14,7 @@ import re
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from provider_removal_preflight import CURRENT_ID, OLD_IDS, PROJECT, inspect
+from provider_removal_preflight import OLD_IDS, PROJECT, inspect_double_read
 
 
 HEX32 = re.compile(r"[0-9a-f]{32}\Z")
@@ -121,16 +121,21 @@ def main() -> None:
     token = os.environ.get("SP10_CLOUDFLARE_API_TOKEN", "")
     if not HEX32.fullmatch(account_id) or not token:
         raise RuntimeError("protected_cloudflare_credentials_unavailable")
-    snapshot = collect(account_id, token)
+    before = collect(account_id, token)
+    after = collect(account_id, token)
     expected = json.loads(args.baseline.read_text(encoding="utf-8-sig"))
-    report = inspect(expected, snapshot["inventory"], snapshot["project"], snapshot["previous"])
+    report = inspect_double_read(expected, before, after)
     args.output_dir.mkdir(parents=True)
     for key, filename in (("project", "project.json"),
                           ("inventory", "deployments.json"),
                           ("previous", "historical.json")):
         (args.output_dir / filename).write_text(
-            json.dumps(snapshot[key], ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
+            json.dumps(after[key], ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
         )
+    (args.output_dir / "double-read.json").write_text(
+        json.dumps({"before": before, "after": after},
+                   ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
+    )
     (args.output_dir / "preflight.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
     )

@@ -115,6 +115,27 @@ def inspect(known: object, live: object, project: object | None = None,
     }
 
 
+def inspect_double_read(known: object, before: dict, after: dict) -> dict:
+    """공급자 신원을 연속 두 번 조회해 변경·부분 조회 시 삭제 검토를 차단한다."""
+    required = {"project", "inventory", "previous"}
+    if (not isinstance(before, dict) or not isinstance(after, dict)
+            or set(before) != required or set(after) != required):
+        raise ValueError("provider_double_read_invalid")
+    first = inspect(known, before["inventory"], before["project"], before["previous"])
+    second = inspect(known, after["inventory"], after["project"], after["previous"])
+    blockers = set(first["blockers"]) | set(second["blockers"])
+    stable = before == after
+    if not stable:
+        blockers.add("provider_changed_during_double_read")
+    second.update({
+        "status": "BLOCKED" if blockers else "PASS_PRECHECK_ONLY",
+        "blockers": sorted(blockers),
+        "double_read": True,
+        "provider_state_stable": stable,
+    })
+    return second
+
+
 def get_live_deployments() -> object:
     npx = shutil.which("npx.cmd") or shutil.which("npx")
     if not npx:
