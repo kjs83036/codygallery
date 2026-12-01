@@ -1,0 +1,24 @@
+{
+  "source_run_id": 46578011749,
+  "source_gh_status": "failure",
+  "source_original_pass": 20,
+  "total": 60,
+  "recorded_colo": [
+    "MSP"
+  ],
+  "original_failure_cause": "trusted_fixture_checkout_LF_differs_from_uploaded_Windows_CRLF",
+  "deterministic_digest_reanalysis_passed": 60,
+  "reanalysis_is_new_live_probe": false,
+  "reanalysis_by_role": {
+    "canonical": 20,
+    "old_deploy": 20,
+    "new_deploy": 20
+  },
+  "deployed_crlf_sha256": {
+    "/gallery/": "3183cb17efe9313ae0be37de0605d444131f85b3ba9b2630580afad8b7293d37",
+    "/catalog.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+    "/images/card.svg": "24661e362af3856ae1b37f9f44af99d3d6539f7a35b5c3b369c6cbd932bc6801",
+    "/sitemap.xml": "3b1c6a280d6bbf2f0da91deaba3ffb295439df214b3ca2c730d099c16aa5d164"
+  },
+  "original_failure_preserved": true
+}

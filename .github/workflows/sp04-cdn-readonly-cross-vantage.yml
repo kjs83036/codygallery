@@ -25,6 +25,7 @@ jobs:
             --inventory spikes/sp-04/evidence/cdn-gated-removal-003/inventory-v2.json \
             --phase old_deleted \
             --repeats 5 \
+            --deployed-eol crlf \
             --output sp04-independent-vantage/responses.csv
       - name: HTTPS 상태·CF-Ray 원시 기록 보존
         if: always()

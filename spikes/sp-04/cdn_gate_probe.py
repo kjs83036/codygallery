@@ -87,7 +87,20 @@ def request(url: str) -> dict:
             "error": "", "duration_ms": round((time.monotonic()-start)*1000, 2)}
 
 
-def check_response(role: str, expectation: str, path: str, response: dict) -> tuple[bool, str]:
+def _expected_deployed_body(version: str, path: str, eol: str) -> bytes:
+    """실제 배포에 사용한 Windows CRLF 또는 현재 체크아웃 바이트를 고정한다."""
+    if eol not in ("checkout", "crlf"):
+        raise ValueError("unsupported_deployed_eol")
+    source = EXPECTED_BODIES[version][path]
+    if eol == "crlf":
+        # Windows 업로드 당시 각 원본 줄 끝은 CRLF였다. 원격 응답을 정규화해
+        # 느슨하게 허용하지 않고 기대 파일만 한 번 결정해 정확히 비교한다.
+        return source.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    return source
+
+
+def check_response(role: str, expectation: str, path: str, response: dict,
+                   *, deployed_eol: str = "checkout") -> tuple[bool, str]:
     status = response["status"]
     body = response["body"]
     if len(body) > 1024 * 1024:
@@ -99,22 +112,27 @@ def check_response(role: str, expectation: str, path: str, response: dict) -> tu
     if status != 200:
         return False, "expected_http_200"
     if expectation == "exposed":
-        expected = EXPECTED_BODIES["v1"][path]
+        expected = _expected_deployed_body("v1", path, deployed_eol)
         return (body == expected), "old_fixture_exact" if body == expected else "old_fixture_mismatch"
     if expectation == "safe":
         clean = MARKER not in body and DESTINATION not in body
-        exact = body == EXPECTED_BODIES["v2"][path]
+        exact = body == _expected_deployed_body("v2", path, deployed_eol)
         return clean and exact, ("safe_fixture_exact" if clean and exact
                                  else "deleted_content_reexposed" if not clean else "safe_fixture_mismatch")
     raise ValueError("invalid_expectation")
 
 
-def run(inventory_file: Path, output: Path, *, phase: str, repeats: int = 5) -> dict:
+def run(inventory_file: Path, output: Path, *, phase: str, repeats: int = 5,
+        deployed_eol: str = "checkout") -> dict:
     if output.exists():
         raise ValueError("output_already_exists")
     if phase not in PHASES or not (1 <= repeats <= 20):
         raise ValueError("invalid_phase_or_repeats")
+    if deployed_eol not in ("checkout", "crlf"):
+        raise ValueError("unsupported_deployed_eol")
     project, routes = validate_inventory(json.loads(inventory_file.read_text(encoding="utf-8")))
+    if deployed_eol == "crlf" and project != "codygallery-sp04-1201safe":
+        raise ValueError("deployed_eol_scope_invalid")
     required = PHASES[phase]
     if any(role not in routes for role in required):
         raise ValueError("missing_required_deployment_url")
@@ -128,7 +146,9 @@ def run(inventory_file: Path, output: Path, *, phase: str, repeats: int = 5) -> 
                 base = routes[role].rstrip("/")
                 url = base + path + (f"?sp04-probe={i}" if i % 2 else "")
                 response = request(url)
-                passed, note = check_response(role, expectation, path, response)
+                passed, note = check_response(
+                    role, expectation, path, response, deployed_eol=deployed_eol,
+                )
                 headers = response["headers"]
                 rows.append({
                     "utc": datetime.now(timezone.utc).isoformat(), "phase": phase,
@@ -152,7 +172,8 @@ def run(inventory_file: Path, output: Path, *, phase: str, repeats: int = 5) -> 
     summary = {"project": project, "phase": phase,
                "total": len(rows), "passed": sum(x["pass"] for x in rows),
                "status": "PASS" if all(x["pass"] for x in rows) else "FAIL",
-               "scope": "disposable Cloudflare Pages project fixture only; live HTTP GET"}
+               "scope": "disposable Cloudflare Pages project fixture only; live HTTP GET",
+               "deployed_eol": deployed_eol}
     output.with_suffix(".summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return summary
@@ -164,7 +185,9 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--phase", choices=tuple(PHASES), required=True)
     parser.add_argument("--repeats", type=int, default=5)
+    parser.add_argument("--deployed-eol", choices=("checkout", "crlf"), default="checkout")
     args = parser.parse_args()
-    result = run(args.inventory, args.output, phase=args.phase, repeats=args.repeats)
+    result = run(args.inventory, args.output, phase=args.phase,
+                 repeats=args.repeats, deployed_eol=args.deployed_eol)
     print(json.dumps(result, ensure_ascii=False))
     raise SystemExit(0 if result["status"] == "PASS" else 2)
