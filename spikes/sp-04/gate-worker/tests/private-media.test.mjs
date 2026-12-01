@@ -47,6 +47,31 @@ function envWith({state = SAFE, catalog = {generation: 5, items: [ITEM]},
   };
 }
 
+function envWithKV({state = SAFE, catalog = {generation: 5, items: [ITEM]},
+  image = IMAGE, imageMetadata = {contentType: "image/webp"}, onRead = () => {}} = {}) {
+  const env = envWith({state});
+  const kvReads = [];
+  const kvRecords = new Map([
+    ["catalog/latest.json", {
+      value: new TextEncoder().encode(JSON.stringify(catalog)).buffer,
+      metadata: {contentType: "application/json"},
+    }],
+    ["images/safe_card.webp", {
+      value: Uint8Array.from(image).buffer,
+      metadata: imageMetadata,
+    }],
+  ]);
+  env.PRIVATE_MEDIA = {
+    get: async () => { throw new Error("KV에서는 바이너리 메타데이터 조회를 사용해야 한다"); },
+    getWithMetadata: async (key, options) => {
+      kvReads.push({key, options});
+      onRead(key, env);
+      return kvRecords.get(key) ?? {value: null, metadata: null};
+    },
+  };
+  return {...env, kvReads, kvRecords};
+}
+
 async function fetch(path, env, method = "GET") {
   const response = await handlePublicFetch(new Request(BASE + path, {method}), env);
   const body = new Uint8Array(await response.arrayBuffer());
@@ -74,6 +99,77 @@ test("합성 안전 V2의 비공개 카탈로그와 WebP 이미지만 Worker 매
   assert.equal(image.generation, "5");
   assert.deepEqual(image.body, IMAGE);
   assert.deepEqual(env.reads, ["catalog/latest.json", "catalog/latest.json", "images/safe_card.webp"]);
+});
+
+test("KV Free 바인딩의 바이너리와 메타데이터를 R2 계약으로 매개하고 해시·no-store를 보존", async () => {
+  const env = envWithKV();
+  const catalog = await fetch("/api/media/catalog", env);
+  assert.equal(catalog.status, 200);
+  assert.match(catalog.cache, /^no-store/);
+  assert.deepEqual(JSON.parse(catalog.text), {
+    generation: 5, items: [{id: ITEM.id, title: ITEM.title, href: ITEM.href, image: ITEM.image}],
+  });
+  const image = await fetch(ITEM.image, env);
+  assert.equal(image.status, 200);
+  assert.equal(image.type, "image/webp");
+  assert.deepEqual(image.body, IMAGE);
+  assert.deepEqual(env.kvReads, [
+    {key: "catalog/latest.json", options: {type: "arrayBuffer"}},
+    {key: "catalog/latest.json", options: {type: "arrayBuffer"}},
+    {key: "images/safe_card.webp", options: {type: "arrayBuffer"}},
+  ]);
+});
+
+test("KV 이전 세대는 차단하고 최신 목록 삭제·DO 차단/경합을 유지한다", async () => {
+  const stale = envWithKV({state: RECOVERED});
+  assert.equal((await fetch("/api/media/catalog", stale)).status, 503);
+  assert.equal((await fetch(ITEM.image, stale)).status, 503);
+  assert.equal(stale.kvReads.some(read => read.key.startsWith("images/")), false);
+
+  const deleted = envWithKV({catalog: {generation: 5, items: []}});
+  assert.equal((await fetch(ITEM.image, deleted)).status, 404);
+  assert.deepEqual(deleted.kvReads.map(read => read.key), ["catalog/latest.json"]);
+
+  const blocked = envWithKV({state: BLOCKED});
+  assert.equal((await fetch(ITEM.image, blocked)).status, 503);
+  assert.deepEqual(blocked.kvReads, []);
+
+  for (const changeKey of ["catalog/latest.json", "images/safe_card.webp"]) {
+    const racing = envWithKV({onRead: (key, env) => {
+      if (key === changeKey) env.updateState(BLOCKED);
+    }});
+    assert.equal((await fetch(ITEM.image, racing)).status, 503);
+  }
+});
+
+test("KV 메타데이터·값 누락, 타입 오류, 변조·상한 초과 및 읽기 예외는 모두 503", async () => {
+  const invalid = [
+    {value: null, metadata: {contentType: "image/webp"}},
+    {value: "text", metadata: {contentType: "image/webp"}},
+    {value: Uint8Array.from(IMAGE).buffer, metadata: null},
+    {value: Uint8Array.from(IMAGE).buffer, metadata: {contentType: "text/html"}},
+    {value: Uint8Array.from([1, 2, 3]).buffer, metadata: {contentType: "image/webp"}},
+    {value: new Uint8Array(1024 * 1024 + 1).buffer, metadata: {contentType: "image/webp"}},
+  ];
+  for (const record of invalid) {
+    const env = envWithKV();
+    env.kvRecords.set("images/safe_card.webp", record);
+    const result = await fetch(ITEM.image, env);
+    assert.equal(result.status, 503);
+    assert.match(result.cache, /^no-store/);
+  }
+  for (const record of [
+    {value: null, metadata: null},
+    {value: "not-an-array-buffer", metadata: null},
+    {value: new Uint8Array(32769).buffer, metadata: null},
+  ]) {
+    const env = envWithKV();
+    env.kvRecords.set("catalog/latest.json", record);
+    assert.equal((await fetch("/api/media/catalog", env)).status, 503);
+  }
+  const failed = envWithKV();
+  failed.PRIVATE_MEDIA.getWithMetadata = async () => { throw new Error("KV 읽기 실패"); };
+  assert.equal((await fetch(ITEM.image, failed)).status, 503);
 });
 
 test("차단 상태 또는 비공개 R2 미설정은 503: 저장소 접근도 막는다", async () => {

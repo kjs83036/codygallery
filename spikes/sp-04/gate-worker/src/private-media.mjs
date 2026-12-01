@@ -1,6 +1,6 @@
 import {publicVersion, validState} from "./policy.mjs";
 
-// 비공개 R2 바인딩 후보: 공개 객체 URL이 아닌 Worker 내부 get()만 사용한다.
+// 비공개 R2 또는 Workers KV 바인딩: 공개 객체 URL 없이 Worker 내부에서만 읽는다.
 // 실제 운영 버킷/학생 데이터는 연결하지 않는다.
 export const MEDIA_CATALOG_PATH = "/api/media/catalog";
 const MEDIA_IMAGE_PATH = /^\/api\/media\/images\/([A-Za-z0-9_-]{1,64})\.webp$/;
@@ -11,6 +11,24 @@ const MAX_IMAGE_BYTES = 1024 * 1024;
 const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const exactKeys = (value, keys) => record(value) && Object.keys(value).length === keys.length &&
   keys.every(key => Object.hasOwn(value, key));
+
+// KV는 바이너리 값을 R2 객체 대신 반환한다. 메타데이터·크기를 확인한 뒤 동일한 읽기 계약으로 변환한다.
+// KV의 같은 키는 오래된 값을 반환할 수 있으므로 삭제·교체 시 DO 세대 증가가 반드시 선행되어야 한다.
+// 그 이후에는 아래 카탈로그 세대·DO 재조회로 이전 세대 자료를 거부한다.
+async function readPrivateObject(media, key, maxBytes) {
+  if (typeof media.getWithMetadata !== "function") return media.get(key);
+  const result = await media.getWithMetadata(key, {type: "arrayBuffer"});
+  if (!record(result) || !(result.value instanceof ArrayBuffer) ||
+      result.value.byteLength < 1 || result.value.byteLength > maxBytes) return null;
+  const bytes = result.value;
+  const metadata = record(result.metadata) ? result.metadata : null;
+  return {
+    size: bytes.byteLength,
+    httpMetadata: {contentType: metadata?.contentType},
+    text: async () => new TextDecoder("utf-8", {fatal: true}).decode(bytes),
+    arrayBuffer: async () => bytes,
+  };
+}
 
 export function isPrivateMediaPath(path) {
   return path === MEDIA_CATALOG_PATH || MEDIA_IMAGE_PATH.test(path);
@@ -59,7 +77,7 @@ export async function privateMediaContent(path, media, state, readState) {
   if (!isPrivateMediaPath(path) || !media || typeof media.get !== "function" ||
       typeof readState !== "function" || !validState(state) ||
       publicVersion(state) !== "v2") return null;
-  const catalog = await media.get("catalog/latest.json");
+  const catalog = await readPrivateObject(media, "catalog/latest.json", MAX_CATALOG_BYTES);
   if (!catalog || !Number.isSafeInteger(catalog.size) || catalog.size < 1 ||
       catalog.size > MAX_CATALOG_BYTES || typeof catalog.text !== "function") return null;
   const raw = await catalog.text();
@@ -84,7 +102,7 @@ export async function privateMediaContent(path, media, state, readState) {
     if (!item) {
       content = {status: 404, type: "text/plain; charset=utf-8", body: "not found"};
     } else {
-      const image = await media.get(`images/${item.id}.webp`);
+      const image = await readPrivateObject(media, `images/${item.id}.webp`, MAX_IMAGE_BYTES);
       if (!image || !Number.isSafeInteger(image.size) || image.size < 1 ||
           image.size > MAX_IMAGE_BYTES || image.httpMetadata?.contentType !== "image/webp" ||
           typeof image.arrayBuffer !== "function") return null;
