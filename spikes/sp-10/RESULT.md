@@ -135,3 +135,7 @@
 
 - [계약과 검증 기록](evidence/discord-contract-001/summary.md): 메시지는 공식 Discord HTTPS webhook의 `wait=true` 응답에서 **200+유효 메시지 ID**를 받았을 때만 `delivery_succeeded`로 기록한다. 설정/전송기 부재, redirect, 204/429/5xx, 응답 변조 및 예외에서 성공 ACK를 거부한다. `Retry-After`가 기존 60초보다 긴 경우 SQLite 재시도 시각을 연장하며 만료된 선점 ACK도 거부한다.
 - 로컬 모의 HTTP/가짜 transport와 SQLite에서 신규 **48 PASS**, SP-10 전체 **207/207 PASS**. 실제 Discord 채널 전송·수신·실제 클라우드 OFF 및 예약 실행기와의 통합 **NOT_RUN**; 이 검증만으로 10-D 운영 완료 판정을 하지 않는다. SP-10 `IN_PROGRESS`, D-009 관리자 예외 `ACCEPTED_RISK` 유지.
+
+## ops-monitor-manual-002 — 독립 Ubuntu HTTPS 모니터 재실행
+
+- [GitHub #46602663382](https://github.com/kjs83036/codygallery/actions/runs/46602663382)은 `main 7cc401f`, `workflow_dispatch`, 성공. [원시 원격 증거](evidence/ops-monitor-manual-002/summary.md)에서 별도 Linux 프로세스 **2개·HTTPS 3/3·조건 5/5 PASS**, 정상 상태 감사 0건. 실제 `schedule` 이벤트는 아직 **NOT_OBSERVED**이며 연속 감지·외부 SQLite 영속성·실제 Discord/전체 앱 OFF는 NOT_RUN. 관리자 Pages Write `ACCEPTED_RISK` 유지.
