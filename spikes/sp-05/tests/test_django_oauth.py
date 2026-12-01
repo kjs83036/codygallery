@@ -552,4 +552,3 @@ class CallbackIntegrationTests(SimpleTestCase):
                     self.request("post", "/auth/start/", data={"return_to": value}))
                 self.assertEqual(response.status_code, 400)
                 self.assertNotIn(_PENDING, self.session)
-
