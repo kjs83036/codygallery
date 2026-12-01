@@ -19,6 +19,8 @@
 
 **SP-10 현존 증거 프로젝트의 삭제 전 사전 게이트:** [read-only 001](../sp-10/evidence/provider-preflight-001/summary.md)에 따라 Cloudflare `deployment list` 순서·canonical HTTP 동일 바이트만으로 활성 ID를 추정하지 않는다. 프로젝트 API의 `canonical_deployment.id`와 `latest_deployment.id`가 보호할 최신 배포 ID와 같고, 과거 두 대상의 전체 UUID·`aliases=[]`·환경/branch·도메인 범위가 일치한 경우만 **삭제 전 검토 후보**가 된다. 이 검사는 삭제를 자동 승인하거나 실행하지 않는다. 새 배포·alias 변경/경합·공급자 상세 접근 불가는 즉시 중단하며, 실제 삭제 시 `t0`를 선행 기록하고 이후 최소 5회와 별도 PoP/브라우저를 재검증해야 한다. 기존 증거 프로젝트 제거는 현재 금지 경계를 유지한다.
 
+2026-12-01 [별칭 독립 조회·이중 읽기](../sp-10/evidence/provider-preflight-003/summary.md): 공급자 API의 과거 배포 `aliases:null`을 빈 배열로 소급 해석하지 않는다. 대시보드에서는 사용자 설정 도메인 미등록, Production 3건·분기 `main`을 확인했지만 모든 preview/branch alias 부재는 확인 불가했다. 읽기 전용 공급자 스냅샷을 **연속 두 번** 조회해 배포/도메인/alias 변경을 거부하는 게이트를 추가했다. 두 조회가 일치해도 실제 삭제 직전 원자적인 배포 고정 보증은 아니며, 발행 중지/안전 원장·승인·독립 PoP·복귀 준비 없이는 **삭제 금지**다.
+
 - 새 Pages 프로젝트의 첫 배포 직후 고유 배포·preview 별칭에서 DNS가 성공해도 TLS handshake가 일시적으로 실패했다. 최초 실패 표본을 보존하고 TLS 정상화 뒤 V1 노출을 재검증했다.
 - Wrangler 비대화형 `pages deployment delete`는 확인 질문에 자동 `no`를 선택한 상태에서도 exit code 0을 반환할 수 있다. **성공 메시지와 삭제 이후 배포 목록·원격 HTTP를 함께 확인**한다.
 - 활성 preview alias가 있는 V1 삭제는 일반 명령에서 `8000035`로 거부됐다. 해당 실험 프로젝트의 식별자를 재확인한 뒤 `--force`로 삭제에 성공했고 alias도 404가 됐다. `--force`는 범용 자동화 기본값이 아니다.

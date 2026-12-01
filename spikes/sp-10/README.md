@@ -12,6 +12,7 @@
 - [Cloudflare probe](cloud_pages_probe.py): `codygallery-sp10-*` 전용 프로젝트와 8자리 고유 deployment id만 허용하고, canonical/고유 URL의 실제 바이트를 로컬 검증 후보와 반복 대조한다. [cloud-release-001](evidence/cloud-release-001/summary.md)에서 실제 production rollback 후 30/30 PASS했다.
 - [과거 URL 제거 게이트](evidence/history-removal-002/summary.md): `cloud_pages_probe.py --expect-history-removed`는 canonical의 정확 바이트를 확인하면서 과거 고유 주소의 404/410만 제거 성공으로 인정한다. 2026-12-01 읽기 전용 재측정은 canonical 6/6 정상·과거 12/12 접근 지속으로 **제거 FAIL**이다. 원격 삭제·타 PoP·안전 원장 검증은 별도다.
 - [공급자 삭제 전 신원 확인](evidence/provider-preflight-001/summary.md): `provider_removal_preflight.py`가 기존 production 3개·정확한 활성 배포 ID·구 배포 alias를 검증한다. 실제 Wrangler CLI 목록 재검증은 PASS지만 canonical ID 및 alias를 별도 공급자 API로 확인할 때까지 **BLOCKED**. `cloudflare_provider_snapshot.py`와 [승인형 GET 전용 워크플로](../../.github/workflows/sp10-provider-readonly-preflight.yml)가 후속 경로이며 배포/삭제 명령은 없다.
+- [공급자 이중 조회·별칭 확인](evidence/provider-preflight-003/summary.md): 실제 `aliases:null`은 별칭 부재 미확정이므로 차단. 공급자 REST GET을 연속 두 차례 실행해 시점 간 대상·alias 변경을 거부하는 조회 전용 사전 게이트를 추가했다. 두 조회 일치도 삭제 승인/원자적 경쟁 방지를 뜻하지 않는다.
 - [운영 감지 후보](ops_monitor.py): canonical 또는 같은 SP-10 프로젝트의 8자리 deployment host만 허용하고 HTTPS 200+정확 바이트를 정상으로 판정한다. 합성 사건 원장은 첫 알림, 중복 억제, delivery 실패 backoff/retry, resolve 후 재발을 다룬다. [ops-monitor-003](evidence/ops-monitor-003/summary.md)에서 외부 200/404와 합성 사건 **13/13 PASS**했다.
 
 ## 운영 전 미충족

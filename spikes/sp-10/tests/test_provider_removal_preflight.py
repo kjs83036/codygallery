@@ -11,6 +11,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from provider_removal_preflight import (
     CURRENT_ID, OLD_IDS, PROJECT, get_live_deployments, inspect,
+    inspect_double_read,
 )
 
 
@@ -72,6 +73,57 @@ def test_actual_provider_nullable_aliases_remain_unverified():
     assert result["current_protected_id"] == CURRENT_ID
     assert result["delete_executed"] is False
     assert result["deletion_approved"] is False
+
+
+def test_double_read_valid_candidate_is_precheck_only():
+    known, project, historical = fixture()
+    snapshot = {"project": project, "inventory": known, "previous": historical}
+    result = inspect_double_read(known, snapshot, deepcopy(snapshot))
+    assert result["status"] == "PASS_PRECHECK_ONLY"
+    assert result["provider_state_stable"] is True
+    assert result["double_read"] is True
+    assert result["delete_executed"] is False
+    assert result["deletion_approved"] is False
+
+
+@pytest.mark.parametrize("changed", ["canonical", "alias", "inventory", "domain"])
+def test_double_read_detects_provider_mutation(changed):
+    known, project, historical = fixture()
+    before = {"project": project, "inventory": known, "previous": historical}
+    after = deepcopy(before)
+    if changed == "canonical":
+        after["project"]["canonical_deployment"]["id"] = next(iter(OLD_IDS))
+    elif changed == "alias":
+        after["previous"][0]["aliases"] = ["preview." + PROJECT + ".pages.dev"]
+    elif changed == "inventory":
+        after["inventory"][0]["Source"] = "changed"
+    else:
+        after["project"]["domains"] = [PROJECT + ".pages.dev", "unexpected.example"]
+    result = inspect_double_read(known, before, after)
+    assert result["status"] == "BLOCKED"
+    assert "provider_changed_during_double_read" in result["blockers"]
+    assert result["provider_state_stable"] is False
+    assert result["deletion_approved"] is False
+
+
+def test_double_read_real_nullable_aliases_stay_blocked():
+    evidence = Path(__file__).resolve().parents[1] / "evidence" / "provider-preflight-002"
+    known, _, _ = fixture()
+    snapshot = {
+        "project": json.loads((evidence / "project.json").read_text(encoding="utf-8")),
+        "inventory": json.loads((evidence / "deployments.json").read_text(encoding="utf-8")),
+        "previous": json.loads((evidence / "historical.json").read_text(encoding="utf-8")),
+    }
+    result = inspect_double_read(known, snapshot, deepcopy(snapshot))
+    assert result["status"] == "BLOCKED"
+    assert result["provider_state_stable"] is True
+    assert result["blockers"] == ["historical_deployment_alias_or_unknown"]
+
+
+def test_double_read_requires_both_complete_snapshots():
+    known, _, _ = fixture()
+    with pytest.raises(ValueError, match="provider_double_read_invalid"):
+        inspect_double_read(known, {"project": {}}, {"project": {}})
 
 
 @pytest.mark.parametrize("changed", [

@@ -22,6 +22,8 @@
 
 후속 [provider-preflight-002](../sp-10/evidence/provider-preflight-002/summary.md): 보호된 Cloudflare API GET이 사용자 승인 후 실행됐다. 현재 production·latest 전체 UUID 확인 **PASS**, 기존 과거 배포 2개의 alias 필드가 `null`이어서 alias 부재 **미확정/BLOCKED**. 원격 제거 재검증은 현재 canonical 6/6 정확 바이트, 구 고유 주소 12/12 HTTP 200으로 **제거 FAIL 유지**. 실제 삭제·purge·cache 전파/타 PoP는 NOT_RUN.
 
+후속 [provider-preflight-003](../sp-10/evidence/provider-preflight-003/summary.md): 기존 로그인된 Edge Cloudflare UI에서 과거 Production 배포 전체 UUID, 환경 `main`, 사용자 설정 도메인 미등록을 독립 관찰. 과거 alias의 **미연결 증명은 여전히 BLOCKED**. 공급자 연속 두 GET의 상태 일치·경합 거부 게이트 구현, 원격 canonical 6/6 정확 바이트 및 과거 고유 주소 12/12 HTTP 200 재검증. **실제 삭제/차단 NOT_RUN**.
+
 2026-12-01 [SP-10 고유 URL 제거 재검증](../sp-10/evidence/history-removal-002/summary.md): `codygallery-sp10-20261130a`의 현재 canonical은 **6/6 정확 바이트 PASS**, 과거 production 고유 URL 두 개는 **12/12 HTTP 200**으로 제거 게이트 **FAIL**. 리다이렉트 308은 제거 성공으로 오인하지 않도록 검증기를 보완했다. 기존 실험 배포에 삭제·purge 명령은 실행하지 않았다. 공급자 전체 UUID/alias와 현재 production을 재조회한 안전 게이트, 실제 삭제 `t0`, 타 PoP 확인은 여전히 미완료다.
 
 SP-03 통합 실험에서 DB 변경 → 긴급 차단 → 이전 공개 HTTP `503` → 삭제 대상이 제외된 새 발행 → 로컬 HTTP `200`을 확인했다. SP-04 회귀 테스트에는 발행 중 진행하던 HTTP 응답이 끝날 때까지 긴급 차단이 대기하도록 한 단일 프로세스 경합 케이스를 추가하여 **11/11 PASS**했다. 사용자에게 이미 전달된 복제본과 실제 CDN을 소급 회수할 수 있다는 의미는 아니다.
