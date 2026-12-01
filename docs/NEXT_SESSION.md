@@ -18,7 +18,7 @@
 - AWS 서울 EC2 1대·암호화 gp3는 유지. Free Plan 만료 2027-02-25 19:22 KST, 로컬 이전 목표 2027-02-11 이전. 월말 확정 비용·정식 운영 HTTPS/인증·DB 전체 장애는 미완료.
 
 ## 다음 3개 행동
-1. **SP-04/SP-10 공급자 안전:** 2026-12-01 외부 조회로 구 URL 노출을 재확인했다. 공급자 배포 목록의 **전체 UUID·현재 production·alias**를 읽기 전용 재조회하고 삭제 범위·정확한 `t0`·복귀 게이트를 확정한 뒤 과거 고유 URL 제거/캐시 차단·타 PoP를 검증한다. 기존 Pages Write provider 우회 **FAIL**과 안전 원장/배포·rollback 연계 NOT_RUN은 유지. `codygallery-sp10-20261130a`를 포함한 기존 증거 프로젝트는 별도 게이트 전 삭제·강제 차단 금지.
+1. **SP-04/SP-10 공급자 안전:** 구 URL 노출과 [Wrangler가 조회한 Production 배포 3건 전체 UUID](../spikes/sp-10/evidence/history-removal-002/provider-deployments.json) 확인. **실제 활성 production·alias 결속**을 독립 검증하고 삭제 범위·정확한 `t0`·복귀 게이트를 확정한 뒤 과거 고유 URL 제거/캐시 차단·타 PoP를 검증한다. 기존 Pages Write provider 우회 **FAIL**과 안전 원장/배포·rollback 연계 NOT_RUN 유지. 기존 증거 프로젝트는 별도 게이트 전 삭제·강제 차단 금지.
 2. **SP-09·SP-07:** 독립 오프호스트 백업은 `BLOCKED_TOOL_SAFETY`를 우회하지 않는다. SP-07 AWS 동일 시간·용량·동시성 및 공인 DNS·타 VPC/metadata 격리의 실제 경계 검증 재개 조건 확인.
 3. **SP-05/SP-10 10-D:** 사용자가 소유한 테스트 Discord 앱·채널/계정이 준비되면 실제 OAuth·가입·알림 전달 및 격리된 클라우드 전체 앱 OFF를 검증한다. 사용자 최종 제품 E2E·P1 공개는 별도 승인이 필요하다.
 
