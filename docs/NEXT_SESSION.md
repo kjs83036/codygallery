@@ -1,9 +1,10 @@
 # 다음 세션 인계 — 코디갤러리
 - 기준: 2026-12-01 KST. `git status --short --branch`, `git rev-parse HEAD`, 최근 커밋 및 각 `RESULT.md`의 원시 증거에서 현재 상태를 확인한다.
-- 이번 작업 착수 시 `main`: `be67d070f845a43e0e0198bbedaff2457e87dd9b`(새 커밋·병합 후 달라짐). 마지막 Cloudflare SP-10 승인형 배포 기준 HEAD: `e3ea6a79500e2df368eee774037bae450921ff73`, [필수 CI #46464784447](https://github.com/kjs83036/codygallery/actions/runs/46464784447), [승인형 배포 #46464992801](https://github.com/kjs83036/codygallery/actions/runs/46464992801).
+- 이번 추가 검증 착수 시 `main`: `1ee0c929140e18f65a5842c84ae9adb946a0660e` (PR #21 병합, 다음 커밋 후 변경 가능). 마지막 Cloudflare SP-10 승인형 배포 HEAD: `e3ea6a79500e2df368eee774037bae450921ff73`, [필수 CI #46464784447](https://github.com/kjs83036/codygallery/actions/runs/46464784447), [승인형 배포 #46464992801](https://github.com/kjs83036/codygallery/actions/runs/46464992801).
 - 목표: `G-002/T-002~004`, `G-003/T-005` IN_PROGRESS; `T-001` DONE, `T-006` PLANNED. D-003 ACCEPTED, D-004~D-009 PROPOSED. [목표 지도](PROJECT_MAP.md) · [결정 기록](DECISIONS.md).
 
 ## 최근 확인된 SP 증거
+- [SP-04 별도 네트워크 MSP 최초 실패 분석](../spikes/sp-04/evidence/cdn-other-vantage-001/summary.md): GitHub [#46578011749](https://github.com/kjs83036/codygallery/actions/runs/46578011749) 실제 **20/60 FAIL** 보존. 원시 `CF-Ray MSP`에서 구 V1 20/20 HTTP 404, V2 40건 HTTP 200의 실제 SHA는 업로드 CRLF 바이트와 모두 일치했으나 Ubuntu 체크아웃 LF와 달라 검증기가 오판. 원시 SHA 사후 재검산 60/60은 **오프라인 분석**, 새 클라우드 PASS가 아님. 이번 프로젝트 전용 기대 CRLF 옵션 보강 후 GitHub Runner 재실행 필요.
 - [SP-04 신규 격리 Pages 실제 삭제·복귀](../spikes/sp-04/evidence/cdn-gated-removal-003/summary.md): 새 무료 프로젝트 `codygallery-sp04-1201safe`에서 V1→V2 배포 후 대상 정확한 UUID·Preview 0건·원격 바이트 사전 검증 PASS. 일반 삭제로 이 프로젝트의 구 V1 하나만 제거, V2 유지. 삭제 직후 구 URL 잔존·전파 지연 후 최종 **60/60 두 번 PASS**(V1 404·V2 200); `t_verified - t0 = 80.469초`로 제안 max 60초 게이트 **FAIL**. 최종 CF-Ray ICN 60건, HIT/MISS·타 PoP 미확정. 과거 SP-10 증거 배포 `aliases:null` **BLOCKED 유지**.
 - [SP-10 10-D 외부 독립 실행기](../spikes/sp-10/evidence/ops-external-durable-002/summary.md): 실제 기존 Pages HTTPS GET 11회·별도 Python 프로세스 8개·SQLite 모의 장애/복구 **12/12 PASS**, 감사 16건. 실제 전체 앱 OFF와 Discord 발송/수신·외부 상시 스케줄러 NOT_RUN.
 - [SP-09 신뢰 하한 실패 도메인](../spikes/sp-09/evidence/trust-domain-001/summary.md): 과거 원장/체크포인트 하한 분리 검증 **8 PASS**, 하한까지 함께 복귀하면 재생 공격 재노출 가능성 **1 GAP_CONFIRMED**. 실제 오프호스트 저장소·영구 신뢰 하한 미완료, `BLOCKED_TOOL_SAFETY` 유지.

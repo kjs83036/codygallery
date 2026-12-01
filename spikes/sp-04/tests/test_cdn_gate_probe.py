@@ -89,3 +89,25 @@ def test_exposed_rejects_wrong_asset_fallback_with_marker():
 
 def test_rejects_oversize_body():
     assert not probe.check_response("canonical", "safe", "/gallery/", response(200, b"x" * (1024*1024 + 1)))[0]
+
+
+def test_explicit_windows_upload_bytes_are_compared_exactly_across_os(monkeypatch):
+    """Ubuntu LF 체크아웃에서도 실제 Windows 배포 CRLF 본문만 정확히 허용."""
+    path = "/gallery/"
+    expected_lf = b"<main>safe</main>\n"
+    monkeypatch.setitem(probe.EXPECTED_BODIES["v2"], path, expected_lf)
+    expected_crlf = b"<main>safe</main>\r\n"
+    assert probe.check_response("canonical", "safe", path,
+                                response(200, expected_crlf), deployed_eol="crlf")[0]
+    assert not probe.check_response("canonical", "safe", path,
+                                    response(200, expected_lf), deployed_eol="crlf")[0]
+    assert not probe.check_response("canonical", "safe", path,
+                                    response(200, expected_crlf + b"x"), deployed_eol="crlf")[0]
+    assert not probe.check_response("canonical", "safe", path,
+                                    response(200, probe.MARKER + expected_crlf),
+                                    deployed_eol="crlf")[0]
+
+
+def test_invalid_newline_mode_cannot_bypass_exact_verification():
+    with pytest.raises(ValueError, match="unsupported_deployed_eol"):
+        probe._expected_deployed_body("v2", "/gallery/", "auto")
