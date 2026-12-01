@@ -76,3 +76,8 @@ SP-03 통합 실험에서 DB 변경 → 긴급 차단 → 이전 공개 HTTP `50
 
 - [실제 배포·원시 응답](gate-worker/evidence/mediated-live-002/summary.md): `main` 필수 CI 성공 뒤 기존 소유 합성 Worker 새 버전에 정적 **4파일**만 업로드. `/api/catalog`과 `/api/images/card.svg`는 안전 DO 세대 5를 매 요청 조회한다. 첫 원격 배포 전파 001은 `/app.mjs`·`/api/catalog`가 처음 404여서 **28/30 FAIL**로 보존했고, 이어 002에서는 정적 shell 20/20 HTTP 200·안전 V2 빈 카탈로그 5/5 200·과거 이미지 5/5 404로 **30/30 PASS**(LAX). Worker 캐시 비활성·API `no-store` 확인.
 - 과거 배포에서 직접 민감 데이터가 노출될 가능성은 정적 shell만으로 소급 제거하지 못하며, 실제 운영 배포물에는 사용자/작품 자료를 Worker 코드 또는 정적 바이트에 빌드하지 않아야 한다. 별도 PoP·브라우저·전환 중 경합·무료 할당 초과·외부 floor/제품 데이터 스토리지·이전 Pages URL의 기존 **60초 FAIL**은 남는다. P1 공개 게이트 **IN_PROGRESS**.
+
+### safe-shell-003 — 독립 GitHub Ubuntu/MSP 매개 경로 실측
+
+- [GitHub #46590630252 원시 두 결과](gate-worker/evidence/mediated-github-remote-001/summary.md): 보호 `main` `aebcb30`에서 기존 안전 DO GET **20/20 PASS**, 신규 정적 HTML/JS/CSS 20/20·V2 빈 카탈로그 5/5·옛 이미지 404 5/5로 **별도 MSP 30/30 PASS(합계 50/50)**. `CF-Ray MSP`, 세대5 동일, 삭제 marker 재노출 0건. 실제 Cloudflare 상태 변경 없이 GET만 수행.
+- 앞선 최초 LAX 버전 전파 **28/30 FAIL**과 최종 LAX **30/30 PASS**, 신규 MSP **30/30 PASS**를 시간순으로 구분. 기존 Pages의 `t_verified-t0=80.469초/제안 60초 FAIL`, 전체 PoP·실제 사용자 데이터/이미지·오프호스트 floor·브라우저 E2E는 미해결. SP-04 전체 **IN_PROGRESS**.

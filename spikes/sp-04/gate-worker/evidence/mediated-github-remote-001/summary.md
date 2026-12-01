@@ -1,0 +1,7 @@
+# SP-04 안전 shell·DO 매개 API 독립 GitHub Runner 최종 원격 검증 (2026-12-01)
+
+- [GitHub Actions #46590630252](https://github.com/kjs83036/codygallery/actions/runs/46590630252) 실제 Ubuntu Runner 수동 실행, `main` **`aebcb30020de3601848f3b3b142e0420a69b3e3c`**, 작업 `completed/success`. 기존 Worker/Pages/DB/Discord에는 변경 없이 공개 HTTPS GET만 사용했다. [같은 HEAD의 필수 CI #46590596278](https://github.com/kjs83036/codygallery/actions/runs/46590596278) 두 작업 모두 SUCCESS.
+- [기존 안전 게이트 원시 자료](sp04-gate-remote-46590630252-1/sp04-gate-remote/result.json): 합성 V2 HTML/JSON/SVG/sitemap 네 경로×5회 **20/20 HTTP 200·정확 SHA/세대5 PASS**, `CF-Ray MSP` 20건.
+- [신규 매개 shell/API 원시 자료](sp04-gate-remote-46590630252-1/sp04-mediated-remote/result.json): 같은 **MSP 30/30 PASS**. 정적 HTML·JS·CSS **20/20 HTTP 200**, `/api/catalog` **5/5 HTTP 200·안전 V2 빈 목록·세대5·`no-store`**, `/api/images/card.svg` **5/5 HTTP 404·세대5·`no-store`**. 삭제 후보 marker 재노출 0건, nonce query 변형과 일반 요청을 섞어 검사했다.
+- **종합:** 다른 네트워크의 동일 출처 정적 shell + Worker/DO 게이트 API **읽기 전용 50/50 PASS**. 이전 로컬 LAX 첫 원격 **28/30 FAIL**(자산/API 신규 버전 첫 전파 404) 이력을 소급 변경하지 않으며, 안정화 뒤 **LAX 30/30 PASS**와 이번 MSP **30/30 PASS**를 각각 별도 원시 근거로 유지한다.
+- **남은 경계:** 실제 다지역 *동시 차단 시작 시점*부터 60초 SLA, 기존 Cloudflare Pages에 이미 들어간 내용의 철회, 과거 URL `aliases:null` 미확정, 실제 이미지 오브젝트 저장소·제품 데이터, Browser/서비스 워커 warm cache, 오프호스트 독립 신뢰 하한, 클라우드 전체 OFF·Discord 전달, 무료 할당 초과 fail-closed **NOT_RUN/BLOCKED**. 이 실험만으로 P1 공개를 승인하지 않는다. 이전 Pages 제거 **80.469초/제안 60초 FAIL**은 유지한다.

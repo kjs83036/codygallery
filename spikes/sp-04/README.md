@@ -7,6 +7,7 @@
 - [수정 후 별도 GitHub Runner 실측](evidence/cdn-other-vantage-002/summary.md): GitHub #46578814402에서 CF-Ray SEA 60/60, 과거 고유 URL 20/20 404 및 최신 V2 40/40 정확 바이트 **60/60 PASS**. 이 실측은 max 60초 삭제 기준 FAIL이나 보존된 SP-10 증거용 별칭 미확정 경계를 바꾸지 않는다.
 - [신규 Worker + Durable Object 공개 게이트 후보](gate-worker/README.md): 기존 Pages를 변경하지 않고 새 무료 합성 Worker를 배포해 매 요청 강한 일관성 상태를 확인. 초기 원장 없음 503, V1 차단과 V2 복구·오래된 세대 거부를 원격 검증했다. [최종 원시 003](gate-worker/evidence/live-003/result.json)은 **6/6 PASS**, 20회 503 전체 차단 확인까지 **11.906초**. 최초 검증기 오판·토큰 교체 직후 403 실패는 그대로 보존하며, 글로벌 60초 SLA·운영 자료·과거 Pages URL 차단은 미검증이다.
 - [안전한 정적 shell + 동적 Worker API](safe-shell/README.md) 합성 후보: 작품 데이터 없는 네 개 정적 파일만 Workers Static Assets로 제공하고 `/api/catalog`·삭제 이미지 경로는 요청마다 안전 원장을 검증하는 Worker로 결선하도록 구성했다. 프런트 DOM의 15초 재확인·포커스/복귀 갱신·오류 시 카드 제거 및 JS/API 차단 경계를 회귀 검증했으며 기존 Pages 이전 버전에는 소급 적용되지 않는다.
+- [정적 shell/동적 안전 API 실제 원격](gate-worker/evidence/mediated-github-remote-001/summary.md): 신규 Worker LAX 최종 30/30 PASS, 별도 GitHub MSP shell/API 30/30 + 기존 DO 20/20 **총 50/50 PASS**. 첫 버전 전파 LAX 28/30 FAIL은 보존. 기존 정적 Pages의 80.469초/60초 FAIL과 과거 URL 제거 BLOCKED는 계속 적용한다.
 - 긴급 차단 목록에 있는 URL이 현재 catalog에 있거나 안전 기록이 없거나 손상되면 신규 로컬 HTTP 조회에 `503 maintenance`를 반환한다. 발행기가 중단돼도 점검 상태를 유지하고 안전한 신규 스냅샷 후 정상화한다.
 
 ## 로컬 실행
