@@ -118,3 +118,8 @@
 
 - [로컬 HTTP 원시 증거](evidence/ops-github-runner-local-001/summary.md): 실제 기존 Pages canonical HTTPS **3/3 HTTP 200·정확 SHA**, 서로 다른 Python 프로세스 2개, 원시 SQLite 감사 기록 0건(정상 요청에서는 알림 불필요), 스모크 **5/5 PASS**, 관련 회귀 21 PASS. Ubuntu 별도 Runner의 [읽기 전용 수동 workflow](../../.github/workflows/sp10-external-monitor-readonly.yml)를 신규 작성해 원격 오류 시에도 artifact 보존하도록 준비했다.
 - 이것은 외부 감지 경로의 가용성·무결성 부분 실증이다. 실제 GitHub Runner 실행(병합 이전), 독립 상시 스케줄러, 운영 전체 앱 OFF, Discord 실제 발송/수신·영구 외부 원장은 **NOT_RUN**. 기존 D-009의 관리자 직접 쓰기 위험 수용과 우회 **FAIL**은 유지한다.
+
+## ops-github-runner-remote-001 — 독립 Ubuntu 원격 HTTP 읽기 검증 (2026-12-01)
+
+- [GitHub Actions #46585884442](https://github.com/kjs83036/codygallery/actions/runs/46585884442)는 `main` `d69dffe`에서 두 Python 프로세스의 원격 합성 Pages canonical **3/3 HTTP 200·정확 SHA**를 확인해 **5/5 PASS**, 작업 `completed/success`. [원시 결과·요약](evidence/ops-github-runner-remote-001/summary.md)에 Linux Runner 감사 내역 **0건**(정상 상태)과 요청 CSV를 보존했다.
+- 독립 실행기 실행 가능성은 **부분 PASS**. 실제 전체 앱 강제 OFF·복귀, Discord 알림 발송/수신·중복/실패, 지속 외부 스케줄과 오프호스트 SQLite 지속성은 **NOT_RUN**. SP-10 전체 `IN_PROGRESS`, D-009의 `ACCEPTED_RISK`/`NOT_REQUIRED`와 기존 공급자 우회 기술적 `FAIL` 유지.

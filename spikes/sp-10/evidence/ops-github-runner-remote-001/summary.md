@@ -1,0 +1,5 @@
+# SP-10 10-D 독립 GitHub Ubuntu 외부 HTTPS 단발 모니터 실증 (2026-12-01)
+
+- [GitHub Actions #46585884442](https://github.com/kjs83036/codygallery/actions/runs/46585884442)는 보호된 `main` 커밋 `d69dffe4d65214529b25e984a12ba76eb2430c16`에서 `completed/success`를 반환했다. 별도 Ubuntu Runner에서 기존 합성 전용 Pages canonical 주소의 HTTPS 응답만 확인했다.
+- [원시 실행 결과](sp10-external-monitor-readonly-46585884442-1/result.json) · [요청 CSV](sp10-external-monitor-readonly-46585884442-1/samples.csv) · [감사 이력](sp10-external-monitor-readonly-46585884442-1/journal.json): 서로 다른 Python 프로세스 **2개**, 외부 HTTPS **3/3 HTTP 200·고정 SHA-256 일치**, 검증 조건 **5/5 PASS**. `runner_os=Linux`, 로컬 SQLite 감사 이력 **0건**은 이번에 장애가 없어 알림이 필요하지 않았기 때문이다. GitHub에서 생성한 합성 `monitor.sqlite3` 바이너리는 Git 증거에 포함하지 않고 JSON/CSV만 보존했다.
+- 실제 운영 클라우드 앱 전체 OFF·복구, 실제 Discord 알림 발송/수신/중복, 외부 상시 스케줄러와 오프호스트 영구 원장/장애 복원은 **NOT_RUN**이다. 정상 상태를 확인하는 읽기 전용 *단발성* 외부 감지 증거이며, 운영 모니터 서비스 완성이나 SP-10 전체 PASS를 뜻하지 않는다. [D-009](../../../../docs/DECISIONS.md)의 관리자 직접 Pages Write `ACCEPTED_RISK` 및 기술적 우회 `FAIL`도 변경하지 않는다.
