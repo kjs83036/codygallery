@@ -21,6 +21,8 @@
 
 2026-12-01 [별칭 독립 조회·이중 읽기](../sp-10/evidence/provider-preflight-003/summary.md): 공급자 API의 과거 배포 `aliases:null`을 빈 배열로 소급 해석하지 않는다. 대시보드에서는 사용자 설정 도메인 미등록, Production 3건·분기 `main`을 확인했지만 모든 preview/branch alias 부재는 확인 불가했다. 읽기 전용 공급자 스냅샷을 **연속 두 번** 조회해 배포/도메인/alias 변경을 거부하는 게이트를 추가했다. 두 조회가 일치해도 실제 삭제 직전 원자적인 배포 고정 보증은 아니며, 발행 중지/안전 원장·승인·독립 PoP·복귀 준비 없이는 **삭제 금지**다.
 
+[별칭 경로 CLI 독립 확인](../sp-10/evidence/alias-scope-001/summary.md): 인증된 Wrangler `--environment production`/ `--environment preview` 및 `pages project list --json`의 **읽기 전용 3개 조회**로 Preview 0건, 해당 프로젝트 사용자 지정 도메인 0건, 기존 Production 3건 일치를 확인한다. 이 `PASS_SCOPE_ONLY`는 전체 alias 부재 확인이나 삭제 승인이 아니며, 새 Preview/도메인·예상 밖 Production이 발견되면 차단한다.
+
 - 새 Pages 프로젝트의 첫 배포 직후 고유 배포·preview 별칭에서 DNS가 성공해도 TLS handshake가 일시적으로 실패했다. 최초 실패 표본을 보존하고 TLS 정상화 뒤 V1 노출을 재검증했다.
 - Wrangler 비대화형 `pages deployment delete`는 확인 질문에 자동 `no`를 선택한 상태에서도 exit code 0을 반환할 수 있다. **성공 메시지와 삭제 이후 배포 목록·원격 HTTP를 함께 확인**한다.
 - 활성 preview alias가 있는 V1 삭제는 일반 명령에서 `8000035`로 거부됐다. 해당 실험 프로젝트의 식별자를 재확인한 뒤 `--force`로 삭제에 성공했고 alias도 404가 됐다. `--force`는 범용 자동화 기본값이 아니다.

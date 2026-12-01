@@ -1,0 +1,17 @@
+{
+  "project": "codygallery-sp10-20261130a",
+  "operation": "READ_ONLY_ALIAS_SCOPE_AUDIT",
+  "status": "PASS_SCOPE_ONLY",
+  "blockers": [],
+  "production_ids": [
+    "1c5eac80-3868-4dfa-8230-8e7b15e014c5",
+    "23f0d23b-7bd3-4e60-8314-292ef74cc9e3",
+    "8c70d695-6724-4ae6-acfe-06948f9037e5"
+  ],
+  "preview_count": 0,
+  "canonical_identity_source": "provider-preflight-004",
+  "alias_null_interpretation": "UNVERIFIED",
+  "delete_executed": false,
+  "deletion_approved": false,
+  "observed_utc": "2026-12-01T03:10:00.442685+00:00"
+}

@@ -26,6 +26,8 @@
 
 후속 [provider-preflight-004](../sp-10/evidence/provider-preflight-004/summary.md): 승인형 Cloudflare 공급자 프로젝트·배포 이중 GET **실제 2회 조회 PASS**, 두 스냅샷 일치, 현재 production ID 불변. 과거 두 배포의 `aliases:null`이 반복돼 별칭 부재 확인 **BLOCKED**. 삭제/원격 차단·복귀 **NOT_RUN**, SP-04 IN_PROGRESS 유지.
 
+추가 [alias-scope-001](../sp-10/evidence/alias-scope-001/summary.md): 인증된 Wrangler CLI로 전용 Pages 프로젝트의 **Production 3건·Preview 0건·사용자 지정 도메인 0건**을 독립 확인. Preview/사용자 설정 도메인 경로는 `PASS_SCOPE_ONLY`, 전체 과거 alias 미연결은 여전히 **BLOCKED**. 삭제 전 게이트를 완화하거나 배포를 제거하지 않았다.
+
 2026-12-01 [SP-10 고유 URL 제거 재검증](../sp-10/evidence/history-removal-002/summary.md): `codygallery-sp10-20261130a`의 현재 canonical은 **6/6 정확 바이트 PASS**, 과거 production 고유 URL 두 개는 **12/12 HTTP 200**으로 제거 게이트 **FAIL**. 리다이렉트 308은 제거 성공으로 오인하지 않도록 검증기를 보완했다. 기존 실험 배포에 삭제·purge 명령은 실행하지 않았다. 공급자 전체 UUID/alias와 현재 production을 재조회한 안전 게이트, 실제 삭제 `t0`, 타 PoP 확인은 여전히 미완료다.
 
 SP-03 통합 실험에서 DB 변경 → 긴급 차단 → 이전 공개 HTTP `503` → 삭제 대상이 제외된 새 발행 → 로컬 HTTP `200`을 확인했다. SP-04 회귀 테스트에는 발행 중 진행하던 HTTP 응답이 끝날 때까지 긴급 차단이 대기하도록 한 단일 프로세스 경합 케이스를 추가하여 **11/11 PASS**했다. 사용자에게 이미 전달된 복제본과 실제 CDN을 소급 회수할 수 있다는 의미는 아니다.

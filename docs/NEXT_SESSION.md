@@ -1,7 +1,7 @@
 # 다음 세션 인계 — 코디갤러리
 - 기준: 2026-12-01 KST. 시작 시 `AGENTS.md`, `git status --short --branch`, `git rev-parse HEAD`, 최근 커밋을 확인한다.
 - 마지막으로 확인한 배포 기준 원격 `main` 커밋: **`e3ea6a79500e2df368eee774037bae450921ff73`**. [push CI #46464784447](https://github.com/kjs83036/codygallery/actions/runs/46464784447) 필수 두 작업 PASS, 승인형 Cloudflare [배포 #46464992801](https://github.com/kjs83036/codygallery/actions/runs/46464992801) 완료. **문서 병합 뒤 HEAD는 달라질 수 있으므로 시작 때 직접 조회**한다.
-- 마지막 확인 저장소 `main`: PR #15 병합 **`7200b93d4be88c17b38e24f2fa5aa194cb3f547f`**(후속 병합에 따라 변하므로 `git rev-parse HEAD` 확인). `e3ea6a7`은 **마지막 Cloudflare 배포 기준**. 공급자 단일 GET #46559396901 및 이중 GET #46563158296은 승인 후 실행, 과거 `aliases:null`로 안전 차단(exit 2).
+- 마지막 확인 저장소 `main`: PR #16 병합 **`070b505c0bf45ebf154260a9460e19a08cd72124`**(실제 `git rev-parse HEAD` 확인 필수). `e3ea6a7`은 **마지막 Cloudflare 배포 기준**. 공급자 단일 GET #46559396901 및 이중 GET #46563158296은 승인 후 실행, 과거 `aliases:null`로 안전 차단(exit 2).
 - 목표: `G-002/T-002~004`, `G-003/T-005` IN_PROGRESS, `T-001` DONE, `T-006` PLANNED. D-003 ACCEPTED, D-004~D-009 PROPOSED.
 
 ## 확인된 증거
@@ -9,6 +9,7 @@
 - [SP-04/SP-10 공급자 안전 게이트 002](../spikes/sp-10/evidence/provider-preflight-002/summary.md): GitHub Environment 사용자 승인 후 Cloudflare REST GET 성공. 활성 `canonical_deployment`=`latest_deployment`=`23f0d23b` 및 전체 production 3개 UUID·소스/호스트 **PASS**. 과거 두 배포 `aliases:null` → 별칭 부재 미확정 **BLOCKED**, 로컬 null 회귀 추가. 원격 canonical **6/6 PASS**, 과거 URL **12/12 HTTP 200**으로 제거 **FAIL**. 실제 삭제·purge·롤백 NOT_RUN.
 - [SP-04/SP-10 게이트 003](../spikes/sp-10/evidence/provider-preflight-003/summary.md): Edge 공급자 대시보드에서 Production 배포 3개·분기 `main`, 사용자 설정 도메인 미등록을 확인. 별도 preview/branch alias 부재는 **미확정/BLOCKED**. 공급자 신원을 연속 두 번 읽어 배포/별칭/도메인 변경 시 차단하는 코드·회귀 **144 PASS**. 원격 canonical **6/6 PASS**, 과거 고유 URL **12/12 200**, 제거 FAIL 유지. 실제 삭제·purge·캐시 전파·복귀 NOT_RUN.
 - [원격 이중 GET 승인 후 실증 004](../spikes/sp-10/evidence/provider-preflight-004/summary.md): [실행 #46563158296](https://github.com/kjs83036/codygallery/actions/runs/46563158296), 보호 `main` `87627e6`, Environment 사용자 승인 후 실제 **두 GET 실행**. 공급자 현재 production ID 및 목록·과거 배포 동일 **PASS**, `provider_state_stable=true`; 과거 `aliases:null` → **BLOCKED**. 해당 run `completed/failure`는 의도한 안전 exit 2다. 관련 로컬 **145 PASS**, 삭제·배포 NOT_RUN.
+- [SP-04/SP-10 별칭 범위 독립 CLI](../spikes/sp-10/evidence/alias-scope-001/summary.md): Wrangler 인증 후 Preview **0건**, 기존 Production **3건**, 사용자 지정 도메인 **0건**, `PASS_SCOPE_ONLY`. 기존 `aliases:null` 의미는 미확정이며 삭제 사전 게이트 **BLOCKED**. 실제 배포 변경/삭제·purge NOT_RUN.
 - [SP-10 외부 감지](../spikes/sp-10/evidence/ops-monitor-003/summary.md): 전용 canonical 200/정확 바이트와 unavailable deployment 404를 구분하고 네 합성 사건의 첫 알림·중복 억제·delivery 실패 재시도·복구 후 재발 **13/13 PASS**. 실제 전체 앱 OFF와 Discord 실전 전달은 NOT_RUN.
 - [SP-10 provider 우회](../spikes/sp-10/evidence/provider-bypass-001/summary.md): **FAIL**. `main` required checks가 있어도 Wrangler Pages Write로 commit에 없는 로컬 바이트를 기존 `main` SHA Source로 production 배포 가능했고 최종 원격 **10/10**이 합성 payload와 일치했다. CI 전용 Pages Write 권한 경계가 필요하다.
 - [SP-10 GitHub 경계](../spikes/sp-10/CI_PAGES_ACCESS.md): 보호 `main` 두 필수 CI·strict·관리자 보호·승인형 Environment Secret 적용 PASS, 계정 수준 사람/로컬 Pages Write 우회 **FAIL 유지**. [DB readiness](../spikes/sp-10/evidence/django-host-ready-001/summary.md)의 최초 main CI #46463830094 **FAIL**은 보존, 후속 #46464784447에서 호스트 연결 2회·ORM migration **18/18 PASS**, 로컬 통합 **262 PASS/1 SKIP**.
@@ -22,7 +23,7 @@
 - AWS 서울 EC2 1대·암호화 gp3는 유지. Free Plan 만료 2027-02-25 19:22 KST, 로컬 이전 목표 2027-02-11 이전. 월말 확정 비용·정식 운영 HTTPS/인증·DB 전체 장애는 미완료.
 
 ## 다음 3개 행동
-1. **SP-04/SP-10 공급자 안전:** [이중 GET 실증](../spikes/sp-10/evidence/provider-preflight-004/summary.md)으로 두 시점 동일·현재 ID **PASS**. 과거 두 배포 `aliases:null`의 별칭 미연결은 여전히 **미확정/BLOCKED**. 별도 공급자 확인·실제 발행 정지/안전 원장·복귀·`t0`·타 PoP 검증이 필요하다. 기존 증거용 프로젝트 삭제·강제 차단 금지, Pages Write 관리자 우회 **FAIL**.
+1. **SP-04/SP-10 공급자 안전:** 이중 GET `PASS`에 이어 [독립 Wrangler 별칭 경로 점검](../spikes/sp-10/evidence/alias-scope-001/summary.md)은 Preview 0건·사용자 지정 도메인 0건 `PASS_SCOPE_ONLY`. 과거 `aliases:null`은 끝내 **BLOCKED**이므로 동일 실험을 무작정 반복하지 않는다. 본 프로젝트의 증거용 배포는 삭제 금지. 다음에는 SP-10 **직접 Pages Write 우회 FAIL** 해소를 먼저 검토하고, SP-04 실제 운영 제거는 독립 원장·발행 정지/복귀·`t0`·타 PoP 검증을 갖춘 별도 격리 대상에서만 수행한다.
 2. **SP-09·SP-07:** 독립 오프호스트 백업은 `BLOCKED_TOOL_SAFETY`를 우회하지 않는다. SP-07 AWS 동일 시간·용량·동시성 및 공인 DNS·타 VPC/metadata 격리의 실제 경계 검증 재개 조건 확인.
 3. **SP-05/SP-10 10-D:** 사용자가 소유한 테스트 Discord 앱·채널/계정이 준비되면 실제 OAuth·가입·알림 전달 및 격리된 클라우드 전체 앱 OFF를 검증한다. 사용자 최종 제품 E2E·P1 공개는 별도 승인이 필요하다.
 
