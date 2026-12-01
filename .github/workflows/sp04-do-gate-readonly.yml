@@ -24,11 +24,17 @@ jobs:
           python spikes/sp-04/gate-worker/verify_readonly.py \
             --output sp04-gate-remote \
             --expected-generation 5
+      - name: 정적 안전 shell 및 안전 매개 카탈로그·이미지 GET 검증
+        run: |
+          python spikes/sp-04/gate-worker/verify_mediated.py \
+            --output sp04-mediated-remote
       - name: 원시 HTTPS 응답·검증 결과 보존
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: sp04-gate-remote-${{ github.run_id }}-${{ github.run_attempt }}
-          path: sp04-gate-remote/
+          path: |
+            sp04-gate-remote/
+            sp04-mediated-remote/
           if-no-files-found: ignore
           retention-days: 7

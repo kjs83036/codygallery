@@ -10,6 +10,7 @@
 - 기존 공용 static CDN 경로에 민감한 내용을 포함하면 오래된 Pages 고유 주소를 통한 재노출을 막을 수 없다. 제품 후보 구조는 **변하지 않는 안전한 정적 shell + 서비스 제어 Worker를 통한 동적 작품/이미지 API**이고, 민감한 원본을 직접 공개 객체·과거 HTML/JSON에 포함하지 않아야 한다. 이 구조는 아직 **PROPOSED**다.
 - [정적 안전 shell](../safe-shell/README.md)을 **같은 Worker origin**에서 제공하는 [Static Assets 바인딩](wrangler.jsonc)을 연결했다. 정적 `public/` 네 파일만 업로드하고 `tests/`와 README는 배포하지 않는다. `/api/catalog`과 `/api/images/card.svg`는 정적 자산 조회보다 Worker를 먼저 실행해 Durable Object 최신 세대 확인 뒤 응답한다. **Workers Cache 자체도 `enabled:false`**, API 200/404/503은 `no-store`로 유지한다. 새 Worker 버전 배포 전에 기존 과거 Pages 주소 보호로 확대해석하지 않는다.
 - [동적 합성 API 응답](src/api-content.mjs)은 V1에만 임시 카드·합성 이미지가 있고, V2에는 **빈 카탈로그와 삭제 이미지 404**를 반환한다. 링크는 `example.com` 합성 데이터이며 실제 작품·학생 정보는 API 소스/정적 shell에 저장하지 않는다. [API 계약 테스트](tests/api-content.test.mjs)와 [원격 매개 경로 검사기](verify_mediated.py)에서 오래된 이미지·카탈로그가 재노출되지 않는지를 검증한다. 실제 배포/클라우드 검증은 별도 증거로 기록한다.
+- [실제 신규 Worker 버전 배포와 shell/API 원격 결과](evidence/mediated-live-002/summary.md): 정적 4파일과 DO 게이트 동일 origin 구성 후 초기 버전 전파 **28/30 FAIL**을 보존, 최종 LAX **30/30 PASS**(정적 20·카탈로그 5·삭제 이미지 5). 이전 Pages URL은 변경하지 않았다.
 
 ## 실제 부분 검증
 

@@ -71,3 +71,8 @@ SP-03 통합 실험에서 DB 변경 → 긴급 차단 → 이전 공개 HTTP `50
 - [정적 후보·경계 검증](safe-shell/README.md): 작품 URL·제목·이미지 바이트가 없는 정적 `index.html`/CSS/JS 네 파일만 Worker Static Assets로 분리하고, 같은 origin의 `/api/catalog`·`/api/images/card.svg`는 `run_worker_first`로 Durable Object 최신 안전 세대 검사를 통과해야 한다. Worker 전단 캐시는 `cache.enabled:false`, API의 200/404/503은 `no-store`다. 합성 V1에는 임시 카드 1개·이미지가 있지만 **안전 V2 카탈로그는 비었고 오래된 이미지 경로는 404**를 반환하는 계약으로 분리했다.
 - 안전 shell은 15초 주기와 focus/pageshow/visibility 복귀에서 `cache:no-store`로 다시 읽고, 503·네트워크/스키마/무결성 오류 시 이전 카드·이미지 DOM을 제거한다. 외부 링크 HTTPS `example.com` allowlist·`noopener noreferrer`, 이미지 동일 origin API 경로만 허용, XSS 텍스트·늦게 도착한 옛 응답 덮어쓰기 방지를 검증한다. [API 스키마](gate-worker/src/api-content.mjs)와 [정적 코드](safe-shell/public/index.html)는 제품 데이터가 아닌 합성 값만 사용한다.
 - **현재 단계:** 로컬 Node/pytest·Wrangler 빌드 검증은 별도 테스트 결과를 따른다. 신규 Worker 버전 배포·실제 브라우저/별도 PoP HTTP·구 Pages URL의 보호 **NOT_RUN**. 앞서 삭제 실패·전파 **80.469초/60초 FAIL**, 기존 SP-10 증거 배포 `aliases:null` BLOCKED, 실제 독립 외부 floor·제품 이미지 스토리지 미구현 모두 유지. SP-04 전체 `IN_PROGRESS`, P1 공개 보류.
+
+### safe-shell-002 — 합성 Worker 정적 shell·이미지 API 원격 결선
+
+- [실제 배포·원시 응답](gate-worker/evidence/mediated-live-002/summary.md): `main` 필수 CI 성공 뒤 기존 소유 합성 Worker 새 버전에 정적 **4파일**만 업로드. `/api/catalog`과 `/api/images/card.svg`는 안전 DO 세대 5를 매 요청 조회한다. 첫 원격 배포 전파 001은 `/app.mjs`·`/api/catalog`가 처음 404여서 **28/30 FAIL**로 보존했고, 이어 002에서는 정적 shell 20/20 HTTP 200·안전 V2 빈 카탈로그 5/5 200·과거 이미지 5/5 404로 **30/30 PASS**(LAX). Worker 캐시 비활성·API `no-store` 확인.
+- 과거 배포에서 직접 민감 데이터가 노출될 가능성은 정적 shell만으로 소급 제거하지 못하며, 실제 운영 배포물에는 사용자/작품 자료를 Worker 코드 또는 정적 바이트에 빌드하지 않아야 한다. 별도 PoP·브라우저·전환 중 경합·무료 할당 초과·외부 floor/제품 데이터 스토리지·이전 Pages URL의 기존 **60초 FAIL**은 남는다. P1 공개 게이트 **IN_PROGRESS**.

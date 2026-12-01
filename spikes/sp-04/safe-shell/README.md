@@ -10,4 +10,4 @@ API의 503/비정상 HTTP·타임아웃·잘못된 JSON/스키마·응답 캐시
 node --test spikes/sp-04/safe-shell/tests/*.test.mjs
 ```
 
-이 실험은 로컬 합성 DOM·네트워크 모의 검증이다. 기존 Pages URL, 사용자 작품, 운영 이미지 및 Discord를 사용하지 않았고 **실제 배포·브라우저 현장 검증은 NOT_RUN**이다. 최초 요청에 성공한 뒤 앱이 차단되기 전 이미 사용자 단말에 내려간 데이터는 회수할 수 없다. 15초 클라이언트 재검증도 브라우저 일시중단·네트워크와 서버측 긴급 차단 SLA를 대신하지 않는다.
+정적 shell/DO API 결선은 [신규 무료 Worker에서 실제 HTTPS 30/30 PASS](../gate-worker/evidence/mediated-live-002/summary.md)로 추가 검증했다. 기존 Pages URL, 사용자 작품, 운영 이미지 및 Discord에는 쓰지 않았다. **실제 브라우저 DOM 현장 검증은 NOT_RUN**이다. 최초 요청에 성공한 뒤 앱이 차단되기 전 이미 사용자 단말에 내려간 데이터는 회수할 수 없다. 15초 클라이언트 재검증도 브라우저 일시중단·네트워크와 서버측 긴급 차단 SLA를 대신하지 않는다.
