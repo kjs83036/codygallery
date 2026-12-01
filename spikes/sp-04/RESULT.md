@@ -92,3 +92,8 @@ SP-03 통합 실험에서 DB 변경 → 긴급 차단 → 이전 공개 HTTP `50
 
 - [로컬 원시 검증·경계](gate-worker/evidence/private-media-local-001/summary.md): 정적 작품 정보 없이 `PRIVATE_MEDIA`(실제 미연결)에서 현재 DO 세대에 해당하는 합성 카탈로그·이미지를 응답하도록 후보 계약을 구현했다. 카탈로그 세대가 뒤로 가거나 이미지가 목록에서 제거되면 각각 **503/404**, 이미지 해시·유형 오류와 저장소 장애는 **503**, 결과는 `no-store`. 127.0.0.1 HTTP에서 삭제/차단 전환을 검증했다.
 - Worker·안전 shell Node **31/31 PASS**, 관련 Python **219/219 PASS**, Wrangler dry-run PASS. 운영 버킷/학생 데이터·이미지 게시/외부 URL/버킷 권한·실제 Cloudflare 배포는 **NOT_RUN**이며 SP-09 독립 외부 floor가 없어 공동 rollback 위험은 계속 남는다. 기존 Pages **80.469초/60초 FAIL**, SP-04 전체 `IN_PROGRESS`.
+
+### media-ui-local-002 — 비공개 매개 카탈로그·이미지의 카드 UI 연결 (2026-12-01 KST)
+
+- [로컬 구현·증거](gate-worker/evidence/media-ui-local-002/summary.md): 기존 네 정적 파일로 운영하는 합성 shell의 기본 `/api/catalog`는 유지하며 `/?private-media=1`에서 `/api/media/catalog` 응답의 세대/항목/이미지 경로를 엄격하게 검증한다. HTTP 503·잘못된 응답 시 기존 카드 즉시 제거. **안전 shell Node 14/14, 비공개 Worker 9/9 PASS**; 실제 Cloudflare 배포·R2 객체·브라우저 E2E는 `NOT_RUN`.
+- Edge의 실제 R2 계정 화면에 구독 활성화가 필요하고 사용량 기반 과금·자동 갱신 조건이 표시됐다. 기존 비용 경계에 따라 구독/버킷 생성은 `BLOCKED_ACCOUNT_SUBSCRIPTION`. 기존 80.469초/60초 FAIL·SP-09 독립 원장·동일 t0 다지역 전파·제품 UI 실제 완성은 미충족으로 SP-04 전체 `IN_PROGRESS`.

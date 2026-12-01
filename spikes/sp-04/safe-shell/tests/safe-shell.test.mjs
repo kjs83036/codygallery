@@ -4,7 +4,7 @@ import {fileURLToPath} from "node:url";
 import path from "node:path";
 import test from "node:test";
 
-import {fetchCatalog, validateCatalog} from "../public/catalog.mjs";
+import {fetchCatalog, validateCatalog, fetchPrivateCatalog, validatePrivateCatalog} from "../public/catalog.mjs";
 import {createApp, startShell} from "../public/app.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../public");
@@ -88,6 +88,79 @@ test("카탈로그는 동일 오리진 절대 경로로 GET, 캐시·리다이�
   assert.equal(seen[0][1].credentials, "same-origin");
   assert.equal(seen[0][1].headers.Accept, "application/json");
   assert.ok(seen[0][1].signal instanceof AbortSignal);
+});
+
+test("비공개 매개 카탈로그는 세대와 정확한 이미지 경로를 확인하고 카드에 연결", async () => {
+  const item = {id: "synth", title: "비공개 합성 작품", href: "https://example.com/project",
+    image: "/api/media/images/synth.webp"};
+  const calls = [];
+  const data = {generation: 5, items: [item]};
+  const root = new FakeNode("ul");
+  // 새 로더를 지정해도 기존 DOM 렌더러의 안전한 새 탭/텍스트 정책을 재사용한다.
+  const privateApp = createApp({root, status: new FakeNode("p"), doc: fakeDocument(),
+    fetchImpl: async (url, options) => {calls.push([url, options]); return responseOf(data);},
+    loadCatalog: fetchPrivateCatalog});
+  await privateApp.refresh();
+  assert.equal(root.children.length, 1);
+  assert.equal(root.children[0].children[0].children[0].src, item.image);
+  assert.equal(root.children[0].children[0].rel, "noopener noreferrer");
+  assert.equal(calls[0][0], "/api/media/catalog");
+  assert.equal(calls[0][1].cache, "no-store");
+  assert.deepEqual(validatePrivateCatalog(data), data);
+  privateApp.stop();
+});
+
+test("실험 UI 쿼리에서 비공개 API를 선택하며 503 차단 뒤 기존 카드를 제거", async () => {
+  const root = new FakeNode("ul");
+  const status = new FakeNode("p");
+  const doc = {
+    ...fakeDocument(), hidden: false,
+    getElementById: id => id === "gallery" ? root : status,
+    addEventListener() {}, removeEventListener() {},
+  };
+  let calls = 0;
+  const fetchImpl = async (url) => {
+    assert.equal(url, "/api/media/catalog");
+    calls++;
+    if (calls === 1) return responseOf({generation: 5, items: [{
+      id: "synth", title: "합성", href: "https://example.com/x",
+      image: "/api/media/images/synth.webp",
+    }]});
+    return responseOf("maintenance", {status: 503});
+  };
+  const win = {
+    location: {search: "?private-media=1"},
+    setInterval: () => 1, clearInterval() {},
+    addEventListener() {}, removeEventListener() {},
+  };
+  const shell = startShell({win, doc, fetchImpl});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(root.children.length, 1);
+  assert.equal(root.children[0].children[0].children[0].src, "/api/media/images/synth.webp");
+  shell.stop();
+  assert.equal(root.children.length, 0);
+  assert.match(status.textContent, /안전하게 표시/);
+  assert.equal(calls, 1);
+  const second = startShell({win, doc, fetchImpl});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(root.children.length, 0);
+  assert.match(status.textContent, /안전하게 표시/);
+  second.stop();
+});
+
+test("비공개 카탈로그 형식/세대/이미지 변경 오류는 노출 없이 거부", async () => {
+  const validItem = {id: "synth", title: "합성", href: "https://example.com/x",
+    image: "/api/media/images/synth.webp"};
+  const bad = [
+    {generation: 0, items: []}, {generation: 1.5, items: []},
+    {generation: 5, items: [validItem], leaked: true},
+    {generation: 5, items: [validItem, validItem]},
+    {generation: 5, items: [{...validItem, image: "/api/images/card.svg"}]},
+    {generation: 5, items: [{...validItem, image: "/api/media/images/other.webp"}]},
+    {generation: 5, items: [{...validItem, href: "https://attacker.invalid/"}]},
+  ];
+  for (const item of bad) assert.throws(() => validatePrivateCatalog(item));
+  await assert.rejects(fetchPrivateCatalog({fetchImpl: async () => responseOf("maintenance", {status: 503})}));
 });
 
 test("차단 상태와 비정상 HTTP·응답 형식·본문 초과·JSON 손상은 항상 실패", async () => {
