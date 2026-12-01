@@ -53,6 +53,7 @@ jobs:
         run: |
           python -m pytest spikes/sp-04/gate-worker/tests -q
           node --test spikes/sp-04/gate-worker/tests/policy.test.mjs
+          node --test spikes/sp-04/gate-worker/tests/api-content.test.mjs spikes/sp-04/safe-shell/tests/safe-shell.test.mjs
       - name: 격리 HTTP 릴리스·실패/롤백 리허설
         run: |
           python spikes/sp-10/run_rehearsal.py --output sp10-ci-rehearsal/result.json

@@ -1,9 +1,17 @@
 import {DurableObject} from "cloudflare:workers";
 import {INITIAL_STATE, validState, transition, publicVersion} from "./policy.mjs";
+import {API_PATHS, apiContentFor} from "./api-content.mjs";
 
 const PATHS = new Set(["/", "/gallery/", "/catalog.json", "/images/card.svg", "/sitemap.xml"]);
 const MARKER = "SP04-GATE-SYNTHETIC-DELETE-CANDIDATE";
-const HEADERS = {"Cache-Control": "no-store, max-age=0", "X-Robots-Tag": "noindex, nofollow", "X-Content-Type-Options": "nosniff"};
+const HEADERS = {
+  "Cache-Control": "no-store, max-age=0",
+  "X-Robots-Tag": "noindex, nofollow",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "Cross-Origin-Resource-Policy": "same-origin",
+  "Content-Security-Policy": "default-src 'none'; sandbox",
+};
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {status, headers: {...HEADERS, "Content-Type": "application/json; charset=utf-8"}});
@@ -74,7 +82,7 @@ export default {
         }));
       } catch { return unavailable(); }
     }
-    if (request.method !== "GET" || !PATHS.has(url.pathname)) {
+    if (request.method !== "GET" || (!PATHS.has(url.pathname) && !API_PATHS.has(url.pathname))) {
       return new Response("not found", {status: 404, headers: HEADERS});
     }
     try {
@@ -85,6 +93,15 @@ export default {
       const state = await response.json();
       const version = publicVersion(state);
       if (!version) return unavailable();
+      if (API_PATHS.has(url.pathname)) {
+        const content = apiContentFor(version, url.pathname);
+        if (!content) return unavailable();
+        return new Response(content.body, {
+          status: content.status,
+          headers: {...HEADERS, "Content-Type": content.type,
+                    "X-Synthetic-Safety-Generation": String(state.generation)},
+        });
+      }
       const body = contentFor(version, url.pathname);
       return new Response(body.body, {
         status: 200,
