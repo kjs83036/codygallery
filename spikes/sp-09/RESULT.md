@@ -58,3 +58,8 @@
 
 - [실제 일회용 파일 증거](evidence/trust-domain-001/summary.md): 별도 서명된 high-water mark를 유지하면 기존 HMAC 원장+checkpoint를 정상 과거본으로 함께 롤백해도 거부함을 확인했다. 누락·손상·키 불일치·하한 역행을 포함해 **8개 검증 PASS**.
 - **`GAP_CONFIRMED` 1건:** 서명된 안전 하한까지 원장·checkpoint와 같은 장애 도메인으로 공동 롤백하면 과거 sequence 104/공개 세대 103을 유효 상태로 재승인한다. 실패를 PASS로 바꾸지 않으며 SP-09 전체 `IN_PROGRESS` 유지. 실제 독립 불변 오프호스트 저장소/ACL·영구 키·다중 writer 원자적 갱신/재해 복구 **NOT_RUN**, 기존 원격 전송 `BLOCKED_TOOL_SAFETY`는 그대로다.
+
+## monotonic-floor-002 — 외부 신뢰 하한의 CAS·게시 중단 계약 검증 (2026-12-01)
+
+- [합성 실제 실행과 미해결 위험](evidence/monotonic-floor-002/summary.md): 독립 저장소의 *계약*을 모형화하여 `GET` floor 최신값과 `POST` 예상 revision을 통한 CAS, 하한 선행 갱신→원장 미완료·checkpoint 미완료 공개 거부, 정상 checkpoint 복구, 서명된 과거 head 재생 차단, API 장애 fail-closed와 응답 유실 뒤 상태 재확인 **9/9 PASS**. 동시 writer **8개 중 1개만 CAS 성공**, 로컬 단위 **8 PASS**.
+- 이 코드는 외부 원격 서비스가 아닌 단일 PC 메모리 시뮬레이터이다. 기존 서명 하한·원장 공동 rollback **1 GAP_CONFIRMED는 미해결**이며 오프호스트 ACL·독립 장애 도메인·영구 키/상태·실제 CAS·Cloudflare 안전 공개 결속은 **NOT_RUN**, 실제 전송 `BLOCKED_TOOL_SAFETY` 유지. SP-09 전체 `IN_PROGRESS`.

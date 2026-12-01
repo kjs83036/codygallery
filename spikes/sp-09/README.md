@@ -5,6 +5,7 @@
 - 소유한 임시 Docker 내부망과 **이름 지정 PG 볼륨 2개, 합성 데이터만** 사용한다. 원본 Neon, AWS, 학생 데이터와 기존 실행 중인 컨테이너·볼륨을 변경하지 않는다.
 - 실험용 복구 모델: [안전 manifest·이미지 SHA 결속·서명된 최신 상태 검증](safety_manifest.py), [분리 서명 원장·checkpoint](trusted_checkpoint.py), [소형 AES-256-GCM 합성 묶음](sealed_backup.py), [제한 메모리 청크 AES-256-GCM 스트림](stream_backup.py), [실제 합성 PG stdout/stdin 스트리밍 실행기](run_stream_pg.py), [DEK/KEK 복구·교체 계약](key_recovery.py), [로컬 Docker 역할별 접근 검증기](run_scoped_mounts.py), [암호화·복구키 연계 합성 PG 실행기](run_sealed_restore.py), [암호화 의존성](requirements-crypto.txt), [일회용 PG 복원 실행기](run_backup_restore.py), [경계 실행기](run_boundary_cases.py), [로컬 원자적 저장소·보관 계약](boundary_contract.py), [일별 자동화·손상 감시](daily_automation.py), [Windows 예약 실험](verify_windows_scheduler.ps1), [Windows 합성 PG 예약 복원](verify_pg_scheduler.ps1), [원격 백업 후보(BLOCKED)](run_remote_backup.py), [복구 런북](RECOVERY_RUNBOOK.md), [실측 결과](RESULT.md).
 - [신뢰 하한 별도 실패 도메인 실험](evidence/trust-domain-001/summary.md): 일회용 파일로 하한과 HMAC 원장/체크포인트 복구 **8 PASS**, 하한까지 동시에 과거 복사본으로 되돌릴 경우 재생 공격 가능성 **1 GAP_CONFIRMED**. 영구 독립 저장소를 갖추기 전 운영 복구 공개 금지.
+- [외부 단조 floor API 계약 시뮬레이션](evidence/monotonic-floor-002/summary.md): 단일 PC 메모리 CAS와 HMAC 원장의 게시 순서·실패/복구 **9/9 PASS**, 동시 writer 8개 중 승자 1개. 실제 독립 영구 저장소가 아니므로 앞선 공동 rollback 위험 **GAP_CONFIRMED 유지**.
 
 ## 범위
 

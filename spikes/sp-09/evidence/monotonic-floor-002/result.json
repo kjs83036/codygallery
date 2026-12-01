@@ -1,0 +1,90 @@
+{
+  "experiment": "sp09-monotonic-floor-001",
+  "scope": "single-host-in-memory-external-api-contract-simulation",
+  "result": "PARTIAL_PASS_PRIOR_GAP_REMAINS",
+  "cases": [
+    {
+      "name": "concurrent_8_writer_cas",
+      "status": "PASS",
+      "observed": {
+        "accepted": 1,
+        "conflicted": 7,
+        "final_revision": 2,
+        "final_sequence": 105
+      }
+    },
+    {
+      "name": "monotonic_rollback_rejected",
+      "status": "PASS",
+      "observed": {
+        "reason": "floor_non_monotonic_or_invalid"
+      }
+    },
+    {
+      "name": "floor_committed_ledger_absent",
+      "status": "PASS",
+      "observed": {
+        "floor_sequence": 105,
+        "ledger_sequence": 104,
+        "gate": "checkpoint_rollback_detected"
+      }
+    },
+    {
+      "name": "floor_committed_ledger_only",
+      "status": "PASS",
+      "observed": {
+        "floor_sequence": 105,
+        "checkpoint_sequence": 104,
+        "gate": "checkpoint_rollback_detected"
+      }
+    },
+    {
+      "name": "same_candidate_idempotent_resume",
+      "status": "PASS",
+      "observed": {
+        "gate": "ALLOW_SYNTHETIC",
+        "sequence": 105,
+        "revision": 2
+      }
+    },
+    {
+      "name": "old_signed_checkpoint_replay",
+      "status": "PASS",
+      "observed": {
+        "gate": "checkpoint_rollback_detected",
+        "unchanged_external_sequence": 105
+      }
+    },
+    {
+      "name": "floor_get_unavailable_fail_closed",
+      "status": "PASS",
+      "observed": {
+        "gate": "external_floor_unavailable"
+      }
+    },
+    {
+      "name": "floor_get_restored",
+      "status": "PASS",
+      "observed": {
+        "gate": "ALLOW_SYNTHETIC",
+        "sequence": 105
+      }
+    },
+    {
+      "name": "cas_ack_lost_read_reconcile",
+      "status": "PASS",
+      "observed": {
+        "intermediate_gate": "checkpoint_rollback_detected",
+        "reconciled_sequence": 106,
+        "final_revision": 3
+      }
+    }
+  ],
+  "checks_passed": 9,
+  "previous_common_rollback": "GAP_CONFIRMED",
+  "cleanup_confirmed": true,
+  "real_external_api_or_host": "NOT_RUN",
+  "durable_linearizable_storage_acl": "NOT_RUN",
+  "distributed_atomic_publish": "NOT_RUN",
+  "off_host_transfer": "BLOCKED_TOOL_SAFETY"
+}
