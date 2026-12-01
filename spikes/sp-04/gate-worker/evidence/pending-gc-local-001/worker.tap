@@ -1,0 +1,262 @@
+﻿TAP version 13
+# Subtest: V1 콘텐츠는 일시 공개 API만 통해 제공
+ok 1 - V1 콘텐츠는 일시 공개 API만 통해 제공
+  ---
+  duration_ms: 2.5257
+  type: 'test'
+  ...
+# Subtest: 차단 이후 안전 V2 카탈로그·삭제 이미지 경로에서 과거 데이터 차단
+ok 2 - 차단 이후 안전 V2 카탈로그·삭제 이미지 경로에서 과거 데이터 차단
+  ---
+  duration_ms: 0.4698
+  type: 'test'
+  ...
+# Subtest: 미승인 버전/경로는 API 응답을 생성하지 않음
+ok 3 - 미승인 버전/경로는 API 응답을 생성하지 않음
+  ---
+  duration_ms: 4.7251
+  type: 'test'
+  ...
+# Subtest: 인증된 KV 이미지 교체는 DO 선행 차단 → SHA 불변 키·세대별 카탈로그 → DO 재개 순서를 지킨다
+ok 4 - 인증된 KV 이미지 교체는 DO 선행 차단 → SHA 불변 키·세대별 카탈로그 → DO 재개 순서를 지킨다
+  ---
+  duration_ms: 48.8663
+  type: 'test'
+  ...
+# Subtest: 긴급 삭제는 DO 선행 차단 후 새 카탈로그에서 삭제하고 남은 오래된 KV 이미지가 있어도 404
+ok 5 - 긴급 삭제는 DO 선행 차단 후 새 카탈로그에서 삭제하고 남은 오래된 KV 이미지가 있어도 404
+  ---
+  duration_ms: 4.2277
+  type: 'test'
+  ...
+# Subtest: 오래된 목록을 새 세대 키에서 KV가 잘못 돌려줘도 과거 카드/이미지를 공개하지 않는다
+ok 6 - 오래된 목록을 새 세대 키에서 KV가 잘못 돌려줘도 과거 카드/이미지를 공개하지 않는다
+  ---
+  duration_ms: 2.421
+  type: 'test'
+  ...
+# Subtest: KV 이미지·카탈로그·삭제·DO 게시 실패는 blocked 고정, 기존 제어 복귀·재요청을 거부
+ok 7 - KV 이미지·카탈로그·삭제·DO 게시 실패는 blocked 고정, 기존 제어 복귀·재요청을 거부
+  ---
+  duration_ms: 8.5284
+  type: 'test'
+  ...
+# Subtest: DO 원자 선점을 두 writer가 경합하면 하나만 게시하고 나머지는 KV에 쓰지 않는다
+ok 8 - DO 원자 선점을 두 writer가 경합하면 하나만 게시하고 나머지는 KV에 쓰지 않는다
+  ---
+  duration_ms: 1.8447
+  type: 'test'
+  ...
+# Subtest: 같은 SHA를 쓰는 다른 카드가 남으면 이미지 객체를 삭제하지 않는다
+ok 9 - 같은 SHA를 쓰는 다른 카드가 남으면 이미지 객체를 삭제하지 않는다
+  ---
+  duration_ms: 2.4233
+  type: 'test'
+  ...
+# Subtest: KV 쓰기 중 안전 세대가 별도로 바뀌면 게시가 충돌해 이전 자료를 재개하지 않는다
+ok 10 - KV 쓰기 중 안전 세대가 별도로 바뀌면 게시가 충돌해 이전 자료를 재개하지 않는다
+  ---
+  duration_ms: 1.7242
+  type: 'test'
+  ...
+# Subtest: 빈 신규 카탈로그에서 최초 이미지 등록도 세대별 신규 키로 공개한다
+ok 11 - 빈 신규 카탈로그에서 최초 이미지 등록도 세대별 신규 키로 공개한다
+  ---
+  duration_ms: 2.5219
+  type: 'test'
+  ...
+# Subtest: DO media_catalog 부재를 빈 목록으로 간주하지 않고 이전 KV 카탈로그를 보호한다
+ok 12 - DO media_catalog 부재를 빈 목록으로 간주하지 않고 이전 KV 카탈로그를 보호한다
+  ---
+  duration_ms: 1.7312
+  type: 'test'
+  ...
+# Subtest: DO 공개 상태 GET은 pending·목록 SHA 누락·변조 시 503으로 닫는다
+ok 13 - DO 공개 상태 GET은 pending·목록 SHA 누락·변조 시 503으로 닫는다
+  ---
+  duration_ms: 5.1298
+  type: 'test'
+  ...
+# Subtest: 같은 g-7 카탈로그에 삭제 카드를 다시 끼워 넣고 옛 SHA를 캐시해도 재노출은 503
+ok 14 - 같은 g-7 카탈로그에 삭제 카드를 다시 끼워 넣고 옛 SHA를 캐시해도 재노출은 503
+  ---
+  duration_ms: 2.1344
+  type: 'test'
+  ...
+# Subtest: 같은 SHA 신속 교체는 다른 이미지 키를 쓰고, 구 키 삭제 429이면 차단한다
+ok 15 - 같은 SHA 신속 교체는 다른 이미지 키를 쓰고, 구 키 삭제 429이면 차단한다
+  ---
+  duration_ms: 2.2055
+  type: 'test'
+  ...
+# Subtest: 진행 중인 KV 변경은 인증된 /__control 긴급 차단도 선점하되 v2 재개는 거부한다
+ok 16 - 진행 중인 KV 변경은 인증된 /__control 긴급 차단도 선점하되 v2 재개는 거부한다
+  ---
+  duration_ms: 1.7244
+  type: 'test'
+  ...
+# Subtest: 긴급 삭제가 진행 중인 교체를 선점하면 202 차단, 기존 writer의 후속 공개는 거부한다
+ok 17 - 긴급 삭제가 진행 중인 교체를 선점하면 202 차단, 기존 writer의 후속 공개는 거부한다
+  ---
+  duration_ms: 2.4656
+  type: 'test'
+  ...
+# Subtest: 무권한·잘못된 입력·삭제 대상 없음은 저장·차단하지 않는다
+ok 18 - 무권한·잘못된 입력·삭제 대상 없음은 저장·차단하지 않는다
+  ---
+  duration_ms: 2.5213
+  type: 'test'
+  ...
+# Subtest: 무료 저장 한계를 넘는 이미지·33번째 카드·누락된 KV 바인딩은 게시 전 차단한다
+ok 19 - 무료 저장 한계를 넘는 이미지·33번째 카드·누락된 KV 바인딩은 게시 전 차단한다
+  ---
+  duration_ms: 88.7798
+  type: 'test'
+  ...
+# Subtest: 실패한 게시의 신규 고아 KV 객체만 수거하고 이전 참조 및 공개 차단은 유지한다
+ok 20 - 실패한 게시의 신규 고아 KV 객체만 수거하고 이전 참조 및 공개 차단은 유지한다
+  ---
+  duration_ms: 3.4167
+  type: 'test'
+  ...
+# Subtest: GC 오류는 재시도 가능하지만 진행 중 writer·중복 GC·오래된 세대를 수거하지 않는다
+ok 21 - GC 오류는 재시도 가능하지만 진행 중 writer·중복 GC·오래된 세대를 수거하지 않는다
+  ---
+  duration_ms: 3.2105
+  type: 'test'
+  ...
+# Subtest: GC는 기존 pending 형식·손상 원장·정상 게시 세대를 삭제하지 않는다
+ok 22 - GC는 기존 pending 형식·손상 원장·정상 게시 세대를 삭제하지 않는다
+  ---
+  duration_ms: 3.4585
+  type: 'test'
+  ...
+# Subtest: 최초 안전상태는 무조건 비공개
+ok 23 - 최초 안전상태는 무조건 비공개
+  ---
+  duration_ms: 1.092
+  type: 'test'
+  ...
+# Subtest: 실제 삭제 순서에서는 옛 콘텐츠 재노출 금지
+ok 24 - 실제 삭제 순서에서는 옛 콘텐츠 재노출 금지
+  ---
+  duration_ms: 1.944
+  type: 'test'
+  ...
+# Subtest: 경합·중복·미래 세대 점프 거부
+ok 25 - 경합·중복·미래 세대 점프 거부
+  ---
+  duration_ms: 0.2159
+  type: 'test'
+  ...
+# Subtest: 차단 전 안전 후보 재개와 변조 상태는 거부
+ok 26 - 차단 전 안전 후보 재개와 변조 상태는 거부
+  ---
+  duration_ms: 0.1551
+  type: 'test'
+  ...
+# Subtest: 2차 차단과 재개 뒤에도 단조 barrier 유지
+ok 27 - 2차 차단과 재개 뒤에도 단조 barrier 유지
+  ---
+  duration_ms: 0.2209
+  type: 'test'
+  ...
+# Subtest: 127.0.0.1 실제 HTTP에서 비공개 카탈로그→이미지→삭제→차단 경로를 순서대로 검증
+ok 28 - 127.0.0.1 실제 HTTP에서 비공개 카탈로그→이미지→삭제→차단 경로를 순서대로 검증
+  ---
+  duration_ms: 70.78
+  type: 'test'
+  ...
+# Subtest: 합성 안전 V2의 비공개 카탈로그와 WebP 이미지만 Worker 매개 응답으로 공개
+ok 29 - 합성 안전 V2의 비공개 카탈로그와 WebP 이미지만 Worker 매개 응답으로 공개
+  ---
+  duration_ms: 38.6951
+  type: 'test'
+  ...
+# Subtest: KV Free 바인딩의 바이너리와 메타데이터를 R2 계약으로 매개하고 해시·no-store를 보존
+ok 30 - KV Free 바인딩의 바이너리와 메타데이터를 R2 계약으로 매개하고 해시·no-store를 보존
+  ---
+  duration_ms: 4.4404
+  type: 'test'
+  ...
+# Subtest: KV 이전 세대는 차단하고 최신 목록 삭제·DO 차단/경합을 유지한다
+ok 31 - KV 이전 세대는 차단하고 최신 목록 삭제·DO 차단/경합을 유지한다
+  ---
+  duration_ms: 6.3439
+  type: 'test'
+  ...
+# Subtest: KV 메타데이터·값 누락, 타입 오류, 변조·상한 초과 및 읽기 예외는 모두 503
+ok 32 - KV 메타데이터·값 누락, 타입 오류, 변조·상한 초과 및 읽기 예외는 모두 503
+  ---
+  duration_ms: 5.2246
+  type: 'test'
+  ...
+# Subtest: 차단 상태 또는 비공개 R2 미설정은 503: 저장소 접근도 막는다
+ok 33 - 차단 상태 또는 비공개 R2 미설정은 503: 저장소 접근도 막는다
+  ---
+  duration_ms: 1.4265
+  type: 'test'
+  ...
+# Subtest: 이전 세대 카탈로그·이미지의 데이터 잔존은 차단되고 삭제된 이미지는 404
+ok 34 - 이전 세대 카탈로그·이미지의 데이터 잔존은 차단되고 삭제된 이미지는 404
+  ---
+  duration_ms: 1.7416
+  type: 'test'
+  ...
+# Subtest: 6세대 차단·7세대 복구에서는 5세대 백업 카탈로그와 예전 이미지가 다시 노출되지 않는다
+ok 35 - 6세대 차단·7세대 복구에서는 5세대 백업 카탈로그와 예전 이미지가 다시 노출되지 않는다
+  ---
+  duration_ms: 1.8201
+  type: 'test'
+  ...
+# Subtest: 원본 이미지 변조·오류 콘텐츠 유형·크기 제한은 503으로 거부
+ok 36 - 원본 이미지 변조·오류 콘텐츠 유형·크기 제한은 503으로 거부
+  ---
+  duration_ms: 3.821
+  type: 'test'
+  ...
+# Subtest: 카탈로그의 잘못된 URL·경로·키·중복·크기·매개세대는 503
+ok 37 - 카탈로그의 잘못된 URL·경로·키·중복·크기·매개세대는 503
+  ---
+  duration_ms: 3.9232
+  type: 'test'
+  ...
+# Subtest: 원장 상태가 비공개 스토리지 조회 중 바뀌면 신규 응답을 모두 차단
+ok 38 - 원장 상태가 비공개 스토리지 조회 중 바뀌면 신규 응답을 모두 차단
+  ---
+  duration_ms: 1.8839
+  type: 'test'
+  ...
+# Subtest: 비정상 이미지 경로·POST·원본 비공개 객체 경로는 접근할 수 없음
+ok 39 - 비정상 이미지 경로·POST·원본 비공개 객체 경로는 접근할 수 없음
+  ---
+  duration_ms: 1.1555
+  type: 'test'
+  ...
+# Subtest: 공개 V1→차단→V2 순서에서 동적 카탈로그와 삭제 이미지가 재노출되지 않는다
+ok 40 - 공개 V1→차단→V2 순서에서 동적 카탈로그와 삭제 이미지가 재노출되지 않는다
+  ---
+  duration_ms: 33.9005
+  type: 'test'
+  ...
+# Subtest: DO 바인딩 누락·조회 예외·오류 상태·손상된 서명 없는 상태는 모두 503으로 닫는다
+ok 41 - DO 바인딩 누락·조회 예외·오류 상태·손상된 서명 없는 상태는 모두 503으로 닫는다
+  ---
+  duration_ms: 6.1773
+  type: 'test'
+  ...
+# Subtest: 권한 없는 제어·외부 경로·비 GET 요청은 내부 상태를 변경하지 않는다
+ok 42 - 권한 없는 제어·외부 경로·비 GET 요청은 내부 상태를 변경하지 않는다
+  ---
+  duration_ms: 2.0702
+  type: 'test'
+  ...
+1..42
+# tests 42
+# suites 0
+# pass 42
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 313.5864

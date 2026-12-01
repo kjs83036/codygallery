@@ -17,6 +17,7 @@ export async function readPublicSafetyState(storage, media) {
     const existing = await storage.get("state");
     const state = existing === undefined ? {...INITIAL_STATE} : existing;
     if (!validState(state) || await storage.get("media_pending") !== undefined ||
+        await storage.get("media_gc") !== undefined ||
         await storage.get("media_emergency") !== undefined) return null;
     if (typeof media?.getWithMetadata !== "function" || publicVersion(state) !== "v2") return state;
     const manifest = await storage.get("media_catalog");
@@ -56,9 +57,106 @@ async function parseChange(input) {
   }
 }
 
+function validGc(pending, gc) {
+  return ownKeys(pending, ["blocked_generation", "publish_generation"]) &&
+    Number.isSafeInteger(pending.blocked_generation) && pending.blocked_generation >= 1 &&
+    Number.isSafeInteger(pending.publish_generation) &&
+    pending.publish_generation === pending.blocked_generation + 1 &&
+    ownKeys(gc, ["publish_generation", "image_sha256", "phase"]) &&
+    gc.publish_generation === pending.publish_generation &&
+    (gc.image_sha256 === null || (typeof gc.image_sha256 === "string" && DIGEST.test(gc.image_sha256))) &&
+    ["writing", "ready", "collecting", "collected"].includes(gc.phase);
+}
+
+// 종료한 writer만 수거를 허용한다. 응답을 잃었거나 실행 중 중단된 writer는 추정하지 않는다.
+async function settleGc(storage, begin) {
+  try {
+    await storage.transaction(async tx => {
+      const current = await tx.get("state");
+      const pending = await tx.get("media_pending");
+      const gc = await tx.get("media_gc");
+      if (validState(current) && current.mode === "blocked" &&
+          validGc(pending, gc) && gc.phase === "writing" &&
+          gc.publish_generation === begin.pending.publish_generation &&
+          gc.image_sha256 === begin.gc.image_sha256) {
+        await tx.put("media_gc", {...gc, phase: "ready"});
+      }
+    });
+  } catch {
+    // 원장 기록 실패 시 writing 상태를 유지하여 수거를 거부한다.
+  }
+}
+
+// 현재 공개 목록에 연결된 키는 건드리지 않는다. 202는 공급자 삭제 요청 접수이며 전역 물리 삭제 증명이 아니다.
+async function collectPending(storage, media, input) {
+  if (!ownKeys(input, ["action", "expected_generation"]) ||
+      !Number.isSafeInteger(input.expected_generation) || input.expected_generation < 0) {
+    return fail(400, "invalid_media_change");
+  }
+  if (typeof media?.getWithMetadata !== "function" || typeof media.delete !== "function") {
+    return fail(503, "media_storage_unavailable");
+  }
+  let claim;
+  try {
+    claim = await storage.transaction(async tx => {
+      const current = await tx.get("state");
+      const pending = await tx.get("media_pending");
+      const gc = await tx.get("media_gc");
+      if (!validState(current)) return fail(503, "invalid_safety_state");
+      if (current.generation !== input.expected_generation || current.mode !== "blocked" ||
+          pending === undefined) return fail(409, "gc_not_pending");
+      if (!validGc(pending, gc) || current.generation < pending.blocked_generation ||
+          current.barrier !== current.generation) return fail(503, "invalid_gc_journal");
+      if (gc.phase === "writing" || gc.phase === "collecting") return fail(409, "gc_busy");
+      const previous = await tx.get("media_catalog");
+      const previousHash = await tx.get("media_catalog_sha256");
+      if (!catalogFrom(previous, pending.blocked_generation - 1) ||
+          typeof previousHash !== "string" || await sha256Hex(JSON.stringify(previous)) !== previousHash) {
+        return fail(503, "invalid_previous_catalog_hash");
+      }
+      const accepted = {status: 202, action: "pending_gc_delete_accepted"};
+      if (gc.phase === "collected") return accepted;
+      const keys = [mediaCatalogKey(media, gc.publish_generation)];
+      if (gc.image_sha256 !== null) keys.push(mediaImageKey(media, {
+        storage_generation: gc.publish_generation, sha256: gc.image_sha256,
+      }));
+      if (previous.items.some(item => keys.includes(mediaImageKey(media, item)))) {
+        return fail(503, "gc_live_reference");
+      }
+      await tx.put("media_gc", {...gc, phase: "collecting"});
+      return {...accepted, keys, gc};
+    });
+  } catch {
+    return fail(503, "gc_claim_failed");
+  }
+  if (!claim.keys) return claim;
+  let deleted = false;
+  try {
+    for (const key of claim.keys) await media.delete(key);
+    deleted = true;
+  } catch {
+    // 일부 삭제에 성공했어도 다음 요청에서 같은 불변 키만 다시 시도한다.
+  }
+  try {
+    return await storage.transaction(async tx => {
+      const current = await tx.get("state");
+      const pending = await tx.get("media_pending");
+      const gc = await tx.get("media_gc");
+      if (!validState(current) || current.mode !== "blocked" || !validGc(pending, gc) ||
+          gc.phase !== "collecting" || gc.publish_generation !== claim.gc.publish_generation ||
+          gc.image_sha256 !== claim.gc.image_sha256) return fail(503, "gc_state_changed");
+      await tx.put("media_gc", {...gc, phase: deleted ? "collected" : "ready"});
+      return deleted ? {status: 202, action: "pending_gc_delete_accepted"} : fail(503, "gc_delete_failed");
+    });
+  } catch {
+    return fail(503, "gc_checkpoint_failed");
+  }
+}
+
 // DO 트랜잭션 안에서 안전 세대·예약을 먼저 저장해 KV 쓰기 실패 시에도 공개가 차단된다.
 export async function applyKvMediaMutation(storage, media, input) {
   if (!storage || typeof storage.transaction !== "function") return fail(503, "media_storage_unavailable");
+  if (input?.action === "collect_pending") return collectPending(storage, media, input);
   const change = await parseChange(input);
   if (!change) return fail(400, "invalid_media_change");
 
@@ -86,6 +184,7 @@ export async function applyKvMediaMutation(storage, media, input) {
         return {status: 202, action: "emergency_blocked", id: change.id,
           generation: emergency.next.generation};
       }
+      if (await tx.get("media_gc") !== undefined) return fail(503, "invalid_gc_journal");
       if (!media || typeof media.getWithMetadata !== "function" ||
           typeof media.put !== "function" || typeof media.delete !== "function") {
         return fail(503, "media_storage_unavailable");
@@ -132,10 +231,13 @@ export async function applyKvMediaMutation(storage, media, input) {
         ? mediaImageKey(media, oldItem) : null;
       const pending = {blocked_generation: blocked.next.generation,
         publish_generation: publish.next.generation};
+      const gc = {publish_generation: publish.next.generation,
+        image_sha256: change.action === "upsert" ? change.item.sha256 : null, phase: "writing"};
       await tx.put("state", blocked.next);
       await tx.put("media_pending", pending);
+      await tx.put("media_gc", gc);
       return {status: 202, blocked: blocked.next, published: publish.next,
-        pending, catalog, body, staleImage,
+        pending, gc, catalog, body, staleImage,
         imageKey: change.action === "upsert"
           ? mediaImageKey(media, items.find(item => item.id === change.item.id)) : null};
     });
@@ -155,28 +257,35 @@ export async function applyKvMediaMutation(storage, media, input) {
     if (begin.staleImage) await media.delete(begin.staleImage);
   } catch {
     // KV 실패 후 자동 복귀 금지: DO는 blocked·pending 상태를 유지한다.
+    await settleGc(storage, begin);
     return fail(503, "media_write_failed");
   }
 
   try {
-    return await storage.transaction(async tx => {
+    const result = await storage.transaction(async tx => {
       const current = await tx.get("state");
       const pending = await tx.get("media_pending");
+      const gc = await tx.get("media_gc");
       if (!validState(current) || current.mode !== "blocked" ||
           current.generation !== begin.blocked.generation ||
           current.barrier !== begin.blocked.barrier ||
           !ownKeys(pending, ["blocked_generation", "publish_generation"]) ||
           pending.blocked_generation !== begin.pending.blocked_generation ||
-          pending.publish_generation !== begin.pending.publish_generation) {
+          pending.publish_generation !== begin.pending.publish_generation ||
+          !validGc(pending, gc) || gc.phase !== "writing" || gc.image_sha256 !== begin.gc.image_sha256) {
         return fail(409, "safety_state_changed");
       }
       await tx.put("media_catalog", begin.catalog);
       await tx.put("media_catalog_sha256", await sha256Hex(begin.body));
       await tx.put("state", begin.published);
       await tx.delete("media_pending");
+      await tx.delete("media_gc");
       return {status: 200, generation: begin.published.generation, action: change.action};
     });
+    if (result.status !== 200) await settleGc(storage, begin);
+    return result;
   } catch {
+    await settleGc(storage, begin);
     return fail(503, "media_publication_failed");
   }
 }
@@ -200,6 +309,7 @@ export async function applySafetyChange(storage, change) {
         await tx.put("media_emergency", {id: null, generation: emergency.next.generation});
         return {status: 200, ...emergency.next};
       }
+      if (await tx.get("media_gc") !== undefined) return fail(503, "invalid_gc_journal");
       const decision = transition(current, change);
       if (!decision.ok) return fail(409, decision.reason);
       await tx.put("state", decision.next);

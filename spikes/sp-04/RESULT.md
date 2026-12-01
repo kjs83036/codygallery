@@ -108,3 +108,12 @@ SP-03 통합 실험에서 DB 변경 → 긴급 차단 → 이전 공개 HTTP `50
 
 - [로컬·독립 QA 증거](gate-worker/evidence/kv-mutation-local-001/summary.md): [PR #47](https://github.com/kjs83036/codygallery/pull/47) CI 성공·main 병합. DO에 blocked+pending 세대를 먼저 원자 기록하고 KV 세대별 이미지/카탈로그를 쓴 뒤 검증된 최신 DO 상태·카탈로그 SHA와 결속하여 게시한다. 기존 카드 누락·대기 중 공개·같은 세대 KV 조작에 의한 삭제 카드 재노출 **3개 결함을 독립 재현·수정 후 재검증**, 모든 의심 응답 503. 긴급 차단은 진행 중인 writer의 게시를 409로 거부하고 `202 emergency_blocked`로 **공개 차단만 기록**, 실제 객체 물리 삭제 성공으로 표시하지 않는다.
 - Node Worker **39 PASS**, safe-shell **14 PASS**; 실제 Cloudflare KV Free namespace 바인딩/DO 런타임·일일 용량 및 무료 청구 경계, pending 복구·GC, 동일 t0 다지역 60초/과거 Pages 배포 고유 URL·제품 브라우저는 **NOT_RUN**. 기존 `80.469초/60초 FAIL`, D-010 `PROPOSED`, R2 `BLOCKED_ACCOUNT_SUBSCRIPTION` 유지. SP-04 전체 `IN_PROGRESS`.
+
+### pending-gc-local-001 — 실패한 발행의 고아 객체 수거
+
+- [로컬 검증 및 원시 TAP](gate-worker/evidence/pending-gc-local-001/summary.md): 종료 확인된 실패/선점 writer의 신규 세대 KV 카탈로그와 이미지 키만 인증된 `collect_pending`으로 수거한다. 기존 참조·정상 게시·진행 중 writer·중복 GC·손상 원장 보호 및 실패 재시도 검증. 공개 차단·pending·긴급 상태 유지, `202`는 삭제 요청 접수만 의미한다.
+- 구현 전 신규 회귀 3 FAIL, 구현 후 Worker **42/42 PASS**, safe-shell **14/14 PASS**, 구문·diff 검사 PASS. 실제 KV 전역 삭제·강제 종료 후 자동 pending 복구·동일 t0 60초 실증은 NOT_RUN; 이전 Pages 80.469초/60초 FAIL 유지. 외부 Cloudflare 쓰기 및 결제 없음. SP-04 IN_PROGRESS.
+
+### kv-policy-readonly-20261202 — 무과금 정책 재확인
+
+- [Cloudflare 공식 KV/Workers 가격·한도 재조회](gate-worker/evidence/kv-policy-readonly-20261202/summary.md): Workers Free의 KV 기본 일일 읽기·쓰기·삭제·목록 및 저장 한도와 초과 실패 동작을 확인했다. **현재 사용자 계정에서 KV namespace를 실제로 추가해도 카드 등록·유료 구독·초과 청구 없이 실행 가능한지 여부는 NOT_RUN**이다. 신규 자원·유료 전환/과금·기존 증거 환경 변경 없음. D-002 유지, D-010 PROPOSED, SP-04 IN_PROGRESS.
