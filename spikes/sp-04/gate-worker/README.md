@@ -20,6 +20,7 @@
 - [독립 GitHub Ubuntu Runner #46585880302](evidence/github-remote-001/summary.md)에서도 **DFW 20/20 PASS**, 안전 V2 정확 바이트·세대 5 검증을 완료했다. 별도 네트워크의 정상 안전 상태 조회 검증이지 동시 다지역 긴급 차단 60초 실측은 아니다.
 - [단위 테스트](tests/policy.test.mjs) 및 [Python 검증](tests/test_cloud_rehearsal.py)은 안전 후퇴·경합·본문 SHA·세대/토큰 전파 지연을 확인한다. GitHub 필수 CI에도 추가했으며, [별도 Runner 수동 검증](../../../.github/workflows/sp04-do-gate-readonly.yml)은 읽기 전용이다.
 - [04-E 오류 주입 회귀](evidence/failclosed-audit-001/summary.md): 실제 Worker 요청을 `src/public-gate.mjs`로 분리해 DO 누락/오류/비정상 상태 503 및 오래된 V1 재노출 차단을 Node **22/22 PASS**로 검증했다. 신규 코드는 Wrangler 번들 dry-run만 수행했고 실제 배포된 Worker는 읽기 전용으로 **50/50 PASS**를 재확인했다.
+- [비공개 작품·이미지 경로 후보](evidence/private-media-local-001/summary.md): `/api/media/catalog`과 `/api/media/images/<id>.webp`를 R2 비공개 바인딩 후보의 요청별 DO 안전 세대·카탈로그 SHA-256·삭제 목록 확인 경로로 추가했다. **로컬 127.0.0.1 합성 HTTP만 검증**, 실제 버킷 바인딩/제품 데이터·운영 배포는 NOT_RUN. 현재 Wrangler에는 `PRIVATE_MEDIA`가 없어 실전 경로는 503이며 기존 합성 공개 상태를 유지한다.
 
 ## 불변 한계
 

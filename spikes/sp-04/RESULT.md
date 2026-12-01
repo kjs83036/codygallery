@@ -87,3 +87,8 @@ SP-03 통합 실험에서 DB 변경 → 긴급 차단 → 이전 공개 HTTP `50
 - [로컬·원격 원시 증거](gate-worker/evidence/failclosed-audit-001/summary.md): 실제 Worker 공개 함수에서 합성 DO 조회 실패·무효 상태·제어 인증·V1→차단→V2를 재현했다. 최초 비정상 `v1 generation=5/barrier=0`이 통과한 결함을 찾아 상태 불변식으로 수정, Node 최종 **22/22 PASS**, 관련 Python **20 PASS**, Wrangler `--dry-run` PASS. **실제 Cloudflare Worker 변경 배포 NOT_RUN**.
 - [GitHub Ubuntu #46598065983](https://github.com/kjs83036/codygallery/actions/runs/46598065983) 안전 DO 20/20·정적 shell/매개 API 30/30 합계 **50/50 PASS**(`CF-Ray MSP`). [별도 격리 CDN #46598070174](evidence/cdn-cross-vantage-003/summary.md) 삭제 상태 **60/60 PASS**. 원격 검증은 변경 전 Worker/기존 Cloudflare 배포의 읽기 전용 상태 관찰이다.
 - 기존 삭제 **80.469초/60초 FAIL**, `aliases:null` 차단, 실제 분산 t0·무료 한도 fail-closed·운영 사용자 데이터/이미지·독립 외부 floor·브라우저 E2E 미완료. SP-04 전체 `IN_PROGRESS`, P1 공개 보류.
+
+### private-media-local-001 — 비공개 작품/이미지 보관과 DO 세대 결속 후보
+
+- [로컬 원시 검증·경계](gate-worker/evidence/private-media-local-001/summary.md): 정적 작품 정보 없이 `PRIVATE_MEDIA`(실제 미연결)에서 현재 DO 세대에 해당하는 합성 카탈로그·이미지를 응답하도록 후보 계약을 구현했다. 카탈로그 세대가 뒤로 가거나 이미지가 목록에서 제거되면 각각 **503/404**, 이미지 해시·유형 오류와 저장소 장애는 **503**, 결과는 `no-store`. 127.0.0.1 HTTP에서 삭제/차단 전환을 검증했다.
+- Worker·안전 shell Node **31/31 PASS**, 관련 Python **219/219 PASS**, Wrangler dry-run PASS. 운영 버킷/학생 데이터·이미지 게시/외부 URL/버킷 권한·실제 Cloudflare 배포는 **NOT_RUN**이며 SP-09 독립 외부 floor가 없어 공동 rollback 위험은 계속 남는다. 기존 Pages **80.469초/60초 FAIL**, SP-04 전체 `IN_PROGRESS`.
