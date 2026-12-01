@@ -43,6 +43,8 @@ jobs:
           ALLOWED_HOSTS: gallery.example.invalid
           DATABASE_URL: postgresql://sp10:synthetic@127.0.0.1:5432/sp10?sslmode=require
         run: python spikes/sp-01/app/manage.py check --deploy
+      - name: 사용자 결정·다음 우선순위 정합성 검증
+        run: python -m pytest spikes/sp-10/tests/test_decision_consistency.py -q
       - name: SP03/04/08/09/10 필수 회귀
         run: |
           python -m pytest spikes/sp-03/tests spikes/sp-04/tests spikes/sp-08/tests spikes/sp-09/tests spikes/sp-10/tests -q
