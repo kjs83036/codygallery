@@ -54,7 +54,7 @@ jobs:
       - name: SP04 강한 일관성 공개 게이트 합성 회귀
         run: |
           python -m pytest spikes/sp-04/gate-worker/tests -q
-          node --test spikes/sp-04/gate-worker/tests/policy.test.mjs spikes/sp-04/gate-worker/tests/public-gate.test.mjs spikes/sp-04/gate-worker/tests/private-media.test.mjs spikes/sp-04/gate-worker/tests/private-media-http.test.mjs
+          node --test spikes/sp-04/gate-worker/tests/policy.test.mjs spikes/sp-04/gate-worker/tests/public-gate.test.mjs spikes/sp-04/gate-worker/tests/private-media.test.mjs spikes/sp-04/gate-worker/tests/private-media-http.test.mjs spikes/sp-04/gate-worker/tests/media-mutation.test.mjs
           node --test spikes/sp-04/gate-worker/tests/api-content.test.mjs spikes/sp-04/safe-shell/tests/safe-shell.test.mjs
       - name: 격리 HTTP 릴리스·실패/롤백 리허설
         run: |

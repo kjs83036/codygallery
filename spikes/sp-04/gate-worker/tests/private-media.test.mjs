@@ -49,14 +49,16 @@ function envWith({state = SAFE, catalog = {generation: 5, items: [ITEM]},
 
 function envWithKV({state = SAFE, catalog = {generation: 5, items: [ITEM]},
   image = IMAGE, imageMetadata = {contentType: "image/webp"}, onRead = () => {}} = {}) {
-  const env = envWith({state});
+  const raw = JSON.stringify(catalog);
+  const digest = createHash("sha256").update(raw).digest("hex");
+  const env = envWith({state: {...state, media_catalog_sha256: digest}});
   const kvReads = [];
   const kvRecords = new Map([
-    ["catalog/latest.json", {
-      value: new TextEncoder().encode(JSON.stringify(catalog)).buffer,
+    ["catalog/g-5.json", {
+      value: new TextEncoder().encode(raw).buffer,
       metadata: {contentType: "application/json"},
     }],
-    ["images/safe_card.webp", {
+    [`images/${SHA}.webp`, {
       value: Uint8Array.from(image).buffer,
       metadata: imageMetadata,
     }],
@@ -114,9 +116,9 @@ test("KV Free 바인딩의 바이너리와 메타데이터를 R2 계약으로 �
   assert.equal(image.type, "image/webp");
   assert.deepEqual(image.body, IMAGE);
   assert.deepEqual(env.kvReads, [
-    {key: "catalog/latest.json", options: {type: "arrayBuffer"}},
-    {key: "catalog/latest.json", options: {type: "arrayBuffer"}},
-    {key: "images/safe_card.webp", options: {type: "arrayBuffer"}},
+    {key: "catalog/g-5.json", options: {type: "arrayBuffer"}},
+    {key: "catalog/g-5.json", options: {type: "arrayBuffer"}},
+    {key: `images/${SHA}.webp`, options: {type: "arrayBuffer"}},
   ]);
 });
 
@@ -125,16 +127,17 @@ test("KV 이전 세대는 차단하고 최신 목록 삭제·DO 차단/경합을
   assert.equal((await fetch("/api/media/catalog", stale)).status, 503);
   assert.equal((await fetch(ITEM.image, stale)).status, 503);
   assert.equal(stale.kvReads.some(read => read.key.startsWith("images/")), false);
+  assert.deepEqual(stale.kvReads.map(read => read.key), ["catalog/g-7.json", "catalog/g-7.json"]);
 
   const deleted = envWithKV({catalog: {generation: 5, items: []}});
   assert.equal((await fetch(ITEM.image, deleted)).status, 404);
-  assert.deepEqual(deleted.kvReads.map(read => read.key), ["catalog/latest.json"]);
+  assert.deepEqual(deleted.kvReads.map(read => read.key), ["catalog/g-5.json"]);
 
   const blocked = envWithKV({state: BLOCKED});
   assert.equal((await fetch(ITEM.image, blocked)).status, 503);
   assert.deepEqual(blocked.kvReads, []);
 
-  for (const changeKey of ["catalog/latest.json", "images/safe_card.webp"]) {
+  for (const changeKey of ["catalog/g-5.json", `images/${SHA}.webp`]) {
     const racing = envWithKV({onRead: (key, env) => {
       if (key === changeKey) env.updateState(BLOCKED);
     }});
@@ -153,7 +156,7 @@ test("KV 메타데이터·값 누락, 타입 오류, 변조·상한 초과 및 �
   ];
   for (const record of invalid) {
     const env = envWithKV();
-    env.kvRecords.set("images/safe_card.webp", record);
+    env.kvRecords.set(`images/${SHA}.webp`, record);
     const result = await fetch(ITEM.image, env);
     assert.equal(result.status, 503);
     assert.match(result.cache, /^no-store/);
@@ -164,7 +167,7 @@ test("KV 메타데이터·값 누락, 타입 오류, 변조·상한 초과 및 �
     {value: new Uint8Array(32769).buffer, metadata: null},
   ]) {
     const env = envWithKV();
-    env.kvRecords.set("catalog/latest.json", record);
+    env.kvRecords.set("catalog/g-5.json", record);
     assert.equal((await fetch("/api/media/catalog", env)).status, 503);
   }
   const failed = envWithKV();

@@ -59,6 +59,20 @@ export async function handlePublicFetch(request, env) {
       }));
     } catch { return unavailable(); }
   }
+  if (url.pathname === "/__media") {
+    if (request.method !== "POST") return json({error: "method_not_allowed"}, 405);
+    if (typeof env?.CONTROL_TOKEN !== "string" || env.CONTROL_TOKEN.length < 48 ||
+        request.headers.get("Authorization") !== `Bearer ${env.CONTROL_TOKEN}`) {
+      return json({error: "forbidden"}, 403);
+    }
+    try {
+      const stub = await safetyStub(env);
+      if (!stub) return unavailable();
+      return await stub.fetch(new Request("https://safety.invalid/media", {
+        method: "POST", body: request.body, duplex: "half",
+      }));
+    } catch { return unavailable(); }
+  }
   if (request.method !== "GET" || (!PATHS.has(url.pathname) && !API_PATHS.has(url.pathname) &&
                                    !isPrivateMediaPath(url.pathname))) {
     return new Response("not found", {status: 404, headers: HEADERS});
