@@ -12,8 +12,15 @@ from django.test import Client
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+_previous_settings_module = os.environ.get("DJANGO_SETTINGS_MODULE")
 os.environ["DJANGO_SETTINGS_MODULE"] = "origin_probe"
-django.setup()
+try:
+    django.setup()
+finally:
+    if _previous_settings_module is None:
+        os.environ.pop("DJANGO_SETTINGS_MODULE", None)
+    else:
+        os.environ["DJANGO_SETTINGS_MODULE"] = _previous_settings_module
 
 from origin_probe import API_ORIGIN, CALLBACK_URL
 
