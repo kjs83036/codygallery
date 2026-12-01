@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "checked_at_utc": "2026-12-01T15:35:38+00:00",
+  "target": "SP-10 synthetic Pages only",
+  "samples": [
+    {
+      "http_status": 200,
+      "healthy": true,
+      "reason": "ok"
+    },
+    {
+      "http_status": 200,
+      "healthy": true,
+      "reason": "ok"
+    }
+  ],
+  "transition": "healthy",
+  "discord_delivery": "NOT_SENT",
+  "discord_http_status": null,
+  "dedup_reason": null,
+  "run_state_storage": "GitHub Actions cache (eviction possible)",
+  "prior_state_required": true,
+  "prior_state_validated": true,
+  "actual_product_outage": "NOT_RUN",
+  "actual_channel_visual_confirmation": "NOT_RUN"
+}
