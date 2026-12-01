@@ -102,6 +102,8 @@ def test_durable_journal_crash_lease_retry_and_stale_ack(tmp_path):
     claim = first.observe("publish_failed", "job-1", 100)
     recovered = DurableAlertJournal(path, dedup_seconds=90, retry_seconds=60, lease_seconds=30)
     assert recovered.observe("publish_failed", "job-1", 129)["reason"] == "inflight"
+    with pytest.raises(ValueError, match="alert_claim_stale"):
+        first.delivery(claim["event_id"], claim["claim_id"], True, 130)
     later = recovered.observe("publish_failed", "job-1", 130)
     assert later["notify"] and later["reason"] == "lease_expired"
     with pytest.raises(ValueError, match="alert_claim_stale"):

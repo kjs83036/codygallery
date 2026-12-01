@@ -159,6 +159,8 @@ class DurableAlertJournal:
                 raise ValueError("alert_claim_stale")
             if now < state["claimed_at"]:
                 raise ValueError("alert_time_regressed")
+            if now >= state["claim_until"]:
+                raise ValueError("alert_claim_stale")
             connection.execute("""
                 UPDATE alert_events SET last_delivered = ?, next_due = ?,
                     retry_pending = ?, claim_id = NULL, claimed_at = NULL, claim_until = NULL

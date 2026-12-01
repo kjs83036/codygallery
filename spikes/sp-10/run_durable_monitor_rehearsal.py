@@ -57,6 +57,8 @@ def run(output: Path) -> dict:
         checks.append({"case": "initial_claim", "pass": first["notify"]})
         blocked = worker("observe", 129)
         checks.append({"case": "separate_process_inflight_suppressed", "pass": not blocked["notify"] and blocked["reason"] == "inflight"})
+        expired_ack = worker("delivery", 130, event_id=first["event_id"], claim_id=first["claim_id"], success=True)
+        checks.append({"case": "expired_ack_denied_without_reclaim", "pass": expired_ack == {"error": "alert_claim_stale"}})
         reclaimed = worker("observe", 130)
         checks.append({"case": "crash_recovery_at_lease_boundary", "pass": reclaimed["notify"] and reclaimed["claim_id"] != first["claim_id"]})
         stale = worker("delivery", 131, event_id=first["event_id"], claim_id=first["claim_id"], success=True)
