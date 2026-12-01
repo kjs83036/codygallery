@@ -8,7 +8,7 @@ export function validState(s) {
     Number.isSafeInteger(s.generation) && s.generation >= 0 &&
     Number.isSafeInteger(s.barrier) && s.barrier >= 0 &&
     s.barrier <= s.generation && MODES.has(s.mode) &&
-    (s.mode !== "v1" || s.barrier === 0) &&
+    (s.mode !== "v1" || (s.generation === 1 && s.barrier === 0)) &&
     (s.mode !== "v2" || s.barrier >= 2);
 }
 

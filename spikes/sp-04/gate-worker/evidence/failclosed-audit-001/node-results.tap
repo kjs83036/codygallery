@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: V1 콘텐츠는 일시 공개 API만 통해 제공
+ok 1 - V1 콘텐츠는 일시 공개 API만 통해 제공
+  ---
+  duration_ms: 1.6447
+  type: 'test'
+  ...
+# Subtest: 차단 이후 안전 V2 카탈로그·삭제 이미지 경로에서 과거 데이터 차단
+ok 2 - 차단 이후 안전 V2 카탈로그·삭제 이미지 경로에서 과거 데이터 차단
+  ---
+  duration_ms: 0.2512
+  type: 'test'
+  ...
+# Subtest: 미승인 버전/경로는 API 응답을 생성하지 않음
+ok 3 - 미승인 버전/경로는 API 응답을 생성하지 않음
+  ---
+  duration_ms: 1.0397
+  type: 'test'
+  ...
+# Subtest: 최초 안전상태는 무조건 비공개
+ok 4 - 최초 안전상태는 무조건 비공개
+  ---
+  duration_ms: 0.9798
+  type: 'test'
+  ...
+# Subtest: 실제 삭제 순서에서는 옛 콘텐츠 재노출 금지
+ok 5 - 실제 삭제 순서에서는 옛 콘텐츠 재노출 금지
+  ---
+  duration_ms: 1.7163
+  type: 'test'
+  ...
+# Subtest: 경합·중복·미래 세대 점프 거부
+ok 6 - 경합·중복·미래 세대 점프 거부
+  ---
+  duration_ms: 0.2426
+  type: 'test'
+  ...
+# Subtest: 차단 전 안전 후보 재개와 변조 상태는 거부
+ok 7 - 차단 전 안전 후보 재개와 변조 상태는 거부
+  ---
+  duration_ms: 0.1637
+  type: 'test'
+  ...
+# Subtest: 2차 차단과 재개 뒤에도 단조 barrier 유지
+ok 8 - 2차 차단과 재개 뒤에도 단조 barrier 유지
+  ---
+  duration_ms: 0.2134
+  type: 'test'
+  ...
+# Subtest: 공개 V1→차단→V2 순서에서 동적 카탈로그와 삭제 이미지가 재노출되지 않는다
+ok 9 - 공개 V1→차단→V2 순서에서 동적 카탈로그와 삭제 이미지가 재노출되지 않는다
+  ---
+  duration_ms: 43.6047
+  type: 'test'
+  ...
+# Subtest: DO 바인딩 누락·조회 예외·오류 상태·손상된 서명 없는 상태는 모두 503으로 닫는다
+ok 10 - DO 바인딩 누락·조회 예외·오류 상태·손상된 서명 없는 상태는 모두 503으로 닫는다
+  ---
+  duration_ms: 5.9414
+  type: 'test'
+  ...
+# Subtest: 권한 없는 제어·외부 경로·비 GET 요청은 내부 상태를 변경하지 않는다
+ok 11 - 권한 없는 제어·외부 경로·비 GET 요청은 내부 상태를 변경하지 않는다
+  ---
+  duration_ms: 2.0454
+  type: 'test'
+  ...
+# Subtest: HTML/JS/CSS는 정적 데이터·삭제 marker·이미지 바이트 없이 안전 shell만 포함한다
+ok 12 - HTML/JS/CSS는 정적 데이터·삭제 marker·이미지 바이트 없이 안전 shell만 포함한다
+  ---
+  duration_ms: 3.3126
+  type: 'test'
+  ...
+# Subtest: 카탈로그는 동일 오리진 절대 경로로 GET, 캐시·리다이렉트 차단
+ok 13 - 카탈로그는 동일 오리진 절대 경로로 GET, 캐시·리다이렉트 차단
+  ---
+  duration_ms: 30.0219
+  type: 'test'
+  ...
+# Subtest: 차단 상태와 비정상 HTTP·응답 형식·본문 초과·JSON 손상은 항상 실패
+ok 14 - 차단 상태와 비정상 HTTP·응답 형식·본문 초과·JSON 손상은 항상 실패
+  ---
+  duration_ms: 3.2192
+  type: 'test'
+  ...
+# Subtest: 응답 시간 초과는 대기 중이던 요청을 abort하고 실패한다
+ok 15 - 응답 시간 초과는 대기 중이던 요청을 abort하고 실패한다
+  ---
+  duration_ms: 17.2288
+  type: 'test'
+  ...
+# Subtest: 카탈로그 버전/키/형식/중복 ID/비어 있지 않은 V2는 전부 거부한다
+ok 16 - 카탈로그 버전/키/형식/중복 ID/비어 있지 않은 V2는 전부 거부한다
+  ---
+  duration_ms: 0.8219
+  type: 'test'
+  ...
+# Subtest: 링크 origin allowlist·HTTPS·자격정보·제어 문자 검증
+ok 17 - 링크 origin allowlist·HTTPS·자격정보·제어 문자 검증
+  ---
+  duration_ms: 0.4238
+  type: 'test'
+  ...
+# Subtest: 이미지는 정해진 동일 오리진 API 프록시 경로만 허용
+ok 18 - 이미지는 정해진 동일 오리진 API 프록시 경로만 허용
+  ---
+  duration_ms: 0.4657
+  type: 'test'
+  ...
+# Subtest: XSS 형태의 제목은 텍스트로만 표시하고 안전한 새 탭 속성 유지
+ok 19 - XSS 형태의 제목은 텍스트로만 표시하고 안전한 새 탭 속성 유지
+  ---
+  duration_ms: 1.1004
+  type: 'test'
+  ...
+# Subtest: 이전 정상 목록도 차단 503·손상·안전 V2에서 잔존하지 않는다
+ok 20 - 이전 정상 목록도 차단 503·손상·안전 V2에서 잔존하지 않는다
+  ---
+  duration_ms: 1.7782
+  type: 'test'
+  ...
+# Subtest: 느린 이전 응답이 뒤늦게 오더라도 최신 차단 결과를 덮어쓰지 않는다
+ok 21 - 느린 이전 응답이 뒤늦게 오더라도 최신 차단 결과를 덮어쓰지 않는다
+  ---
+  duration_ms: 0.6389
+  type: 'test'
+  ...
+# Subtest: 열린 탭의 주기·focus/pageshow/visibility 복귀 재검증, 타이머와 리스너 정리
+ok 22 - 열린 탭의 주기·focus/pageshow/visibility 복귀 재검증, 타이머와 리스너 정리
+  ---
+  duration_ms: 4.5397
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 191.8782

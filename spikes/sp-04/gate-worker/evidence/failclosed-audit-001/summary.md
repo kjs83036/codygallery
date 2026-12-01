@@ -1,0 +1,7 @@
+# SP-04 04-E 안전 상태 오류·비정상 복원 거부 및 원격 재검증 (2026-12-01)
+
+- **범위:** 합성 Worker의 공개 처리 코드를 `src/public-gate.mjs`로 분리하여 실제 요청 경로에 사용하면서 로컬에서 DO 바인딩 누락, 조회 예외, 503, 손상된 JSON/세대, 부정확한 상태를 주입했다. 기존 원격 Worker·DO·Pages 배포/제어/삭제는 **실행하지 않았다**.
+- **발견한 결함과 수정:** 기존 `validState`가 `mode=v1, generation=5, barrier=0`인 비정상 복원을 통과시켜 과거 합성 카드를 다시 표시할 수 있었다. 최초 새 테스트에서 2건 실패(비정상 V1의 200 노출, Node 런타임 스트리밍 POST 생성 예외)를 재현했다. V1은 **세대 1·barrier 0에서만 유효**하도록 고정하고, 제어 요청 전달에 표준 스트림 생성 옵션을 명시했다. 최종 [Node 원시 회귀](node-results.tap) **22/22 PASS**: V1→차단→V2 동적 카탈로그/이미지, DO 연결/응답 오류는 503·no-store, 권한 없는 제어/경로 거부, 안전 shell의 stale 응답 제거를 포함한다.
+- **로컬 빌드:** `wrangler deploy --dry-run`에서 Worker/SQLite Durable Object 바인딩과 정적 파일 **4개**, 빌드 **PASS**. 실제 Cloudflare 새 버전 배포·직접 Worker 장애/무료 할당 초과·동일 시점 다른 PoP의 복구 시간은 **NOT_RUN**.
+- **원격 독립 재검증:** 보호된 `main` `f55a7b3`을 대상으로 [GitHub Ubuntu #46598065983](https://github.com/kjs83036/codygallery/actions/runs/46598065983) `completed/success`. [원시 안전 DO 결과](remote-do/sp04-gate-remote-46598065983-1/sp04-gate-remote/result.json) **20/20 PASS**, [정적 shell·카탈로그·삭제 이미지 결과](remote-do/sp04-gate-remote-46598065983-1/sp04-mediated-remote/result.json) **30/30 PASS**, 합계 **50/50 PASS**, `CF-Ray MSP`, 세대 5의 안전 V2와 구 이미지 404 확인. 이 원격 관측은 **변경 전 배포 버전**의 읽기 전용 재검증으로 신규 소스의 실제 배포 검증을 뜻하지 않는다.
+- **판정:** 로컬 공개 게이트 오류 처리와 비정상 상태 재노출 방지 **PASS**, 정상 원격 공개 검증 **PASS**. 기존 Pages 제거 **80.469초/60초 FAIL**, 전역 PoP 동시 차단·브라우저 현장·과거 고유 URL·외부 영구 floor·운영 데이터/이미지·무료 한도 초과는 **NOT_RUN/BLOCKED**. SP-04 전체 `IN_PROGRESS`.
