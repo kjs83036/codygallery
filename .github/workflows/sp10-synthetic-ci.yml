@@ -51,6 +51,11 @@ jobs:
           python -m unittest discover -s spikes/sp-05/tests -p test_discord_provider.py -q
           python -m pytest spikes/sp-05/tests -q
           python -m compileall -q spikes/sp-03 spikes/sp-04 spikes/sp-05 spikes/sp-08 spikes/sp-09 spikes/sp-10
+      - name: SP11/12 P2 합성 클릭·캡처 계약 회귀
+        run: |
+          python -m pytest spikes/sp-11/tests spikes/sp-12/tests -q
+          node --test spikes/sp-11/tests/browser_contract.test.cjs
+          python -m compileall -q spikes/sp-11 spikes/sp-12
       - name: SP04 강한 일관성 공개 게이트 합성 회귀
         run: |
           python -m pytest spikes/sp-04/gate-worker/tests -q
