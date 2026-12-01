@@ -130,3 +130,8 @@
 - 로컬 [워크플로 계약·실행기 회귀](tests/test_external_runner_smoke.py) **6/6 PASS**, 관련 [정책 회귀](tests/test_decision_consistency.py) 및 [필수 CI 계약](tests/test_ci_workflow_policy.py) **12/12 PASS**, SP-10 전체 **159/159 PASS**(Django·psycopg가 있는 기존 가상환경). 최초 다른 가상환경의 의존성 누락으로 발생한 5개 실패는 올바른 의존성 환경에서 재검증했다. [독립 프로세스 사전 HTTP 증거](evidence/ops-scheduled-runner-001/summary.md)는 실제 HTTPS **3/3**, 검사 **5/5 PASS**다. 예약 이벤트가 실제 GitHub Runner를 시작했는지는 실행 기록으로 별도 판정한다.
 - [PR #29](https://github.com/kjs83036/codygallery/pull/29) 병합 `eb0efd3`, PR·main 필수 CI 두 작업 SUCCESS. 병합된 `main`의 [실제 Ubuntu 수동 실행 #46595542398](https://github.com/kjs83036/codygallery/actions/runs/46595542398)은 합성 HTTPS **3/3·5/5 PASS**, 서로 다른 Linux 프로세스 2개 및 원시 artifact 보존 PASS([증거](evidence/ops-scheduled-runner-001/summary.md)).
 - 이 설정은 합성 Pages URL 한 곳을 반복 조회하는 **예약 감지**다. GitHub 예약 실행의 지연/누락, 실행 간 SQLite 감사 이력 초기화, 외부 알림 전송 부재로 **연속 감시·중복 억제·장애 즉시 알림 SLA는 미충족**이다. 클라우드 앱 전체 OFF·복구 및 Discord 실제 전달·수신·중복은 **NOT_RUN**, SP-10 전체 `IN_PROGRESS` 유지.
+
+## discord-contract-001 — Discord 전송·ACK·429 재시도 SQLite 결합 (2026-12-01)
+
+- [계약과 검증 기록](evidence/discord-contract-001/summary.md): 메시지는 공식 Discord HTTPS webhook의 `wait=true` 응답에서 **200+유효 메시지 ID**를 받았을 때만 `delivery_succeeded`로 기록한다. 설정/전송기 부재, redirect, 204/429/5xx, 응답 변조 및 예외에서 성공 ACK를 거부한다. `Retry-After`가 기존 60초보다 긴 경우 SQLite 재시도 시각을 연장하며 만료된 선점 ACK도 거부한다.
+- 로컬 모의 HTTP/가짜 transport와 SQLite에서 신규 **48 PASS**, SP-10 전체 **207/207 PASS**. 실제 Discord 채널 전송·수신·실제 클라우드 OFF 및 예약 실행기와의 통합 **NOT_RUN**; 이 검증만으로 10-D 운영 완료 판정을 하지 않는다. SP-10 `IN_PROGRESS`, D-009 관리자 예외 `ACCEPTED_RISK` 유지.

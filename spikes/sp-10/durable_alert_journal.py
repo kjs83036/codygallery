@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from pathlib import Path
+import math
 import re
 import sqlite3
 from uuid import uuid4
@@ -145,12 +146,24 @@ class DurableAlertJournal:
                 reason = "dedup_window_elapsed"
             return {"event_id": event_id, "notify": True, "reason": reason, "claim_id": claim_id}
 
-    def delivery(self, event_id: str, claim_id: str, success: bool, now: int) -> None:
+    def delivery(
+        self, event_id: str, claim_id: str, success: bool, now: int,
+        *, retry_after_seconds: float | None = None,
+    ) -> None:
         self._time(now, "alert_delivery_invalid")
         if (type(event_id) is not str or not re.fullmatch(r"[0-9a-f]{64}", event_id)
                 or type(claim_id) is not str or not re.fullmatch(r"[0-9a-f]{32}", claim_id)
                 or type(success) is not bool):
             raise ValueError("alert_delivery_invalid")
+        if retry_after_seconds is not None and (
+            success or type(retry_after_seconds) not in (int, float)
+            or not math.isfinite(retry_after_seconds)
+            or not 0 <= retry_after_seconds <= 3600
+        ):
+            raise ValueError("alert_delivery_invalid")
+        retry_delay = max(
+            self.retry_seconds, math.ceil(retry_after_seconds or 0),
+        )
         with self._transaction() as connection:
             state = connection.execute(
                 "SELECT * FROM alert_events WHERE event_id = ?", (event_id,),
@@ -167,7 +180,7 @@ class DurableAlertJournal:
                 WHERE event_id = ?
             """, (
                 now if success else state["last_delivered"],
-                now + (self.dedup_seconds if success else self.retry_seconds),
+                now + (self.dedup_seconds if success else retry_delay),
                 0 if success else 1,
                 event_id,
             ))
