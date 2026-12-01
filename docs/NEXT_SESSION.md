@@ -1,6 +1,7 @@
 # 다음 세션 인계 — 코디갤러리
 - 기준: 2026-12-01 KST. 시작 시 `AGENTS.md`, `git status --short --branch`, `git rev-parse HEAD`, 최근 커밋을 확인한다.
 - 마지막으로 확인한 배포 기준 원격 `main` 커밋: **`e3ea6a79500e2df368eee774037bae450921ff73`**. [push CI #46464784447](https://github.com/kjs83036/codygallery/actions/runs/46464784447) 필수 두 작업 PASS, 승인형 Cloudflare [배포 #46464992801](https://github.com/kjs83036/codygallery/actions/runs/46464992801) 완료. **문서 병합 뒤 HEAD는 달라질 수 있으므로 시작 때 직접 조회**한다.
+- 마지막 확인 저장소 `main`: PR #11 병합 **`1a10382f45d47de4ea70678927f7aad72767e903`**. 위 `e3ea6a7`은 **마지막 배포 기준**이고 현재 Git HEAD와 다르다. [공급자 GET 전용 실행 #46559396901](https://github.com/kjs83036/codygallery/actions/runs/46559396901)은 `main`에서 시작했으나 승인형 Environment에 `waiting`; 원격 API GET은 아직 NOT_RUN.
 - 목표: `G-002/T-002~004`, `G-003/T-005` IN_PROGRESS, `T-001` DONE, `T-006` PLANNED. D-003 ACCEPTED, D-004~D-009 PROPOSED.
 
 ## 확인된 증거
@@ -19,7 +20,7 @@
 - AWS 서울 EC2 1대·암호화 gp3는 유지. Free Plan 만료 2027-02-25 19:22 KST, 로컬 이전 목표 2027-02-11 이전. 월말 확정 비용·정식 운영 HTTPS/인증·DB 전체 장애는 미완료.
 
 ## 다음 3개 행동
-1. **SP-04/SP-10 공급자 안전:** [신원 사전 게이트](../spikes/sp-10/evidence/provider-preflight-001/summary.md)는 인벤토리 PASS/활성 ID·alias BLOCKED. 보호 `main`에 GET 전용 워크플로 반영 후 Environment 승인형 Cloudflare REST 조회로 현재 production·alias를 독립 확인한다. 그다음 삭제 대상/복귀/`t0`·타 PoP 검증을 진행하되 기존 증거 프로젝트는 별도 제거 게이트 전 삭제·강제 차단 금지. Pages Write 우회 **FAIL**, 안전 원장·rollback 연계 NOT_RUN 유지.
+1. **SP-04/SP-10 공급자 안전:** [실행 #46559396901](https://github.com/kjs83036/codygallery/actions/runs/46559396901)의 `waiting` 승인 경계를 확인하고 **GitHub 환경 승인이 완료된 뒤** 실제 GET 응답·검사 아티팩트를 검증한다. 인벤토리 PASS/활성 ID·alias BLOCKED 상태를 보존한다. 이후 삭제 대상/복귀/`t0`·타 PoP 게이트를 검토하되 기존 증거 프로젝트는 별도 제거 게이트 전 삭제·강제 차단 금지. Pages Write 우회 **FAIL**, 안전 원장·rollback 연계 NOT_RUN 유지.
 2. **SP-09·SP-07:** 독립 오프호스트 백업은 `BLOCKED_TOOL_SAFETY`를 우회하지 않는다. SP-07 AWS 동일 시간·용량·동시성 및 공인 DNS·타 VPC/metadata 격리의 실제 경계 검증 재개 조건 확인.
 3. **SP-05/SP-10 10-D:** 사용자가 소유한 테스트 Discord 앱·채널/계정이 준비되면 실제 OAuth·가입·알림 전달 및 격리된 클라우드 전체 앱 OFF를 검증한다. 사용자 최종 제품 E2E·P1 공개는 별도 승인이 필요하다.
 
