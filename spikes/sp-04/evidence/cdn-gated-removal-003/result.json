@@ -1,0 +1,102 @@
+{
+  "project": "codygallery-sp04-1201safe",
+  "v1_old_id": "b282299b-c271-41fc-957c-711d96676a35",
+  "v2_preserved_id": "fd8635c6-fb8b-4b0c-bb2d-ff401c7029c7",
+  "confirmed_delete_t0_utc": "2026-12-01T04:34:36.000884+00:00",
+  "first_all_safe_verification_utc": "2026-12-01T04:35:56.470018+00:00",
+  "first_all_safe_verification_seconds": 80.469,
+  "initial_max_60_seconds_gate": "FAIL_NOT_VERIFIED_WITHIN_60S",
+  "eventual_removal_verified": true,
+  "independent_cloudflare_provider_inventory_old_absent": true,
+  "canonical_and_new_retained": true,
+  "client_vantage_count": 1,
+  "client_colo": "ICN",
+  "provider_alias_null_existing_evidence": "BLOCKED_UNCHANGED",
+  "request_series": {
+    "v1-responses.csv": {
+      "total": 40,
+      "passed": 20,
+      "status_counts": {
+        "canonical:200": 20,
+        "old_deploy:ERROR": 20
+      }
+    },
+    "v1-retry.csv": {
+      "total": 40,
+      "passed": 20,
+      "status_counts": {
+        "canonical:200": 20,
+        "old_deploy:ERROR": 20
+      }
+    },
+    "v2-responses.csv": {
+      "total": 60,
+      "passed": 60,
+      "status_counts": {
+        "canonical:200": 20,
+        "old_deploy:200": 20,
+        "new_deploy:200": 20
+      }
+    },
+    "after-delete-001.csv": {
+      "total": 60,
+      "passed": 40,
+      "status_counts": {
+        "canonical:200": 20,
+        "old_deploy:200": 20,
+        "new_deploy:200": 20
+      },
+      "last_observation_seconds_after_t0": -23.361,
+      "historical_200_count": 20,
+      "last_historical_200_utc": "2026-12-01T04:34:12.242534+00:00"
+    },
+    "after-delete-002.csv": {
+      "total": 60,
+      "passed": 46,
+      "status_counts": {
+        "canonical:200": 20,
+        "old_deploy:404": 6,
+        "old_deploy:200": 14,
+        "new_deploy:200": 20
+      },
+      "last_observation_seconds_after_t0": 25.845,
+      "historical_200_count": 14,
+      "last_historical_200_utc": "2026-12-01T04:35:01.453065+00:00"
+    },
+    "after-delete-003.csv": {
+      "total": 60,
+      "passed": 46,
+      "status_counts": {
+        "canonical:200": 20,
+        "old_deploy:404": 6,
+        "old_deploy:200": 14,
+        "new_deploy:200": 20
+      },
+      "last_observation_seconds_after_t0": 49.178,
+      "historical_200_count": 14,
+      "last_historical_200_utc": "2026-12-01T04:35:24.775607+00:00"
+    },
+    "after-delete-004.csv": {
+      "total": 60,
+      "passed": 60,
+      "status_counts": {
+        "canonical:200": 20,
+        "old_deploy:404": 20,
+        "new_deploy:200": 20
+      },
+      "last_observation_seconds_after_t0": 80.469,
+      "historical_200_count": 0
+    },
+    "after-delete-005.csv": {
+      "total": 60,
+      "passed": 60,
+      "status_counts": {
+        "canonical:200": 20,
+        "old_deploy:404": 20,
+        "new_deploy:200": 20
+      },
+      "last_observation_seconds_after_t0": 134.568,
+      "historical_200_count": 0
+    }
+  }
+}

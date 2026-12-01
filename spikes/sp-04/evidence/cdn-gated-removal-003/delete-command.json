@@ -1,0 +1,11 @@
+{
+  "target": "codygallery-sp04-1201safe",
+  "old_id": "b282299b-c271-41fc-957c-711d96676a35",
+  "protected_current_id": "fd8635c6-fb8b-4b0c-bb2d-ff401c7029c7",
+  "started_at_utc": "2026-12-01T04:33:51.390186+00:00",
+  "completed_at_utc": "2026-12-01T04:33:54.643920+00:00",
+  "exit_code": 0,
+  "outcome": "completed_success",
+  "force_flag_used": false,
+  "other_deployment_touched": false
+}

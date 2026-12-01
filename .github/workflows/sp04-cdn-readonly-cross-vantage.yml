@@ -1,0 +1,36 @@
+name: SP04 격리 CDN 별도 네트워크 읽기 검증
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: 별도 GitHub Runner의 삭제 경로 HTTP 확인
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 지정된 합성 Pages 프로젝트의 공개 URL만 읽기 전용 검증
+        run: |
+          python spikes/sp-04/cdn_gate_probe.py \
+            --inventory spikes/sp-04/evidence/cdn-gated-removal-003/inventory-v2.json \
+            --phase old_deleted \
+            --repeats 5 \
+            --output sp04-independent-vantage/responses.csv
+      - name: HTTPS 상태·CF-Ray 원시 기록 보존
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sp04-independent-vantage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: sp04-independent-vantage/
+          if-no-files-found: ignore
+          retention-days: 7

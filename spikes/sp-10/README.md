@@ -16,6 +16,7 @@
 - [운영 감지 후보](ops_monitor.py): canonical 또는 같은 SP-10 프로젝트의 8자리 deployment host만 허용하고 HTTPS 200+정확 바이트를 정상으로 판정한다. 합성 사건 원장은 첫 알림, 중복 억제, delivery 실패 backoff/retry, resolve 후 재발을 다룬다. [ops-monitor-003](evidence/ops-monitor-003/summary.md)에서 외부 200/404와 합성 사건 **13/13 PASS**했다.
 - [서명 안전 원장 연동](signed_release_adapter.py): SP-09에서 매 요청 확인한 서명 이벤트의 URL SHA-256을 릴리스 HTML/카탈로그의 실제 주소와 대조하고, 일회용 DB의 실제 schema와 안전 sequence까지 확인해 503/200을 판정한다. [10-C 통합 검증](evidence/signed-rollback-local-003/summary.md)은 격리 PostgreSQL17 schema `2→3→2`, 서명 후퇴·변조·구 링크 거부와 안전 rollback **26/26 PASS**. 키·외부 신뢰 하한은 합성 임시값으로 운영용 기능이 아니다.
 - [10-D SQLite 알림 상태 지속 실험](durable_alert_journal.py): 기존 메모리 원장의 중복 발송 위험을 독립 검토해 원자적 선점·임대 만료·재시도·기한 지난 ACK 차단·감사 이력을 추가했다. [최종 서로 다른 Python 프로세스 11회 리허설](evidence/ops-monitor-durable-005/summary.md)은 **10/10 PASS**(이전 004는 9/9). 로컬 SQLite만 실증했으며 실제 Discord 발송·클라우드 전체 중단·외부 모니터 스케줄러는 별도다.
+- [10-D 외부 HTTPS 영속 감지](run_external_durable_probe.py): 기존 합성 Pages의 실제 200/정확 SHA와 없는 alias 404를 8개 독립 프로세스에서 읽기 전용 조회하며, 합성 digest 장애/복구·SQLite 중복 제어를 [12/12 실증](evidence/ops-external-durable-002/summary.md)했다. `delivery_succeeded`는 모의 ACK이며 실제 Discord 발송·클라우드 전체 OFF는 별도다.
 
 ## 운영 전 미충족
 

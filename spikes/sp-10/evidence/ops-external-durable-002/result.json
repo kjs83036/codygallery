@@ -1,0 +1,286 @@
+{
+  "started_at_utc": "2026-12-01T04:30:43.537570+00:00",
+  "completed_at_utc": "2026-12-01T04:30:47.105789+00:00",
+  "scope": "SP-10 합성 Pages HTTPS 읽기 및 재시작 가능한 SQLite 모의 경보",
+  "canonical_url": "https://codygallery-sp10-20261130a.pages.dev/",
+  "missing_alias_url": "https://deadbeef.codygallery-sp10-20261130a.pages.dev/",
+  "expected_sha256": "1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd",
+  "synthetic_fault": "canonical 응답은 유지하고 기대 SHA-256만 의도적으로 불일치시킴",
+  "separate_processes": 8,
+  "https_probes": 11,
+  "canonical_sample_spacing_ms": 234.216,
+  "journal_entries": 16,
+  "checks": [
+    {
+      "case": "canonical_real_https_healthy",
+      "pass": true
+    },
+    {
+      "case": "periodic_two_real_checks",
+      "pass": true
+    },
+    {
+      "case": "injected_digest_incident",
+      "pass": true
+    },
+    {
+      "case": "same_process_duplicate_suppressed",
+      "pass": true
+    },
+    {
+      "case": "restart_duplicate_suppressed",
+      "pass": true
+    },
+    {
+      "case": "healthy_recovery_resolved",
+      "pass": true
+    },
+    {
+      "case": "reopened_new_incident",
+      "pass": true
+    },
+    {
+      "case": "second_recovery",
+      "pass": true
+    },
+    {
+      "case": "unknown_alias_real_http_404",
+      "pass": true
+    },
+    {
+      "case": "alias_repeated_and_restarted_deduplicated",
+      "pass": true
+    },
+    {
+      "case": "sqlite_incident_journal",
+      "pass": true
+    },
+    {
+      "case": "distinct_processes",
+      "pass": true
+    }
+  ],
+  "runs": {
+    "healthy_baseline": {
+      "pid": 10084,
+      "samples": [
+        {
+          "at_utc": "2026-12-01T04:30:43+00:00",
+          "checked_at_utc": "2026-12-01T04:30:43.691513+00:00",
+          "duration_ms": 130.911,
+          "probe": {
+            "url": "https://codygallery-sp10-20261130a.pages.dev/",
+            "healthy": true,
+            "status": 200,
+            "sha256": "1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd",
+            "reason": "ok"
+          },
+          "transition": "healthy",
+          "notify": false,
+          "reason": "healthy",
+          "sink": "none"
+        },
+        {
+          "at_utc": "2026-12-01T04:30:44+00:00",
+          "checked_at_utc": "2026-12-01T04:30:43.925729+00:00",
+          "duration_ms": 92.662,
+          "probe": {
+            "url": "https://codygallery-sp10-20261130a.pages.dev/",
+            "healthy": true,
+            "status": 200,
+            "sha256": "1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd",
+            "reason": "ok"
+          },
+          "transition": "healthy",
+          "notify": false,
+          "reason": "healthy",
+          "sink": "none"
+        }
+      ]
+    },
+    "synthetic_digest_failure": {
+      "pid": 14840,
+      "samples": [
+        {
+          "at_utc": "2026-12-01T04:30:44+00:00",
+          "checked_at_utc": "2026-12-01T04:30:44.172248+00:00",
+          "duration_ms": 122.271,
+          "probe": {
+            "url": "https://codygallery-sp10-20261130a.pages.dev/",
+            "healthy": false,
+            "status": 200,
+            "sha256": "1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd",
+            "reason": "body_mismatch"
+          },
+          "transition": "incident",
+          "notify": true,
+          "reason": "new",
+          "sink": "sqlite_simulated_ack"
+        },
+        {
+          "at_utc": "2026-12-01T04:30:44+00:00",
+          "checked_at_utc": "2026-12-01T04:30:44.408416+00:00",
+          "duration_ms": 102.048,
+          "probe": {
+            "url": "https://codygallery-sp10-20261130a.pages.dev/",
+            "healthy": false,
+            "status": 200,
+            "sha256": "1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd",
+            "reason": "body_mismatch"
+          },
+          "transition": "still_down",
+          "notify": false,
+          "reason": "deduplicated",
+          "sink": "none"
+        }
+      ]
+    },
+    "failure_after_restart": {
+      "pid": 19652,
+      "samples": [
+        {
+          "at_utc": "2026-12-01T04:30:44+00:00",
+          "checked_at_utc": "2026-12-01T04:30:44.674556+00:00",
+          "duration_ms": 133.655,
+          "probe": {
+            "url": "https://codygallery-sp10-20261130a.pages.dev/",
+            "healthy": false,
+            "status": 200,
+            "sha256": "1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd",
+            "reason": "body_mismatch"
+          },
+          "transition": "still_down",
+          "notify": false,
+          "reason": "deduplicated",
+          "sink": "none"
+        }
+      ]
+    },
+    "digest_restored": {
+      "pid": 19760,
+      "samples": [
+        {
+          "at_utc": "2026-12-01T04:30:45+00:00",
+          "checked_at_utc": "2026-12-01T04:30:44.963423+00:00",
+          "duration_ms": 116.384,
+          "probe": {
+            "url": "https://codygallery-sp10-20261130a.pages.dev/",
+            "healthy": true,
+            "status": 200,
+            "sha256": "1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd",
+            "reason": "ok"
+          },
+          "transition": "recovered",
+          "notify": false,
+          "reason": "healthy",
+          "sink": "none"
+        }
+      ]
+    },
+    "failure_reopened": {
+      "pid": 20304,
+      "samples": [
+        {
+          "at_utc": "2026-12-01T04:30:45+00:00",
+          "checked_at_utc": "2026-12-01T04:30:45.242603+00:00",
+          "duration_ms": 133.319,
+          "probe": {
+            "url": "https://codygallery-sp10-20261130a.pages.dev/",
+            "healthy": false,
+            "status": 200,
+            "sha256": "1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd",
+            "reason": "body_mismatch"
+          },
+          "transition": "incident",
+          "notify": true,
+          "reason": "reopened",
+          "sink": "sqlite_simulated_ack"
+        }
+      ]
+    },
+    "recovered_again": {
+      "pid": 13428,
+      "samples": [
+        {
+          "at_utc": "2026-12-01T04:30:45+00:00",
+          "checked_at_utc": "2026-12-01T04:30:45.531017+00:00",
+          "duration_ms": 96.877,
+          "probe": {
+            "url": "https://codygallery-sp10-20261130a.pages.dev/",
+            "healthy": true,
+            "status": 200,
+            "sha256": "1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd",
+            "reason": "ok"
+          },
+          "transition": "recovered",
+          "notify": false,
+          "reason": "healthy",
+          "sink": "none"
+        }
+      ]
+    },
+    "unavailable_alias": {
+      "pid": 9384,
+      "samples": [
+        {
+          "at_utc": "2026-12-01T04:30:46+00:00",
+          "checked_at_utc": "2026-12-01T04:30:45.793199+00:00",
+          "duration_ms": 616.693,
+          "probe": {
+            "url": "https://deadbeef.codygallery-sp10-20261130a.pages.dev/",
+            "healthy": false,
+            "status": 404,
+            "sha256": "743cf66d7ab1f60b8bf874ba784681ddd647f01d10781c902391d053e9b4ec7b",
+            "reason": "http_status"
+          },
+          "transition": "incident",
+          "notify": true,
+          "reason": "new",
+          "sink": "sqlite_simulated_ack"
+        },
+        {
+          "at_utc": "2026-12-01T04:30:46+00:00",
+          "checked_at_utc": "2026-12-01T04:30:46.524536+00:00",
+          "duration_ms": 198.202,
+          "probe": {
+            "url": "https://deadbeef.codygallery-sp10-20261130a.pages.dev/",
+            "healthy": false,
+            "status": 404,
+            "sha256": "753e831791f257a8e43111c8e7f43b6f0364cbca4169674e3f131197968262ec",
+            "reason": "http_status"
+          },
+          "transition": "still_down",
+          "notify": false,
+          "reason": "deduplicated",
+          "sink": "none"
+        }
+      ]
+    },
+    "alias_after_restart": {
+      "pid": 2536,
+      "samples": [
+        {
+          "at_utc": "2026-12-01T04:30:47+00:00",
+          "checked_at_utc": "2026-12-01T04:30:46.879174+00:00",
+          "duration_ms": 202.415,
+          "probe": {
+            "url": "https://deadbeef.codygallery-sp10-20261130a.pages.dev/",
+            "healthy": false,
+            "status": 404,
+            "sha256": "b8110392a9eb3b5b57da84bec14a5cde6b3dd9a8458881db78b14ca1be4d38a5",
+            "reason": "http_status"
+          },
+          "transition": "still_down",
+          "notify": false,
+          "reason": "deduplicated",
+          "sink": "none"
+        }
+      ]
+    }
+  },
+  "actual_discord_delivery": "NOT_RUN",
+  "actual_cloud_app_off": "NOT_RUN",
+  "continuous_external_scheduler": "NOT_RUN",
+  "off_host_journal": "NOT_RUN",
+  "status": "PASS"
+}
