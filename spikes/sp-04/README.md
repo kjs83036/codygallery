@@ -4,6 +4,7 @@
 - **IN_PROGRESS:** `local-block-001`은 SP-03 합성 발행기 위에 **별도의 안전 기록**을 올려 로컬 게이트의 점검 전환을 검증한다. [remote-history-002](evidence/remote-history-002/summary.md)에서 기존 Cloudflare Pages 과거 고유 URL의 잔존을 실측했고, [cdn-live-001](evidence/cdn-live-001/summary.md)에서 **별도 Cloudflare Pages 격리 프로젝트 V1/V2 배포·과거 고유 배포와 preview 삭제 및 새 Edge 브라우저 검증**을 실행했다. CDN hit/miss·타 PoP·실서비스 전체 경로·운영 인증·알림은 **NOT_RUN**이다.
 - [추가 격리 삭제·전파 계측](evidence/cdn-gated-removal-003/summary.md): 신규 소유 Pages 프로젝트에서 V1→V2 원격 바이트 **60/60**, 사전 신원·Preview 0건 확인 후 V1만 일반 삭제. 즉시 잔존 후 최종 404 **60/60 두 번 PASS**, 하지만 최초 전 경로 안전 확인까지 **80.469초**로 제안된 max 60초 게이트 **FAIL**. 기존 증거용 Pages 배포는 보존했고 과거 `aliases:null` 삭제 차단은 유지한다.
 - [별도 GitHub Runner 원시 실패 분석](evidence/cdn-other-vantage-001/summary.md): MSP 노드에서 과거 URL 20/20 404, 최신 HTTP 200 본문 40건은 Windows 업로드 CRLF와 정확 SHA 일치했지만 Ubuntu checkout LF 기대값으로 `20/60 FAIL`을 기록했다. 원시 실패는 보존하고 GitHub workflow의 기대 바이트만 명시적으로 보정했다.
+- [수정 후 별도 GitHub Runner 실측](evidence/cdn-other-vantage-002/summary.md): GitHub #46578814402에서 CF-Ray SEA 60/60, 과거 고유 URL 20/20 404 및 최신 V2 40/40 정확 바이트 **60/60 PASS**. 이 실측은 max 60초 삭제 기준 FAIL이나 보존된 SP-10 증거용 별칭 미확정 경계를 바꾸지 않는다.
 - 긴급 차단 목록에 있는 URL이 현재 catalog에 있거나 안전 기록이 없거나 손상되면 신규 로컬 HTTP 조회에 `503 maintenance`를 반환한다. 발행기가 중단돼도 점검 상태를 유지하고 안전한 신규 스냅샷 후 정상화한다.
 
 ## 로컬 실행
