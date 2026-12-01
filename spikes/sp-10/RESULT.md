@@ -144,3 +144,8 @@
 
 - [실측 예약 실행 및 안전 증거](evidence/ops-host-scheduled-006/summary.md): 현재 사용자의 Windows 작업 스케줄러 `Codygallery-SP10-ReadOnly-Monitor`를 실제 등록했다. CLI 2회·작업 수동 시작 1회 후 **17:20:20 KST 실제 예약 자동 발화 1회**를 확인했다(`LastTaskResult=0`, 누락 0). 네 번 모두 외부 Pages HTTPS 200·정확 SHA, 로컬 SQLite 원장 이력 `1→2→3→4` 지속 **PASS**. 관련 알림/외부 원장 회귀 **18 PASS**.
 - 읽기 전용 모니터는 클라우드 앱과 별도 Windows 호스트이지만 해당 PC의 전원과 사용자 세션에 의존한다. 실제 장애가 없어 Discord 메시지 전송과 재시도는 실행하지 않았다. `delivery_succeeded`를 허위 기록하지 않는 로직만 검증했다. GitHub Actions 최신 100개에 `schedule` 이벤트 **0**(수동 실행 3개), 외부 독립 SQLite·실제 Discord 테스트 채널·격리 클라우드 앱 전체 OFF·제품 E2E는 **NOT_RUN/NOT_OBSERVED**. 전체 SP-10 **IN_PROGRESS**, D-009 관리자 예외 정책 및 과거 제거 FAIL 유지.
+
+## discord-live-002 — 등록된 웹훅으로 실제 Discord 가상 장애·복구 2회 전송 (2026-12-01)
+
+- [실제 원격 테스트](evidence/discord-live-002/summary.md): 사용자가 등록한 GitHub Actions Secret `DISCORD_WEBHOOK_URL`을 `main`의 `workflow_dispatch` 전용 읽기 권한 워크플로에 연결했다. [#46643121873](https://github.com/kjs83036/codygallery/actions/runs/46643121873), `main 0fdba99e`, `completed/success`. 다운로드한 원격 아티팩트에서 가상 장애 **HTTP 200+메시지 ID ACK**, 가상 복구 **HTTP 200+메시지 ID ACK**, 두 사건의 SQLite 재연결 중복 억제 **PASS** 확인. 해당 채널에 대한 비밀 URL/ID를 로그·아티팩트에 노출하지 않는다. 로컬 SP-10 **221 PASS**, PR #36 필수 CI 두 작업 성공.
+- 실제 서버 장애 유발·클라우드 전체 OFF·예약 모니터의 자동 Discord 통지·서로 다른 GitHub run 사이의 영속 원장·채널 UI 육안 확인은 **NOT_RUN**. 강제 Discord 429/5xx는 기존 모의 transport 회귀만 통과했으며 실제 외부 rate limit을 유발하지 않았다. **10-D 부분 PASS / SP-10 전체 IN_PROGRESS**. D-002의 절대 무과금 조건에 따라 R2 유료 구독 활성화는 금지한다. D-009 관리자 Pages Write 위험 수용과 과거 우회 FAIL 기록을 유지한다.
