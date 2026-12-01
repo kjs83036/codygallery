@@ -8,6 +8,8 @@
 - 공개 HTML/카탈로그/이미지/sitemap 모두 **매 요청** 같은 Durable Object에 안전 상태를 조회한다. 저장소 조회 실패·미등록 상태는 503(`no-store`), 알 수 없는 경로 404다. Worker 버전·미리보기 고유 URL은 [Wrangler 설정](wrangler.jsonc)의 `preview_urls:false`로 신규 생성하지 않도록 했다. 이를 과거 Pages URL의 폐기 증거로 해석하지 않는다.
 - `POST /__control`은 Wrangler secret으로 설정한 임시 합성 Bearer 키가 있어야 가능하다. 키는 실험 실행 프로세스에서만 생성·사용하며 결과 파일에 값·해시를 기록하지 않는다. 실험 후 토큰은 기록하지 않았으므로 다시 제어하려면 **안전하게 토큰을 교체**해야 한다. 실제 운영용 인증·권한 분리·서명 원장/영구 floor는 구현하지 않았다.
 - 기존 공용 static CDN 경로에 민감한 내용을 포함하면 오래된 Pages 고유 주소를 통한 재노출을 막을 수 없다. 제품 후보 구조는 **변하지 않는 안전한 정적 shell + 서비스 제어 Worker를 통한 동적 작품/이미지 API**이고, 민감한 원본을 직접 공개 객체·과거 HTML/JSON에 포함하지 않아야 한다. 이 구조는 아직 **PROPOSED**다.
+- [정적 안전 shell](../safe-shell/README.md)을 **같은 Worker origin**에서 제공하는 [Static Assets 바인딩](wrangler.jsonc)을 연결했다. 정적 `public/` 네 파일만 업로드하고 `tests/`와 README는 배포하지 않는다. `/api/catalog`과 `/api/images/card.svg`는 정적 자산 조회보다 Worker를 먼저 실행해 Durable Object 최신 세대 확인 뒤 응답한다. **Workers Cache 자체도 `enabled:false`**, API 200/404/503은 `no-store`로 유지한다. 새 Worker 버전 배포 전에 기존 과거 Pages 주소 보호로 확대해석하지 않는다.
+- [동적 합성 API 응답](src/api-content.mjs)은 V1에만 임시 카드·합성 이미지가 있고, V2에는 **빈 카탈로그와 삭제 이미지 404**를 반환한다. 링크는 `example.com` 합성 데이터이며 실제 작품·학생 정보는 API 소스/정적 shell에 저장하지 않는다. [API 계약 테스트](tests/api-content.test.mjs)와 [원격 매개 경로 검사기](verify_mediated.py)에서 오래된 이미지·카탈로그가 재노출되지 않는지를 검증한다. 실제 배포/클라우드 검증은 별도 증거로 기록한다.
 
 ## 실제 부분 검증
 
@@ -19,5 +21,7 @@
 ## 불변 한계
 
 Durable Object의 강한 일관성은 그 객체의 상태에 한정된다. 같은 Cloudflare 계정의 과거 데이터 복원/운영자 권한·구 코드 배포·직접 노출된 Pages 이전 버전과 정적 이미지 링크·Cloudflare 전체 장애·비밀값 분실에 대한 보장으로 확대할 수 없다. 특히 [SP-09 신뢰 하한 공동 롤백](../../sp-09/evidence/trust-domain-001/summary.md) 위험은 계속 남으며, 실제 독립 외부 불변 floor가 필요하다. 제안 60초 기준 충족 여부는 **이 신규 실험 경로에서만 부분 확인**했고, 기존 SP-04 원시 **80.469초 FAIL**과 P1 공개 보류는 유지한다.
+
+**무료 한도·장애 경계:** Workers Free 요청 100,000건/일, CPU 10ms/요청, SQLite DO 요청 100,000건/일·행 읽기 500만/일 등의 한도 내에서만 동작한다. 무료 할당 초과/DO 장애는 성공이 아니라 차단/오류여야 한다. `cache.enabled:false`로 Worker 전단 캐시를 끄더라도 과거 CDN 캐시를 소급 제거하지 못한다. 운영에서 별도 Pages Functions·Worker zone routes가 있다면 `fail-open`이 아닌 **fail-closed** 구성을 별도 검증해야 한다. [`run_worker_first`](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/), [Workers 캐시](https://developers.cloudflare.com/workers/cache/configuration/), [Workers 한도](https://developers.cloudflare.com/workers/platform/limits/).
 
 참고: [Cloudflare Durable Objects Free/SQLite 한도](https://developers.cloudflare.com/durable-objects/platform/pricing/), [강한 일관성](https://developers.cloudflare.com/durable-objects/), [Worker 버전 URL 비활성화](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/). 무료 한도를 초과하면 요청이 거부될 수 있어 운영 사용량·성능 측정이 추가로 필요하다.

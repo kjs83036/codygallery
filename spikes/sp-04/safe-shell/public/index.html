@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="robots" content="noindex, nofollow">
+  <title>코디갤러리 — 안전 카탈로그</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header class="topbar"><span class="brand">코디갤러리</span><span class="mode">안전 목록 실험</span></header>
+  <main>
+    <h1>작품 목록</h1>
+    <p id="catalog-status" class="status" role="status" aria-live="polite">목록을 확인하는 중입니다.</p>
+    <ul id="gallery" class="cards" aria-label="작품 목록" hidden></ul>
+  </main>
+</body>
+</html>

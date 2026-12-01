@@ -65,3 +65,9 @@ SP-03 통합 실험에서 DB 변경 → 긴급 차단 → 이전 공개 HTTP `50
 - 003의 **6/6 PASS**: 기존 v2 20/20, 차단 `503` **20/20**, v2 재개 **20/20**, stale 세대 요청·현 세대에서 v1 rollback 각각 **409 거부**, 재점검 v2 **20/20**. `t_verified-t0` **11.906초**는 한 테스트 호출자의 네 경로×5회 검사 완료 시점이다. 이어 읽기 전용 원격 `generation=5` 검사도 **20/20 PASS**. Node 정책·Python 로직 테스트 각각 5 PASS.
 - 신규 Worker는 기존 Pages와 다른 **실험용 공개 경로**다. 과거 정적 Pages 배포의 삭제 `t_verified-t0=80.469초`라는 **60초 기준 FAIL**을 재판정하지 않는다. 모든 PoP/브라우저/고유 버전 주소, Worker/DO 저장소 공동 rollback과 외부 신뢰 anchor, 실제 제품/이미지 저장소·운영 승인형 배포/Discord는 **NOT_RUN/BLOCKED**. SP-04 전체 **IN_PROGRESS**.
 - [독립 GitHub Ubuntu 원시 GET](gate-worker/evidence/github-remote-001/summary.md)에서 **DFW 20/20 PASS**·정확한 안전 V2 SHA·세대 `5`를 확인했다([#46585880302](https://github.com/kjs83036/codygallery/actions/runs/46585880302), `completed/success`). 로컬 게이트 실증 뒤 추가된 읽기 전용 관측이며, 60초 안의 전 세계 동시 차단을 입증하지는 않는다.
+
+## safe-shell-001 — 변하지 않는 정적 shell과 매 요청 매개 API (2026-12-01)
+
+- [정적 후보·경계 검증](safe-shell/README.md): 작품 URL·제목·이미지 바이트가 없는 정적 `index.html`/CSS/JS 네 파일만 Worker Static Assets로 분리하고, 같은 origin의 `/api/catalog`·`/api/images/card.svg`는 `run_worker_first`로 Durable Object 최신 안전 세대 검사를 통과해야 한다. Worker 전단 캐시는 `cache.enabled:false`, API의 200/404/503은 `no-store`다. 합성 V1에는 임시 카드 1개·이미지가 있지만 **안전 V2 카탈로그는 비었고 오래된 이미지 경로는 404**를 반환하는 계약으로 분리했다.
+- 안전 shell은 15초 주기와 focus/pageshow/visibility 복귀에서 `cache:no-store`로 다시 읽고, 503·네트워크/스키마/무결성 오류 시 이전 카드·이미지 DOM을 제거한다. 외부 링크 HTTPS `example.com` allowlist·`noopener noreferrer`, 이미지 동일 origin API 경로만 허용, XSS 텍스트·늦게 도착한 옛 응답 덮어쓰기 방지를 검증한다. [API 스키마](gate-worker/src/api-content.mjs)와 [정적 코드](safe-shell/public/index.html)는 제품 데이터가 아닌 합성 값만 사용한다.
+- **현재 단계:** 로컬 Node/pytest·Wrangler 빌드 검증은 별도 테스트 결과를 따른다. 신규 Worker 버전 배포·실제 브라우저/별도 PoP HTTP·구 Pages URL의 보호 **NOT_RUN**. 앞서 삭제 실패·전파 **80.469초/60초 FAIL**, 기존 SP-10 증거 배포 `aliases:null` BLOCKED, 실제 독립 외부 floor·제품 이미지 스토리지 미구현 모두 유지. SP-04 전체 `IN_PROGRESS`, P1 공개 보류.
