@@ -59,7 +59,7 @@ jobs:
       - name: 기존 보호 환경과 Discord Secret 존재만 검사
         env:
           CF_ACCOUNT: ${{ secrets.SP10_CLOUDFLARE_ACCOUNT_ID }}
-          CF_TOKEN: ${{ secrets.SP10_CLOUDFLARE_API_TOKEN }}
+          CF_TOKEN: ${{ secrets.SP10_CLOUDFLARE_WORKERS_API_TOKEN }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: |
           test -n "$CF_ACCOUNT"
@@ -69,12 +69,12 @@ jobs:
       - name: Cloudflare 토큰의 Workers Scripts 읽기 범위 사전 확인
         env:
           CF_ACCOUNT: ${{ secrets.SP10_CLOUDFLARE_ACCOUNT_ID }}
-          CF_TOKEN: ${{ secrets.SP10_CLOUDFLARE_API_TOKEN }}
+          CF_TOKEN: ${{ secrets.SP10_CLOUDFLARE_WORKERS_API_TOKEN }}
         run: python spikes/sp-10/verify_worker_token.py
       - name: 격리 Workers Free Cron 및 비공개 Discord Secret 설정
         uses: cloudflare/wrangler-action@v4
         with:
-          apiToken: ${{ secrets.SP10_CLOUDFLARE_API_TOKEN }}
+          apiToken: ${{ secrets.SP10_CLOUDFLARE_WORKERS_API_TOKEN }}
           accountId: ${{ secrets.SP10_CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: spikes/sp-10/cron-worker
           wranglerVersion: "4.170.0"

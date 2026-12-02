@@ -41,7 +41,8 @@ def test_deployment_is_manual_only_and_reuses_approved_secret_scope():
     assert "needs: preflight" in source
     assert "if: github.ref == 'refs/heads/main'" in source
     assert "name: sp10-pages-probe" in source
-    assert "SP10_CLOUDFLARE_API_TOKEN" in source
+    assert "SP10_CLOUDFLARE_WORKERS_API_TOKEN" in source
+    assert "SP10_CLOUDFLARE_API_TOKEN" not in source
     assert "SP10_CLOUDFLARE_ACCOUNT_ID" in source
     assert "secrets.DISCORD_WEBHOOK_URL" in source
     assert "cloudflare/wrangler-action@v4" in source
