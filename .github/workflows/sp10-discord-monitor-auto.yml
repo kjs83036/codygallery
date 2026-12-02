@@ -3,7 +3,7 @@ name: SP10 합성 Pages 예약 Discord 알림
 on:
   workflow_dispatch:
   schedule:
-    - cron: "13,43 * * * *"
+    - cron: "29,59 * * * *"
 
 permissions:
   contents: read

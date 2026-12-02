@@ -188,3 +188,8 @@
 
 - [실행·검증 기록](evidence/dev-host-boundary-20261202/summary.md): 사용자 확정 [D-011](../../docs/DECISIONS.md)에 따라 두 Windows 30분 상시 예약을 등록 해제하고 각각 **미등록 재조회 PASS**. 기존 설치 스크립트는 `-Remove` 전용으로 변경했다. 과거 자동 발화·정상 HTTPS/GitHub 실행 증거는 역사적 사실로 보존하되 **운영 후보에서 제외(SUPERSEDED)**한다.
 - [SP-10 필수 CI 계약](tests/test_development_host_boundary.py)은 개발 PC의 신규 PowerShell 예약 등록 경로를 차단하고 SP-09의 실행 후 정리되는 일회용 합성 작업만 예외로 둔다. GitHub `schedule` 실제 발화, 독립 오프호스트 영속 상태와 실제 제품 장애→Discord 자동 통보는 **NOT_OBSERVED/NOT_RUN**. SP-10 전체 **IN_PROGRESS** 및 비용 0·기존 사용자 결정 유지.
+
+## github-schedule-rearm-20261202 — GitHub 자체 예약식 재등록·원격 수동 교차 검증
+
+- [원격·설정 증거](evidence/github-schedule-rearm-20261202/summary.md): 기본 브랜치 `main`·공개 저장소·Actions `enabled`·두 워크플로 `active`임에도 GitHub REST `event=schedule` **0회** 확인. GitHub Runner 수동 [#46778499956](https://github.com/kjs83036/codygallery/actions/runs/46778499956), [#46778504524](https://github.com/kjs83036/codygallery/actions/runs/46778504524)는 모두 성공; Discord 감시의 실제 이전 캐시 복원·건강 판정·전송 0건 확인.
+- GitHub 공식 예약 재등록·피크 회피 시도로 읽기 전용 `27,57`, Discord `29,59`(UTC) **30분 간격 유지**. GitHub에서 자동 발화·실제 장애/복구 알림은 **별도 관측 전까지 NOT_OBSERVED/NOT_RUN**. 개발 PC 예약·클라우드 배포·유료 계정 변경 없음.
