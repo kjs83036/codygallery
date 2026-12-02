@@ -203,3 +203,8 @@
 
 - [Cloudflare/GitHub 실제 읽기 결과](evidence/cloudflare-free-account-20261202/summary.md): 로그인 계정 Workers **무료 US$0 현재 요금제**, Worker 1개·기존 Cron **0/5**, Worker 일 100,000회/CPU 10ms·SQLite DO 무료 저장/요청 한도 확인. GitHub 기존 Discord secret·승인형 Cloudflare 환경 secret 존재 확인(비밀값 비조회). **계정 요금제/기존 Cron/Secret 전달 방식 미확정 차단은 해제**, 클라우드 런타임 권한·자동 예약/알림 실증은 별도.
 - [GitHub 배포 사전 게이트](../../.github/workflows/sp10-cron-free-deploy.yml): 수동 요청 + 성공한 보호 `main` CI + 기존 `sp10-pages-probe` 환경 리뷰 승인 뒤에만 격리 Cron Worker를 배포하고 Runner 내부에서 Discord Secret 주입. 원격 배포 전까지 CPU·실제 DO·예약 발화 **NOT_RUN**, SP-10 전체 `IN_PROGRESS`.
+
+## cron-free-preflight-20261202 — 실제 main CI 및 승인 대기·Pages 자동화 헤더 회귀
+
+- [원격 조회·독립 로컬 근거](evidence/cron-free-preflight-20261202/summary.md): `main 0117ea4` CI [#46785909198](https://github.com/kjs83036/codygallery/actions/runs/46785909198) 성공, Cron 승인형 [#46786094926](https://github.com/kjs83036/codygallery/actions/runs/46786094926) `preflight` 성공·`deploy` GitHub Environment **승인 대기**. 실제 Cloudflare 배포/예약 발화는 **NOT_RUN**.
+- 합성 Pages Python 기본 User-Agent에서 403, 명시적 User-Agent에서 200·정확한 SHA 일치를 확인해 후속 수정 브랜치에 고정 헤더와 회귀를 추가했다. Node **16/16 PASS**; 이 브랜치의 CI·원격 Cron 테스트는 **NOT_RUN**. 기존 10-D와 SP-10 전체는 `IN_PROGRESS`.

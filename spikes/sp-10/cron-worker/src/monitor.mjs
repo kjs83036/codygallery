@@ -3,6 +3,7 @@ export const CRON = "17,47 * * * *";
 export const CANONICAL_URL = "https://codygallery-sp10-20261130a.pages.dev/";
 export const PINNED_SHA256 = "1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd";
 export const MAX_BYTES = 32768;
+export const PROBE_USER_AGENT = "CodyGallery-SP10-Health/1.0";
 
 export function validateWebhook(url) {
   if (typeof url !== "string") throw Error("webhook_missing");
@@ -47,7 +48,7 @@ export async function probeOnce(fetcher = fetch, digest = crypto.subtle.digest.b
     const response = await fetcher(CANONICAL_URL, {
       method: "GET", redirect: "manual", cache: "no-store",
       signal: AbortSignal.timeout(10000),
-      headers: {"Accept": "text/html", "Cache-Control": "no-store"},
+      headers: {"Accept": "text/html", "Cache-Control": "no-store", "User-Agent": PROBE_USER_AGENT},
     });
     if (response.status !== 200) return {healthy: false, reason: "http_not_200"};
     const body = await boundedBody(response);

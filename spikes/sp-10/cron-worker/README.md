@@ -8,7 +8,7 @@
 
 ## 격리·미디어 및 상태 설계
 
-- 현재 SP-10 전용 **합성 Pages canonical** `https://codygallery-sp10-20261130a.pages.dev/`만 HTTPS GET. 다른 URL/학생 사이트·실제 운영 계정/DB를 탐색하지 않는다. 두 번의 읽기 전용 검사 간격 2초; 캐시 우회·리다이렉트 차단·10초 timeout·최대 32KiB 바이트·고정 SHA-256으로 판정.
+- 현재 SP-10 전용 **합성 Pages canonical** `https://codygallery-sp10-20261130a.pages.dev/`만 HTTPS GET. 다른 URL/학생 사이트·실제 운영 계정/DB를 탐색하지 않는다. 두 번의 읽기 전용 검사 간격 2초; 명시적 `User-Agent`·캐시 우회·리다이렉트 차단·10초 timeout·최대 32KiB 바이트·고정 SHA-256으로 판정. `pages.dev`의 기본 Python 자동화 User-Agent 403 관찰은 [사전 게이트 검증](../evidence/cron-free-preflight-20261202/summary.md)에 기록했다.
 - Cron `17,47 * * * *`(UTC) — 한 시간에 두 번, 하루 최대 48번. 2회 결과가 불일치하면 미확정으로 처리하고 Discord 알림을 보내지 않는다.
 - 같은 Durable Object의 **SQLite 저장소**에 정상/장애 상태와 알림 선점 기록을 지속. 최초 정상·동일 상태·오래된 이벤트는 무발송, 두 번 연속 이상 응답·복구만 상태 전환으로 통지. Discord URL은 공식 `discord.com` webhook 경로·HTTPS만 수락, `wait=true` 메시지 ID ACK만 확인.
 - ACK 후 최종 상태 기록 이전에 실패하면 중복 가능성이 있으므로 **불확정 발송은 `pending`에 남기고 자동 재발송하지 않는다**. 운영자가 채널 전송 여부를 확인한 뒤 안전 해소 절차를 정의해야 한다. ACK 실패/429/네트워크 장애 후 자동 회복은 **미완료**, 실제 운영 감시로 채택할 수 없다.

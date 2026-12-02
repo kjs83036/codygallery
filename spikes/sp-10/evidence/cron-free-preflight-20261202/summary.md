@@ -1,0 +1,8 @@
+# SP-10 무료 Cron 원격 사전 게이트·Pages 요청 헤더 확인 (2026-12-02 KST)
+
+- 기준 원격 `main` HEAD: `0117ea47b5b1484e7a0a92d21cc47c76b692ab9c`. [필수 CI #46785909198](https://github.com/kjs83036/codygallery/actions/runs/46785909198) `completed/success`, 필수 합성 테스트와 후보 생성 두 작업 모두 성공.
+- [무료 Cron 승인형 배포 #46786094926](https://github.com/kjs83036/codygallery/actions/runs/46786094926)는 같은 HEAD의 `workflow_dispatch`이며 `preflight`의 CI HEAD 확인·격리 Worker 구성 검사·Node 계약 테스트 **모두 성공**. `deploy`는 `sp10-pages-probe` GitHub Environment 사용자 승인 대기(`waiting`). **Cloudflare 배포·실제 Cron/DO/Discord 자동 전달은 NOT_RUN**. 현재 `main`이 바뀌면 승인 직후 검사가 기존 HEAD와 달라져 중단되므로 대기 중 `main` 병합을 보류한다.
+- 별도 Windows 합성 Pages GET에서 기본 Python `urllib` User-Agent는 **HTTP 403**, `CodyGallery-SP10/1.0`은 **HTTP 200**, 본문 235바이트의 SHA-256 `1419c0d79c0c51ce6ca50897145bb6baaff05a827e84916ffa805d42e67205dd`로 고정값과 일치. 기본 curl GET도 HTTP 200. 원인은 Cloudflare가 `pages.dev`에 적용하는 Browser Integrity Check에서 기본 Python 자동화 User-Agent를 차단하는 [공식 알려진 문제](https://developers.cloudflare.com/pages/platform/known-issues/)와 일치. 이는 실제 Workers Cron에서 403이 관측됐다는 의미는 아니다.
+- 별도 `fix/sp10-pages-probe-user-agent-20261202` 브랜치에서 `probeOnce`가 명시적 `CodyGallery-SP10-Health/1.0` 헤더를 보내도록 수정, 헤더 누락 시 403 모형을 거부하는 회귀 추가. Node **16/16 PASS**, `verify_free_cron_config.py` PASS, `git diff --check` PASS. 변경 브랜치 원격 CI·Cloudflare 실행은 **NOT_RUN**.
+- Windows `Codygallery-*` 예약 작업 조회 **0개**로 D-011 개발 PC 비운영 경계 유지. 로컬 `pytest`는 이 Python 환경에 설치되지 않아 **BLOCKED_ENV_DEPENDENCY**였으나, 변경 전 `main`의 GitHub 필수 CI는 성공했다.
+- SP-10 10-D는 **IN_PROGRESS**. 배포 승인 후 실제 Cloudflare Worker 권한·CPU·SQLite DO 지속·서버 예약 최소 2회·장애/복구 Discord ACK·pending 수동 복구를 분리 검증해야 한다. D-002 무료/카드 금지, D-009 관리자 위험 수용, D-011 개발 PC 배제는 변경하지 않는다.
