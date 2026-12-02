@@ -66,6 +66,11 @@ jobs:
           test -n "$CF_TOKEN"
           test -n "$DISCORD_WEBHOOK_URL"
           python spikes/sp-10/verify_free_cron_config.py
+      - name: Cloudflare 토큰의 Workers Scripts 읽기 범위 사전 확인
+        env:
+          CF_ACCOUNT: ${{ secrets.SP10_CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.SP10_CLOUDFLARE_API_TOKEN }}
+        run: python spikes/sp-10/verify_worker_token.py
       - name: 격리 Workers Free Cron 및 비공개 Discord Secret 설정
         uses: cloudflare/wrangler-action@v4
         with:
@@ -76,6 +81,6 @@ jobs:
           command: deploy --config wrangler.jsonc
           secrets: |
             DISCORD_WEBHOOK_URL
-          quiet: true
+          quiet: false
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

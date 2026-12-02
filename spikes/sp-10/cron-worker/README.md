@@ -8,7 +8,7 @@
 
 ## 격리·미디어 및 상태 설계
 
-- 현재 SP-10 전용 **합성 Pages canonical** `https://codygallery-sp10-20261130a.pages.dev/`만 HTTPS GET. 다른 URL/학생 사이트·실제 운영 계정/DB를 탐색하지 않는다. 두 번의 읽기 전용 검사 간격 2초; 캐시 우회·리다이렉트 차단·10초 timeout·최대 32KiB 바이트·고정 SHA-256으로 판정.
+- 현재 SP-10 전용 **합성 Pages canonical** `https://codygallery-sp10-20261130a.pages.dev/`만 HTTPS GET. 다른 URL/학생 사이트·실제 운영 계정/DB를 탐색하지 않는다. 두 번의 읽기 전용 검사 간격 2초; 명시적 `User-Agent`·캐시 우회·리다이렉트 차단·10초 timeout·최대 32KiB 바이트·고정 SHA-256으로 판정. `pages.dev`의 기본 Python 자동화 User-Agent 403 관찰은 [사전 게이트 검증](../evidence/cron-free-preflight-20261202/summary.md)에 기록했다.
 - Cron `17,47 * * * *`(UTC) — 한 시간에 두 번, 하루 최대 48번. 2회 결과가 불일치하면 미확정으로 처리하고 Discord 알림을 보내지 않는다.
 - 같은 Durable Object의 **SQLite 저장소**에 정상/장애 상태와 알림 선점 기록을 지속. 최초 정상·동일 상태·오래된 이벤트는 무발송, 두 번 연속 이상 응답·복구만 상태 전환으로 통지. Discord URL은 공식 `discord.com` webhook 경로·HTTPS만 수락, `wait=true` 메시지 ID ACK만 확인.
 - ACK 후 최종 상태 기록 이전에 실패하면 중복 가능성이 있으므로 **불확정 발송은 `pending`에 남기고 자동 재발송하지 않는다**. 운영자가 채널 전송 여부를 확인한 뒤 안전 해소 절차를 정의해야 한다. ACK 실패/429/네트워크 장애 후 자동 회복은 **미완료**, 실제 운영 감시로 채택할 수 없다.
@@ -18,7 +18,7 @@
 
 Cloudflare 공식 [Workers Free 제한](https://developers.cloudflare.com/workers/platform/limits/)은 계정당 Cron 5개, 작업 호출 10ms CPU, 하루 100,000 Worker 요청이다. [SQLite DO Free](https://developers.cloudflare.com/durable-objects/platform/pricing/)도 무료 사용량 한도가 있다. **2026-12-02 실제 계정 UI에서 Workers Free 월 US$0/현재 요금제, 기존 Worker 1개·Cron 0/5 확인**([읽기 전용 계정 검증](../evidence/cloudflare-free-account-20261202/summary.md)). 최대 일 48회 예약, 합성 GET 최대 96회이며 실제 사용량·CPU/DO 한도는 별도 검증해야 한다. **Workers Paid 전환·카드·구독·초과 청구를 수반하는 작업은 절대 실행하지 않는다.**
 
-실배포 전 확인 중 (1) 현재 계정 Workers **Free**, (2) Cron **0/5**, (3) 별도 Worker ID `cg-sp10-synthetic-cron-probe`는 [검증](../verify_free_cron_config.py) 완료. (4) GitHub 저장소 `DISCORD_WEBHOOK_URL`과 기존 승인 환경 `sp10-pages-probe`의 Cloudflare 토큰은 **이름 존재 확인**; 값 조회·복사는 하지 않는다. [수동 승인형 배포 워크플로](../../../.github/workflows/sp10-cron-free-deploy.yml)는 보호된 `main`의 필수 CI를 검증한 뒤 기존 환경 리뷰 승인에만 쓰기를 허용한다. (5) 실제 Cloudflare API 토큰의 Worker 쓰기 권한, 본문·CPU·원격 DO 지속·ACK 유실·수동 재개·정상/장애/복구 실증은 미완료. **비밀값 원문을 추출하거나 로컬 파일/공개 Git에 복제하지 않는다.** 배포 실행/승인 이전에는 `NOT_RUN`.
+실배포 전 확인 중 (1) 현재 계정 Workers **Free**, (2) Cron **0/5**, (3) 별도 Worker ID `cg-sp10-synthetic-cron-probe`는 [검증](../verify_free_cron_config.py) 완료. (4) GitHub 저장소 `DISCORD_WEBHOOK_URL`과 기존 승인 환경 `sp10-pages-probe`의 Cloudflare 토큰은 **이름 존재 확인**; 값 조회·복사는 하지 않는다. [수동 승인형 배포 워크플로](../../../.github/workflows/sp10-cron-free-deploy.yml)는 보호된 `main`의 필수 CI를 검증한 뒤 기존 환경 리뷰 승인에만 쓰기를 허용한다. 최초 [승인형 실행 #46786094926](../evidence/cron-free-deploy-fail-20261202/summary.md)은 사전 검사와 사용자 승인 후 Wrangler 단계 **FAIL**, 대상 Worker 원격 미존재 확인. 권한 범주 점검 및 오류 관측 게이트를 보강했다. (5) 실제 Cloudflare API 토큰의 Worker 쓰기 권한, CPU·원격 DO 지속·ACK 유실·수동 재개·정상/장애/복구 실증은 미완료. **비밀값 원문을 추출하거나 로컬 파일/공개 Git에 복제하지 않는다.** 실제 운영 검증은 `NOT_RUN`.
 
 ## 실행·검증 증거
 

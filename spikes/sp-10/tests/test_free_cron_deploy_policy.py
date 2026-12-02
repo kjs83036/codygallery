@@ -48,6 +48,8 @@ def test_deployment_is_manual_only_and_reuses_approved_secret_scope():
     assert "workingDirectory: spikes/sp-10/cron-worker" in source
     assert "verify_pages_ci.py check-run" in source
     assert "verify_pages_ci.py current-main" in source
+    assert "python spikes/sp-10/verify_worker_token.py" in source
+    assert "quiet: false" in source
     assert 'wranglerVersion: "4.170.0"' in source
     assert "command: deploy --config wrangler.jsonc" in source
     assert "persist-credentials: false" in source

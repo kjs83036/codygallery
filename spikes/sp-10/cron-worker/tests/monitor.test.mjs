@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {dirname, resolve} from "node:path";
 import {
-  CANONICAL_URL, CRON, PINNED_SHA256, MAX_BYTES,
+  CANONICAL_URL, CRON, PINNED_SHA256, MAX_BYTES, PROBE_USER_AGENT,
   validateWebhook, probeOnce, probeTwice, deliverDiscord, recordObservation,
 } from "../src/monitor.mjs";
 
@@ -34,9 +34,17 @@ test("정상 응답은 본문 SHA까지 일치해야 한다", async () => {
     assert.equal(url, CANONICAL_URL);
     assert.equal(options.redirect, "manual");
     assert.equal(options.cache, "no-store");
+    assert.equal(options.headers["User-Agent"], PROBE_USER_AGENT);
     assert.ok(options.signal instanceof AbortSignal);
     return healthy();
   });
+  assert.deepEqual(result, {healthy: true, reason: "pinned_body"});
+});
+
+test("Pages가 기본 자동화 User-Agent를 거부해도 명시 헤더로 정상 판정한다", async () => {
+  const result = await probeOnce(async (_url, options) =>
+    options.headers["User-Agent"] === PROBE_USER_AGENT
+      ? healthy() : new Response("blocked", {status: 403}));
   assert.deepEqual(result, {healthy: true, reason: "pinned_body"});
 });
 
