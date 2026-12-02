@@ -193,3 +193,8 @@
 
 - [원격·설정 증거](evidence/github-schedule-rearm-20261202/summary.md): 기본 브랜치 `main`·공개 저장소·Actions `enabled`·두 워크플로 `active`임에도 GitHub REST `event=schedule` **0회** 확인. GitHub Runner 수동 [#46778499956](https://github.com/kjs83036/codygallery/actions/runs/46778499956), [#46778504524](https://github.com/kjs83036/codygallery/actions/runs/46778504524)는 모두 성공; Discord 감시의 실제 이전 캐시 복원·건강 판정·전송 0건 확인.
 - GitHub 공식 예약 재등록·피크 회피 시도로 읽기 전용 `27,57`, Discord `29,59`(UTC) **30분 간격 유지**. GitHub에서 자동 발화·실제 장애/복구 알림은 **별도 관측 전까지 NOT_OBSERVED/NOT_RUN**. 개발 PC 예약·클라우드 배포·유료 계정 변경 없음.
+
+## cron-free-local-20261202 — Cloudflare Free 격리 Cron 후보·비용 게이트 (2026-12-02)
+
+- [실행·설계 증거](evidence/cron-free-local-20261202/summary.md): [D-012](../../docs/DECISIONS.md)의 별도 Cloudflare Workers Cron + SQLite DO 합성 감시 후보. 고정 Pages HTTPS 2회·정확 SHA, 2초 간격, 비공개 원장·공식 Discord ACK 후 기록, ACK 미확정 시 중복 재발송 차단. Node 기본 테스트 **15 PASS**, Wrangler 4.170.0 `deploy --dry-run` SQLite DO 바인딩·번들 **PASS**, 로컬 `__scheduled` **200**·외부 `/` **404**. 외부 Cron/계정 자원·실제 Discord·실서비스는 미변경.
+- 실제 Workers Free 요금제/5개 Cron 공유 한도와 Cloudflare Secret 제공 경로를 확인하지 못했으므로 **원격 배포 BLOCKED_ACCOUNT_PLAN_AND_SECRET**. GitHub `schedule` 실제 발화 0회 `NOT_OBSERVED`, 제품 장애 자동 복구/발송·독립 영구 알림 원장 **NOT_RUN**. SP-10 **IN_PROGRESS**, D-002/D-011 유지.

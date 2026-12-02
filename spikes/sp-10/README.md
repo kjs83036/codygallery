@@ -3,6 +3,7 @@
 - 기준: [기술 검증 10-A~D](../../docs/TECHNICAL_VALIDATION.md), [P0 축소 실행계획](../../docs/P0_EXECUTION_PLAN.md), [SP-03 발행](../sp-03/RESULT.md), [SP-04 안전 차단](../sp-04/RESULT.md), [SP-09 복구](../sp-09/RESULT.md).
 - **IN_PROGRESS**: P0 합성 릴리스 게이트, 실제 GitHub Actions 후보 생성, 폐기 가능한 전용 Cloudflare Pages 프로젝트의 동일 안전 후보 production 배포·rollback까지 검증했다. 실제 제품/AWS 배포, 운영 Discord/Neon 데이터·키·비밀값, 실제 DB migration은 포함하지 않는다.
 - **현재 운영 경계 [D-011](../../docs/DECISIONS.md):** 개발 PC의 두 Windows 상시 예약은 2026-12-02 해제했으며 운영 후보에서 제외했다. [과거 등록 스크립트](register_host_monitor.ps1)와 [GitHub 호출 등록 스크립트](register_host_discord_dispatch.ps1)는 `-Remove`만 허용한다. GitHub 자체 `schedule`은 `NOT_OBSERVED`, 외부 지속 감시·실제 장애 알림은 미완료다. 일회용 합성 리허설은 개발 PC에서 계속 수행할 수 있다.
+- **[D-012 무료 서버 측 Cron 후보](cron-worker/README.md):** GitHub 예약 미발화의 독립 대안으로 Cloudflare Workers Free + SQLite DO 격리 코드를 작성했다. Node 15 PASS·Wrangler 빌드 dry-run·로컬 예약 시뮬레이션까지 검증; **계정 실제 Free 요금제·Secret/CPU/원격 지속성 확인 전 원격 배포 BLOCKED**.
 
 ## 실험 구현
 
