@@ -1,8 +1,8 @@
-# SP-10 10-D — Cloudflare Workers Free Cron 감시 후보 (미배포)
+# SP-10 10-D — Cloudflare Workers Free Cron 감시 후보 (격리 합성 배포·실발화 미검증)
 
 ## 목적·결정 경계
 
-현재 Windows **개발 PC는 운영 대상이 아님**([D-011](../../../docs/DECISIONS.md)). GitHub Actions의 `schedule` 발화는 2026-12-02 09:46 KST까지 **0건**이지만 수동 `workflow_dispatch`는 성공한다. GitHub 외부에서 안정적으로 실행할 수 있는 **무료 서버 측 대안 후보**를 분리해 검증한다. 아직 서비스 운영·Cloudflare 배포 승인이 아니다.
+현재 Windows **개발 PC는 운영 대상이 아님**([D-011](../../../docs/DECISIONS.md)). GitHub Actions의 `schedule` 발화는 2026-12-02 09:46 KST까지 **0건**이지만 수동 `workflow_dispatch`는 성공한다. GitHub 외부에서 안정적으로 실행할 수 있는 **무료 서버 측 대안 후보**를 분리해 검증한다. 2026-12-02 사용자 승인으로 **격리 합성 Worker 원격 배포만 완료**, 실제 자동 Cron 발화·DO 지속성·운영 감시 채택은 아직 아니다([원격 증거](../evidence/cron-free-remote-deploy-20261202/summary.md)).
 
 관련 결정: [D-012](../../../docs/DECISIONS.md) **PROPOSED**.
 
@@ -18,7 +18,7 @@
 
 Cloudflare 공식 [Workers Free 제한](https://developers.cloudflare.com/workers/platform/limits/)은 계정당 Cron 5개, 작업 호출 10ms CPU, 하루 100,000 Worker 요청이다. [SQLite DO Free](https://developers.cloudflare.com/durable-objects/platform/pricing/)도 무료 사용량 한도가 있다. **2026-12-02 실제 계정 UI에서 Workers Free 월 US$0/현재 요금제, 기존 Worker 1개·Cron 0/5 확인**([읽기 전용 계정 검증](../evidence/cloudflare-free-account-20261202/summary.md)). 최대 일 48회 예약, 합성 GET 최대 96회이며 실제 사용량·CPU/DO 한도는 별도 검증해야 한다. **Workers Paid 전환·카드·구독·초과 청구를 수반하는 작업은 절대 실행하지 않는다.**
 
-실배포 전 확인 중 (1) 현재 계정 Workers **Free**, (2) Cron **0/5**, (3) 별도 Worker ID `cg-sp10-synthetic-cron-probe`는 [검증](../verify_free_cron_config.py) 완료. (4) GitHub 저장소 `DISCORD_WEBHOOK_URL`과 기존 승인 환경 `sp10-pages-probe`의 Pages 쓰기 토큰 이름만 확인했으며 값 조회·복사는 하지 않는다. [수동 승인형 배포 워크플로](../../../.github/workflows/sp10-cron-free-deploy.yml)는 보호 `main`의 필수 CI와 기존 환경 리뷰를 유지한다. 최초 [배포 #46786094926](../evidence/cron-free-deploy-fail-20261202/summary.md)은 Wrangler 단계 FAIL·Worker 미존재, [권한 원인 확인](../evidence/cron-token-scope-20261202/summary.md)에서 Pages Write 전용 토큰은 Workers Scripts 권한이 없는 것으로 확인했다. 기존 Pages token은 보존하고 Cron 배포만 **새 전용 Environment Secret `SP10_CLOUDFLARE_WORKERS_API_TOKEN`**을 사용하도록 분리했다. 전용 토큰 사용자 생성·등록 `BLOCKED_USER_AUTHORIZATION`. (5) Workers 신규 생성 권한·CPU·원격 DO 지속·ACK 유실·수동 재개·정상/장애/복구 실증은 미완료. **비밀값 원문을 추출하거나 로컬 파일/공개 Git에 복제하지 않는다.** 실제 운영 검증은 `NOT_RUN`.
+최초 [배포 #46786094926](../evidence/cron-free-deploy-fail-20261202/summary.md)은 기존 **Pages Write 전용 토큰에 Workers 권한이 없어 FAIL**했고, [권한 원인](../evidence/cron-token-scope-20261202/summary.md)을 확인했다. 기존 Pages token을 보존하고 Cron 배포만 별도 보호 환경 Secret `SP10_CLOUDFLARE_WORKERS_API_TOKEN`으로 분리했다. **2026-12-02 [승인 배포 #46790679341](../evidence/cron-free-remote-deploy-20261202/summary.md) PASS**: 기존 Cloudflare Free 계정에 전용 `cg-sp10-synthetic-cron-probe` 1개·Cron `17,47 * * * *` 트리거 1개·SQLite DO 바인딩·비공개 Discord Secret을 생성하고 최종 Worker 버전 `0e29303a` 확인. 기존 Worker/Pages/Neon/AWS는 변경하지 않았다. **실제 예약 두 회 이상 발화·CPU/DO 영속성과 과금 한도·장애/복구 ACK·pending 수동 재개는 미검증**이며 운영 채택은 여전히 `PROPOSED`. **비밀값 원문을 추출하거나 로컬 파일/공개 Git에 복제하지 않는다.**
 
 ## 실행·검증 증거
 
