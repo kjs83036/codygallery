@@ -221,7 +221,7 @@ def test_restored_cache_preserves_incident_state_and_recovery_ack(tmp_path):
 def test_workflow_scope_schedule_secret_cache_and_no_deploy():
     source = WORKFLOW.read_text(encoding="utf-8")
     assert "  workflow_dispatch:" in source and "  schedule:" in source
-    assert "13,43 * * * *" in source
+    assert "29,59 * * * *" in source
     assert "permissions:\n  contents: read" in source
     assert "if: github.ref == 'refs/heads/main'" in source
     assert "cancel-in-progress: false" in source

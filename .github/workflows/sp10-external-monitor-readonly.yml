@@ -3,7 +3,7 @@ name: SP10 독립 Runner 외부 HTTPS 모니터 읽기 검증
 on:
   workflow_dispatch:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "27,57 * * * *"
 
 permissions:
   contents: read

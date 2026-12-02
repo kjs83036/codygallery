@@ -111,7 +111,7 @@ def test_changed_source_fixture_blocks_remote_network_before_execution(tmp_path)
 
 def test_workflow_manual_and_scheduled_main_readonly_with_unconditional_raw_artifact():
     source = WORKFLOW.read_text(encoding="utf-8")
-    assert "on:\n  workflow_dispatch:\n  schedule:\n    - cron: \"7,37 * * * *\"\n" in source
+    assert "on:\n  workflow_dispatch:\n  schedule:\n    - cron: \"27,57 * * * *\"\n" in source
     assert "    if: github.ref == 'refs/heads/main'" in source
     assert "runs-on: ubuntu-latest" in source
     assert "permissions:\n  contents: read" in source
