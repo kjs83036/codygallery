@@ -218,3 +218,8 @@
 
 - [Cloudflare 계정 토큰 UI 읽기 증거](evidence/cron-token-scope-20261202/summary.md): 최초 실패한 GitHub 배포에서 사용한 기존 토큰은 **Pages Write만 보유**하며 Workers Scripts 권한이 없다. 같은 시각 토큰 마지막 사용·Worker 미존재 확인. 기존 Pages CI Secret은 그대로 유지하고 Cron 워크플로에 전용 `SP10_CLOUDFLARE_WORKERS_API_TOKEN` 참조를 분리한다.
 - 실제 신규 Worker 생성에는 Cloudflare Workers 제품 Admin 범위가 필요하다는 [공식 역할 문서](https://developers.cloudflare.com/workers/authorization/workers/) 확인. 전용 토큰 생성·GitHub Environment Secret 등록은 **BLOCKED_USER_AUTHORIZATION**, 그 전 새 원격 배포 `NOT_RUN`. 추가 계정·과금·PC 예약은 필요 없다. SP-10 `IN_PROGRESS` 유지.
+
+## cron-free-remote-deploy-20261202 — 승인형 독립 무료 합성 Worker 실제 배포
+
+- [원격 GitHub·Cloudflare·읽기 전용 CLI·계정 UI 증거](evidence/cron-free-remote-deploy-20261202/summary.md): 사용자의 별도 Cloudflare Workers 토큰 등록·기존 GitHub Environment 재승인 후 [#46790679341](https://github.com/kjs83036/codygallery/actions/runs/46790679341)에서 CI 사전 검증·배포 **두 job PASS**, 보호 `main f2d6cd0`·[CI #46788931397](https://github.com/kjs83036/codygallery/actions/runs/46788931397) 결속. 원격 Worker `cg-sp10-synthetic-cron-probe` 버전 `0e29303a`, Cron `17,47 * * * *` **1개**, DO `ALERT_STATE` 바인딩 **1개**, Secret `DISCORD_WEBHOOK_URL` **이름만 확인**, 공개 URL 0. 합성 원본 HTTPS 2회 HTTP 200·235 bytes·고정 SHA 일치 **PASS_REMOTE_DEPLOY_ONLY**.
+- 관측 시점 Cloudflare Worker 호출 0·CPU 0ms·오류 0. **자동 예약 2회 이상 실발화 NOT_OBSERVED**, 실제 DO 저장/재발화·CPU 한도·Discord 장애/복구 ACK·pending 복구 **NOT_RUN**. 기존 GitHub `schedule` 미관측과 최초 Pages 전용 토큰 배포 실패는 이력으로 유지, 전체 SP-10 **IN_PROGRESS**.
