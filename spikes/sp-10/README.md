@@ -2,6 +2,7 @@
 
 - 기준: [기술 검증 10-A~D](../../docs/TECHNICAL_VALIDATION.md), [P0 축소 실행계획](../../docs/P0_EXECUTION_PLAN.md), [SP-03 발행](../sp-03/RESULT.md), [SP-04 안전 차단](../sp-04/RESULT.md), [SP-09 복구](../sp-09/RESULT.md).
 - **IN_PROGRESS**: P0 합성 릴리스 게이트, 실제 GitHub Actions 후보 생성, 폐기 가능한 전용 Cloudflare Pages 프로젝트의 동일 안전 후보 production 배포·rollback까지 검증했다. 실제 제품/AWS 배포, 운영 Discord/Neon 데이터·키·비밀값, 실제 DB migration은 포함하지 않는다.
+- **현재 운영 경계 [D-011](../../docs/DECISIONS.md):** 개발 PC의 두 Windows 상시 예약은 2026-12-02 해제했으며 운영 후보에서 제외했다. [과거 등록 스크립트](register_host_monitor.ps1)와 [GitHub 호출 등록 스크립트](register_host_discord_dispatch.ps1)는 `-Remove`만 허용한다. GitHub 자체 `schedule`은 `NOT_OBSERVED`, 외부 지속 감시·실제 장애 알림은 미완료다. 일회용 합성 리허설은 개발 PC에서 계속 수행할 수 있다.
 
 ## 실험 구현
 
@@ -20,13 +21,13 @@
 - [10-D 별도 GitHub Runner 읽기 전용 감지](run_external_runner_smoke.py): 고정 Pages 정상 URL/후보 SHA를 2개 별도 Python 프로세스에서 확인·감사 이력을 저장하고 실패를 artifact로 남기는 [수동·30분 예약 workflow](../../.github/workflows/sp10-external-monitor-readonly.yml)를 구성했다. 매시 7분·37분 예약은 GitHub 실행 지연·누락 가능성이 있으며 각 실행의 SQLite 원장은 별도로 생성된다.
 - [GitHub 별도 Ubuntu Runner 실제 실행](evidence/ops-github-runner-remote-001/summary.md): [#46585884442](https://github.com/kjs83036/codygallery/actions/runs/46585884442) `completed/success`, 독립 Python 프로세스 2개·실제 합성 Pages HTTPS 3/3 정확 SHA, 검증 **5/5 PASS**. 위 증거는 수동 1회 감지에 해당하며 예약 반복의 실제 실행·실제 Discord 발송과는 구분한다.
 - [10-D Discord 전송·ACK 계약](discord_alert.py): 공식 HTTPS webhook 호스트·경로 검증, `wait=true` 메시지 ID 승인, 리다이렉트/실패 거부, 비밀 노출 방지, SQLite 알림 원장에 실패·성공 및 429 `Retry-After`를 결속했다. [합성 계약 증거](evidence/discord-contract-001/summary.md)는 실제 전송 없이 48건 회귀를 확인했으며 현재 예약 Runner와 실전 연결은 별도다.
-- [10-D Windows 호스트 예약 감지](evidence/ops-host-scheduled-006/summary.md): [등록 스크립트](register_host_monitor.ps1)와 [실행기](run_host_monitor.py)로 PC에서 30분 간격 합성 Pages HTTPS/SHA 읽기 점검을 실행하고 저장소 외부 사용자 로컬 SQLite에 기록한다. 2026-12-01 17:20 KST 실제 자동 발화·정상 종료 `0`, 4회 실행 간 누적 4건 **PASS**. Discord 미발송은 ACK로 기록하지 않으며, GitHub `schedule` 이벤트는 여전히 관찰되지 않았다. PC 전원/계정/스케줄러가 독립 오프호스트 모니터를 대체하지 않는다.
+- [10-D 과거 Windows 호스트 예약 감지](evidence/ops-host-scheduled-006/summary.md): 2026-12-01 개발 PC에서 30분 간격 합성 Pages HTTPS/SHA 점검이 자동 발화해 **PASS**한 역사적 증거다. [과거 등록 스크립트](register_host_monitor.ps1)는 현재 제거 전용이며 작업은 [D-011 철거 기록](evidence/dev-host-boundary-20261202/summary.md)에 따라 삭제했다. [로컬 실행기](run_host_monitor.py)는 일회용 검증 코드일 뿐 상시 운영 감시가 아니다.
 - [10-D Discord 테스트 전용 실제 송신](../../.github/workflows/sp10-discord-webhook-smoke.yml): `workflow_dispatch` + 보호 `main`에서만 GitHub Actions Secret `DISCORD_WEBHOOK_URL`을 [실행기](run_discord_delivery_smoke.py)의 HTTPS 전송기에 주입한다. [실제 GitHub 실행 #46643121873](evidence/discord-live-002/summary.md)에서 가상 장애·복구 각 한 건을 Discord 공식 HTTPS로 전송하여 **HTTP 200+메시지 ID ACK 2/2 PASS**, 같은 실행의 SQLite 재연결 사건별 중복 억제 2/2 PASS. 공개 artifact는 비밀값/메시지 ID 없는 `result.json`만 보관한다. 채널 UI 확인, 서로 다른 GitHub run 간 SQLite 영속성, 실제 장애·복구 및 예약 모니터 자동 송신은 **별도 미검증**이다. 과금/구독이 필요한 Cloudflare R2는 사용하지 않는다.
 
 - **Discord 채널 사용자 확인(2026-12-01):** 실제 수동 테스트의 가상 장애·가상 복구 메시지 두 건을 사용자가 채널에서 직접 확인했다([수신 검증 기록](evidence/discord-live-002/summary.md)). API ACK와 사용자 관찰을 구분하며 자동 감지/발송 실증을 뜻하지 않는다.
 - [10-D GitHub 예약 자동 감시 후보](../../.github/workflows/sp10-discord-monitor-auto.yml): 기존 GitHub Secret만 Runner 내부에서 사용한다. [실행기](run_discord_auto_monitor.py)가 합성 Pages HTTPS를 연속 두 번 확인하고, 저장한 SQLite 상태를 GitHub Actions cache로 복구하여 사건별 중복·재시도·복구 메시지를 관리한다. 건강/장애 관측이 엇갈리면 전송하지 않는다. cache 손실·예약 실행 지연/누락·ACK와 캐시 저장 사이 중단 시 중복 가능성이 있으며 강한 영구 상태 또는 상시 감시를 보장하지 않는다. 실제 원격 실행 증거는 별도로 판정한다.
 - [10-D 자동 감시 원격 정상 경로](evidence/discord-auto-github-001/summary.md): GitHub 수동 실행 #46649310692·#46649396856에서 HTTPS 200/정상 **4/4**, 불필요한 Discord 송신 **0건**, 두 번째 실행의 이전 SQLite cache 복원 및 신규 cache 저장 로그 확인. 자동 예약 schedule 이벤트·실제 장애→알림은 아직 관찰/실증하지 않았다.
-- [10-D Windows 백업 예약 두 번째 자동 실행](evidence/host-dispatch-002/summary.md): 2026-12-02 00:35:35 KST 스케줄러 정상 종료·누락 0, GitHub #46680905294 성공 및 artifact의 이전 캐시 검증·합성 HTTPS 200/200 확인. 이 실행은 `workflow_dispatch`이며 GitHub 자체 `schedule` 발화와 구분한다.
+- [10-D 과거 Windows 백업 예약 실험](evidence/host-dispatch-002/summary.md): 2026-12-02 00:35:35 KST 개발 PC 스케줄러→GitHub #46680905294 성공은 **과거 실측**으로 보존한다. 해당 작업은 [D-011 철거](evidence/dev-host-boundary-20261202/summary.md)했고 운영 대안에서 제외했다. 이벤트는 `workflow_dispatch`이며 GitHub 자체 `schedule` 발화가 아니다.
 
 ## 운영 전 미충족
 

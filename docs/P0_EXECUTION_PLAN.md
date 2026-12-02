@@ -238,6 +238,8 @@ D-003에 따라 **01-F AWS EC2 상시 실행 후보 비교**를 새로 추가한
 
 CI 성공/실패 및 미실행 필수 검사 배포 차단, tested commit/build digest/deployed commit 일치, HTTPS·Django `check --deploy`·비밀 설정, 실제 smoke, 호환 불가 DB rollback 차단, 안전 상태 유지, 외부 장애 감지 및 알림 실패·중복, 공급자 자동 배포의 CI 우회 여부. 측정: CI/build/deploy/복구 시간, 알림 지연. 증거: run ID, digest, 배포·smoke·롤백 로그. 실패 시 자동 배포 제한, CI 뒤 명시적 배포, 점검 후 전진 수정. ADR: 배포·롤백. P0 합성 앱과 P1 실제 서비스 판정 분리.
 
+**[D-011](DECISIONS.md) 운영 경계:** 개발 PC는 운영 감시·알림·백업의 실행 주체가 아니다. 예약 미발화는 `NOT_OBSERVED`로 두고 서버 측 무료 감시의 실제 발화/알림·원장·한도를 검증한다. 개발 PC 상시 예약 우회책은 사용하지 않고, 로컬 실험은 일회용 실행 후 정리한다.
+
 ### SP-11 — 클릭·정렬·검색 (P2 전)
 
 목적/가설: 직접 링크 이동을 방해하지 않는 익명 집계와 정적 검색·인기순 가능. STA-01~06, GAL-04~06, TBD-03/07/09. `sendBeacon`/`fetch keepalive`, PostgreSQL 집계, 정적 catalog, `click_collector.py`, `aggregate_clicks.py`, `catalog_search.js`.
