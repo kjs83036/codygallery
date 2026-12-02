@@ -1,0 +1,81 @@
+name: SP10 무료 Cron 합성 감시 승인형 배포
+
+on:
+  workflow_dispatch:
+    inputs:
+      ci_run_id:
+        description: "현재 main HEAD의 성공한 SP10 합성 CI run ID"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: sp10-free-cron-synthetic-deploy
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: CI·격리 Free Worker 계약 검증
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 현재 SHA의 필수 합성 CI 통과 검증
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+        run: |
+          python spikes/sp-10/verify_pages_ci.py check-run --repo "$GITHUB_REPOSITORY" --run-id "$CI_RUN_ID" --sha "$GITHUB_SHA"
+      - name: 외부 Cron 이름·Free 예약·비공개 구성 고정
+        run: python spikes/sp-10/verify_free_cron_config.py
+      - name: 합성 원장·Discord 경계 회귀
+        run: node --test spikes/sp-10/cron-worker/tests/monitor.test.mjs
+
+  deploy:
+    name: 기존 승인 환경 통과 후 별도 무료 합성 Worker 배포
+    needs: preflight
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: sp10-pages-probe
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 승인 대기 중 main 변경 여부 검증
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python spikes/sp-10/verify_pages_ci.py current-main --repo "$GITHUB_REPOSITORY" --sha "$GITHUB_SHA"
+      - name: 기존 보호 환경과 Discord Secret 존재만 검사
+        env:
+          CF_ACCOUNT: ${{ secrets.SP10_CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.SP10_CLOUDFLARE_API_TOKEN }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          test -n "$CF_ACCOUNT"
+          test -n "$CF_TOKEN"
+          test -n "$DISCORD_WEBHOOK_URL"
+          python spikes/sp-10/verify_free_cron_config.py
+      - name: 격리 Workers Free Cron 및 비공개 Discord Secret 설정
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.SP10_CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.SP10_CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: spikes/sp-10/cron-worker
+          wranglerVersion: "4.170.0"
+          command: deploy --config wrangler.jsonc
+          secrets: |
+            DISCORD_WEBHOOK_URL
+          quiet: true
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
