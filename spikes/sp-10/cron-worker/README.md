@@ -16,9 +16,9 @@
 
 ## 비용·배포 차단
 
-Cloudflare 공식 [Workers Free 제한](https://developers.cloudflare.com/workers/platform/limits/)은 계정당 Cron 5개, 작업 호출 10ms CPU, 하루 100,000 Worker 요청이다. [SQLite DO Free](https://developers.cloudflare.com/durable-objects/platform/pricing/)는 무료 사용량 한도가 있으나 계정 현재 요금제·공유 총량·기존 Cron 점유·비밀값 등록 상태는 아직 검증되지 않았다. 최대 일 48회 예약, 합성 GET 최대 96회이며 실제 사용량은 별도. **Workers Paid 전환·카드·구독·초과 청구를 수반하는 작업은 절대 실행하지 않는다.**
+Cloudflare 공식 [Workers Free 제한](https://developers.cloudflare.com/workers/platform/limits/)은 계정당 Cron 5개, 작업 호출 10ms CPU, 하루 100,000 Worker 요청이다. [SQLite DO Free](https://developers.cloudflare.com/durable-objects/platform/pricing/)도 무료 사용량 한도가 있다. **2026-12-02 실제 계정 UI에서 Workers Free 월 US$0/현재 요금제, 기존 Worker 1개·Cron 0/5 확인**([읽기 전용 계정 검증](../evidence/cloudflare-free-account-20261202/summary.md)). 최대 일 48회 예약, 합성 GET 최대 96회이며 실제 사용량·CPU/DO 한도는 별도 검증해야 한다. **Workers Paid 전환·카드·구독·초과 청구를 수반하는 작업은 절대 실행하지 않는다.**
 
-실배포 전 필수 확인: (1) 현재 계정 Workers 요금제 Free 및 과금 위험 0, (2) 계정 Cron 사용량+신규 1개 ≤ Free 5개, (3) 기존 SP-04와 분리된 Worker ID, (4) Cloudflare 측 `DISCORD_WEBHOOK_URL`을 **별도 Secret**으로 안전 등록하는 방법, (5) 본문·CPU·상태 롤백·ACK 유실·수동 재개·정상/장애/복구 E2E. GitHub Secret을 추출하거나 로컬 파일/공개 Git에 복제하지 않는다. 실제 배포를 수행하지 않은 상태는 `BLOCKED_ACCOUNT_PLAN_AND_SECRET`으로 기록한다.
+실배포 전 확인 중 (1) 현재 계정 Workers **Free**, (2) Cron **0/5**, (3) 별도 Worker ID `cg-sp10-synthetic-cron-probe`는 [검증](../verify_free_cron_config.py) 완료. (4) GitHub 저장소 `DISCORD_WEBHOOK_URL`과 기존 승인 환경 `sp10-pages-probe`의 Cloudflare 토큰은 **이름 존재 확인**; 값 조회·복사는 하지 않는다. [수동 승인형 배포 워크플로](../../../.github/workflows/sp10-cron-free-deploy.yml)는 보호된 `main`의 필수 CI를 검증한 뒤 기존 환경 리뷰 승인에만 쓰기를 허용한다. (5) 실제 Cloudflare API 토큰의 Worker 쓰기 권한, 본문·CPU·원격 DO 지속·ACK 유실·수동 재개·정상/장애/복구 실증은 미완료. **비밀값 원문을 추출하거나 로컬 파일/공개 Git에 복제하지 않는다.** 배포 실행/승인 이전에는 `NOT_RUN`.
 
 ## 실행·검증 증거
 

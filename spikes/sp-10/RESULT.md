@@ -198,3 +198,8 @@
 
 - [실행·설계 증거](evidence/cron-free-local-20261202/summary.md): [D-012](../../docs/DECISIONS.md)의 별도 Cloudflare Workers Cron + SQLite DO 합성 감시 후보. 고정 Pages HTTPS 2회·정확 SHA, 2초 간격, 비공개 원장·공식 Discord ACK 후 기록, ACK 미확정 시 중복 재발송 차단. Node 기본 테스트 **15 PASS**, Wrangler 4.170.0 `deploy --dry-run` SQLite DO 바인딩·번들 **PASS**, 로컬 `__scheduled` **200**·외부 `/` **404**. 외부 Cron/계정 자원·실제 Discord·실서비스는 미변경.
 - 실제 Workers Free 요금제/5개 Cron 공유 한도와 Cloudflare Secret 제공 경로를 확인하지 못했으므로 **원격 배포 BLOCKED_ACCOUNT_PLAN_AND_SECRET**. GitHub `schedule` 실제 발화 0회 `NOT_OBSERVED`, 제품 장애 자동 복구/발송·독립 영구 알림 원장 **NOT_RUN**. SP-10 **IN_PROGRESS**, D-002/D-011 유지.
+
+## cloudflare-free-account-20261202 — 실제 Free 계정·Cron·Secret 경로 읽기 검증
+
+- [Cloudflare/GitHub 실제 읽기 결과](evidence/cloudflare-free-account-20261202/summary.md): 로그인 계정 Workers **무료 US$0 현재 요금제**, Worker 1개·기존 Cron **0/5**, Worker 일 100,000회/CPU 10ms·SQLite DO 무료 저장/요청 한도 확인. GitHub 기존 Discord secret·승인형 Cloudflare 환경 secret 존재 확인(비밀값 비조회). **계정 요금제/기존 Cron/Secret 전달 방식 미확정 차단은 해제**, 클라우드 런타임 권한·자동 예약/알림 실증은 별도.
+- [GitHub 배포 사전 게이트](../../.github/workflows/sp10-cron-free-deploy.yml): 수동 요청 + 성공한 보호 `main` CI + 기존 `sp10-pages-probe` 환경 리뷰 승인 뒤에만 격리 Cron Worker를 배포하고 Runner 내부에서 Discord Secret 주입. 원격 배포 전까지 CPU·실제 DO·예약 발화 **NOT_RUN**, SP-10 전체 `IN_PROGRESS`.
