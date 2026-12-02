@@ -135,3 +135,13 @@ cloud-001 후속: Render를 실제 Suspend하여 `/healthz/` 503인 상태에서
 - **채택 전 조건:** 현재 계정에서 카드·유료 구독·초과 자동 청구 없이 KV Free를 사용할 수 있는지 실제 읽기 전용 계정/요금 확인, 쓰기와 DO 안전 세대 선행 갱신의 원자 실패 처리, 불변 이미지 키·유효 SHA, 일별/총 용량 상한 실패 동작, 같은 t0의 독립 PoP·브라우저·기존 Pages 고유 URL 60초, SP-09 독립 영구 신뢰 하한·백업을 검증한다. 하나라도 미충족이면 미디어 발행을 차단한다. **PROPOSED**; 기존 D-002는 그대로 **ACCEPTED**.
 
 2026-12-02 [KV 안전 변이 구현·독립 검토](../spikes/sp-04/gate-worker/evidence/kv-mutation-local-001/summary.md): [PR #47](https://github.com/kjs83036/codygallery/pull/47)에서 DO blocked+pending 예약→세대별 불변 KV 게시→DO 최종 공개·카탈로그 SHA 결속을 구현했다. 독립 QA가 재현한 기존 manifest 누락 삭제 실패/대기 중 공개/같은 세대 KV 재삽입의 3개 결함을 차단하고 로컬 Node 39 PASS·safe-shell 14 PASS. 진행 중 긴급 `202`는 공개 차단만 의미하고 물리 객체 삭제를 의미하지 않는다. **실제 Cloudflare 계정 KV Free 바인딩·원격 DO 런타임·카드/과금·전역 60초/이전 Pages 고유 URL/물리 삭제는 NOT_RUN**, 기존 80.469초/60초 FAIL 그대로. D-010 **PROPOSED** 유지.
+
+## D-011 개발 PC 운영 의존성 금지 (ACCEPTED)
+
+2026-12-02, G-002/T-003(SP-10)·G-003/T-005~006. 사용자는 **현재 Windows 개발 PC는 추후 코디갤러리 운영에 사용하지 않는다**고 확정했다. AWS 임시 운영 이후의 로컬 이전 대상은 **별도 보유 컴퓨터**이며, 개발 PC의 Docker·Tailscale·작업 스케줄러 실험은 이전 대상 장비의 운영 적격성이나 실서비스 감시의 근거가 아니다.
+
+- **대안:** (A) 개발 PC Windows 상시 예약에 의존(PC 전원·로그온·키링 종속으로 거부), (B) GitHub Actions 등 개발 PC와 독립된 무료 외부 감시(현 `schedule` **NOT_OBSERVED**, 실행/신뢰 원장/비용 검증 전까지 운영 완료로 미판정), (C) 향후 별도 운영 서버에서 작업 실행(이전 장비·네트워크 검증 전까지 보류). 독립 외부 감시를 우선 검증하고, 실험이 막히면 `BLOCKED`로 둔다. 개발 PC에 상시 우회 구현을 설치하지 않는다.
+- **효력:** 현재 개발 PC는 일회용 합성 검증만 허용하며 서비스 감시·알림·백업·발행의 운영 예약, 로컬 인증·로그온·전원에 따른 상시 실행의 의존 대상에서 **제외**한다. 새 상시 실행 호스트/스케줄러 도입 시 실제 운영 대상과 일치하는지 먼저 확인한다. 실험용 Windows 예약은 일회성 고유 작업명·종료 시 해제하는 경우에만 허용한다.
+- **철거·증거:** 과거 [Windows 합성 예약 실측](../spikes/sp-10/evidence/ops-host-scheduled-006/summary.md)과 [GitHub 호출 실측](../spikes/sp-10/evidence/host-dispatch-001/summary.md)은 역사적 PASS로 보존하지만 운영 후보로는 **SUPERSEDED**한다. 2026-12-02 `Codygallery-SP10-ReadOnly-Monitor`, `Codygallery-SP10-GitHub-Discord-Dispatch` 두 개를 실제 Windows 작업 스케줄러에서 등록 해제하고 재조회 시 모두 미등록 확인. 과거 등록 스크립트는 `-Remove` 전용으로 변경하고 [필수 CI 회귀](../spikes/sp-10/tests/test_development_host_boundary.py)로 비일회성 등록 경로를 차단한다.
+- **변경 범위:** D-009의 정상 배포 CI·승인 및 관리자 `ACCEPTED_RISK`, D-002 무과금, SP-10 실제 장애/복구 알림·독립 영구 원장의 미완료 조건은 그대로 유지한다. GitHub 자체 `schedule`은 미관측 상태이며 개발 PC 우회 성공을 운영 감시 완료로 인정하지 않는다.
+- **재검토 트리거:** 사용자가 운영 대상 장비를 명시적으로 변경하거나, 개발 PC와 무관한 외부 감시/전용 서버의 실제 일정·알림·비용·권한이 증명될 때 운영 후보를 다시 평가한다.

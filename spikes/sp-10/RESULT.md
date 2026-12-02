@@ -183,3 +183,8 @@
 
 - [Windows 및 GitHub 검증](evidence/host-dispatch-002/summary.md): **00:35:35 KST** Windows 예약 작업 `LastTaskResult=0`, 누락 0건; 실제 [GitHub #46680905294](https://github.com/kjs83036/codygallery/actions/runs/46680905294)는 같은 `main 44f887e`의 `workflow_dispatch` / completed/success. 공개 artifact를 내려받아 캐시 유효·HTTPS **200/200**·`healthy`·Discord 미발송을 확인했다.
 - 두 GitHub 감시 워크플로의 `active` 상태와 기본 브랜치 `main`도 원격 조회했다. 실제 GitHub 자체 `schedule` 이벤트는 **NOT_OBSERVED**, Windows 백업 발화와 구분한다. 제품 장애·독립 오프호스트 원장·자동 Discord 실장애 송신 및 영구 상태는 **NOT_RUN**. 10-D 부분 PASS, SP-10 전체 **IN_PROGRESS**.
+
+## dev-host-boundary-20261202 — 개발 PC 운영 의존성 철거 및 재발 방지 (2026-12-02 KST)
+
+- [실행·검증 기록](evidence/dev-host-boundary-20261202/summary.md): 사용자 확정 [D-011](../../docs/DECISIONS.md)에 따라 두 Windows 30분 상시 예약을 등록 해제하고 각각 **미등록 재조회 PASS**. 기존 설치 스크립트는 `-Remove` 전용으로 변경했다. 과거 자동 발화·정상 HTTPS/GitHub 실행 증거는 역사적 사실로 보존하되 **운영 후보에서 제외(SUPERSEDED)**한다.
+- [SP-10 필수 CI 계약](tests/test_development_host_boundary.py)은 개발 PC의 신규 PowerShell 예약 등록 경로를 차단하고 SP-09의 실행 후 정리되는 일회용 합성 작업만 예외로 둔다. GitHub `schedule` 실제 발화, 독립 오프호스트 영속 상태와 실제 제품 장애→Discord 자동 통보는 **NOT_OBSERVED/NOT_RUN**. SP-10 전체 **IN_PROGRESS** 및 비용 0·기존 사용자 결정 유지.

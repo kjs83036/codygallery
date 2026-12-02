@@ -299,6 +299,8 @@ spikes/
 
 **현재 결정 적용(2026-12-01):** 위의 직접 배포 우회 **FAIL은 실험 사실**이고, 사용자 개인 운영의 관리자 예외는 [D-009](DECISIONS.md)에서 `ACCEPTED_RISK`로 수용했다. 관리자 권한의 기술적 완전 차단은 `NOT_REQUIRED`이며 공개 보류 이유에 포함하지 않는다. 정상 배포의 필수 CI·승인 및 미검증 안전 원장/삭제·제품 DB·실전 알림은 별도 필수다.
 
+**감시 실행 호스트 경계(2026-12-02):** [D-011](DECISIONS.md)에 따라 현재 Windows 개발 PC는 미래 운영 대상이 아니며, 과거 Windows 상시 예약 두 개는 [실제 철거](../spikes/sp-10/evidence/dev-host-boundary-20261202/summary.md)했다. 10-D 외부 장애 감지의 합격 기준은 **개발 PC 전원/계정과 무관한 서버 측 예약의 실제 발화·장애/복구 알림 증거**이며, GitHub `workflow_dispatch` 또는 일회용 로컬 시험을 `schedule` 성공으로 대체하지 않는다. 기존 GitHub 자체 예약 발화는 `NOT_OBSERVED`, 전체 SP-10 `IN_PROGRESS`.
+
 ## 5. P2 전에 수행할 확장 실험 (P1 공개 요건을 대체하지 않음)
 
 ### SP-11 — 클릭 수집·정적 탐색 및 인기순
