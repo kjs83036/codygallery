@@ -42,3 +42,9 @@ def test_workflow_checks_rollback_and_safety_regression():
     assert "run_local_app_off_rehearsal.py --output sp10-ci-app-off" in source
     assert "run_django_migration_rehearsal.py --output sp10-ci-django-migration/result.json" in source
     assert "retention-days: 7" in source
+
+
+def test_ci_checks_free_cron_candidate_without_deploying_it():
+    source = WORKFLOW.read_text(encoding="utf-8")
+    assert "node --test spikes/sp-10/cron-worker/tests/monitor.test.mjs" in source
+    assert "wrangler deploy" not in source

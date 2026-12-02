@@ -1,0 +1,18 @@
+{
+  "name": "cg-sp10-synthetic-cron-probe",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-02",
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": {
+    "crons": ["17,47 * * * *"]
+  },
+  "durable_objects": {
+    "bindings": [
+      {"name": "ALERT_STATE", "class_name": "AlarmState"}
+    ]
+  },
+  "exports": {
+    "AlarmState": {"type": "durable-object", "storage": "sqlite"}
+  }
+}

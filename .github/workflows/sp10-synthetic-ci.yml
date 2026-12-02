@@ -56,6 +56,8 @@ jobs:
           python -m pytest spikes/sp-11/tests spikes/sp-12/tests -q
           node --test spikes/sp-11/tests/browser_contract.test.cjs
           python -m compileall -q spikes/sp-11 spikes/sp-12
+      - name: SP10 외부 Cron 무료 후보 보안·상태 전환 계약
+        run: node --test spikes/sp-10/cron-worker/tests/monitor.test.mjs
       - name: SP04 강한 일관성 공개 게이트 합성 회귀
         run: |
           python -m pytest spikes/sp-04/gate-worker/tests -q

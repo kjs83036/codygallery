@@ -145,3 +145,12 @@ cloud-001 후속: Render를 실제 Suspend하여 `/healthz/` 503인 상태에서
 - **철거·증거:** 과거 [Windows 합성 예약 실측](../spikes/sp-10/evidence/ops-host-scheduled-006/summary.md)과 [GitHub 호출 실측](../spikes/sp-10/evidence/host-dispatch-001/summary.md)은 역사적 PASS로 보존하지만 운영 후보로는 **SUPERSEDED**한다. 2026-12-02 `Codygallery-SP10-ReadOnly-Monitor`, `Codygallery-SP10-GitHub-Discord-Dispatch` 두 개를 실제 Windows 작업 스케줄러에서 등록 해제하고 재조회 시 모두 미등록 확인. 과거 등록 스크립트는 `-Remove` 전용으로 변경하고 [필수 CI 회귀](../spikes/sp-10/tests/test_development_host_boundary.py)로 비일회성 등록 경로를 차단한다.
 - **변경 범위:** D-009의 정상 배포 CI·승인 및 관리자 `ACCEPTED_RISK`, D-002 무과금, SP-10 실제 장애/복구 알림·독립 영구 원장의 미완료 조건은 그대로 유지한다. GitHub 자체 `schedule`은 미관측 상태이며 개발 PC 우회 성공을 운영 감시 완료로 인정하지 않는다.
 - **재검토 트리거:** 사용자가 운영 대상 장비를 명시적으로 변경하거나, 개발 PC와 무관한 외부 감시/전용 서버의 실제 일정·알림·비용·권한이 증명될 때 운영 후보를 다시 평가한다.
+
+## D-012 서버 측 무료 장애 감시 후보와 계정 요금 경계 (PROPOSED)
+
+2026-12-02, G-002/T-003, SP-10 10-D. GitHub `schedule`은 워크플로 활성·기본 브랜치·액션 권한과 cron 변경까지 확인했으나 09:46 KST 전체 `event=schedule` **0회**이고, 수동 dispatch 성공만 존재한다. D-011에 따라 현재 개발 PC 예약으로 우회할 수 없다.
+
+- **대안:** (A) GitHub `schedule` 단독(현재 발화 미실증·실행 누락 위험), (B) [Cloudflare Workers Free Cron과 SQLite Durable Object](../spikes/sp-10/cron-worker/README.md)(개발 PC와 독립, 비공개 합성 HTTPS 조회·영속 상태·디스코드 중복 억제 후보), (C) 향후 별도 보유 운영 서버 작업(장비·실제 이전 미완료). (B)는 **격리 후보 코드·로컬 검증까지만 진행**하며 운영 채택·원격 배포는 보류한다.
+- **근거·한계:** [Cloudflare Workers Free 제한](https://developers.cloudflare.com/workers/platform/limits/)은 Cron 5개/계정·CPU 10ms/예약, [SQLite DO 무료 제한](https://developers.cloudflare.com/durable-objects/platform/pricing/)은 일일 작업 및 저장 용량을 제한한다. 합성 30분 Cron은 하루 48회, 2회 조회 최대 96회로 계산되지만 **현재 실제 계정의 무료 요금제·이미 점유된 Cron 수·자동 유료 전환 차단·실제 CPU와 저장소 잔량이 확인되지 않아 무과금을 보장할 수 없다.** D-002 무료 결제 0과 D-011 개발 PC 비운영 경계를 우선한다.
+- **증거:** [격리 Node 15 PASS·Wrangler dry-run·로컬 scheduled 시뮬레이션](../spikes/sp-10/evidence/cron-free-local-20261202/summary.md). 기존 합성 Pages URL·SHA만 점검하며 과거 GitHub Secret은 복제하지 않는다. Discord ACK가 확정되지 않으면 자동 재전송 대신 `pending`으로 차단하는 안전 우선 설계지만 수동 복구·실전 중복/누락 기준은 **미완료**.
+- **채택 전 차단 조건:** 계정 현재 Workers Free·Cron 사용량과 과금 경계·비밀값 관리 경로, 새 Worker 전용 서비스 ID, 실제 무료 CPU/원격 DO 연속성, 예약 두 회 이상 자동 발화, 장애/복구 Discord 자동 ACK와 중복 억제, pending 안전 재개를 검증한다. 만족하기 전에는 **PROPOSED**, 공개 또는 운영 감시 완료로 판정하지 않는다. GitHub 자체 `schedule` **NOT_OBSERVED**는 기록 그대로 유지.
