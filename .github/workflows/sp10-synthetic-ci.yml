@@ -75,7 +75,7 @@ jobs:
           python spikes/sp-10/run_django_migration_rehearsal.py --output sp10-ci-django-migration/result.json
       - name: 합성 검사 증거
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sp10-local-smoke-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -101,7 +101,7 @@ jobs:
         run: |
           python spikes/sp-10/ci_candidate.py --output sp10-ci-candidate
       - name: 합성 후보 보관 (운영 배포·공개 금지)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sp10-synthetic-candidate-${{ github.run_id }}-${{ github.run_attempt }}
           path: sp10-ci-candidate/

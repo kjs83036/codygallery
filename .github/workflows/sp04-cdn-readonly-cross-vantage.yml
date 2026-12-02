@@ -29,7 +29,7 @@ jobs:
             --output sp04-independent-vantage/responses.csv
       - name: HTTPS 상태·CF-Ray 원시 기록 보존
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sp04-independent-vantage-${{ github.run_id }}-${{ github.run_attempt }}
           path: sp04-independent-vantage/

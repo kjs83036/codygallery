@@ -48,7 +48,7 @@ jobs:
           key: sp10-discord-auto-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: 점검 요약 보존
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sp10-discord-auto-${{ github.run_id }}-${{ github.run_attempt }}
           path: sp10-discord-auto-result/result.json

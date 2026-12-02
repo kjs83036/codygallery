@@ -27,7 +27,7 @@ jobs:
             --output sp10-discord-smoke --send
       - name: 비밀값 없는 검증 요약 보관
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sp10-discord-smoke-${{ github.run_id }}-${{ github.run_attempt }}
           path: sp10-discord-smoke/result.json

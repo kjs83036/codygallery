@@ -27,7 +27,7 @@ jobs:
             --output sp10-external-monitor-readonly
       - name: HTTPS 원시 결과와 모의 SQLite 감사 이력 보관
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sp10-external-monitor-readonly-${{ github.run_id }}-${{ github.run_attempt }}
           path: sp10-external-monitor-readonly/
