@@ -213,3 +213,8 @@
 
 - [원시 GitHub 실행·로컬 조회](evidence/cron-free-deploy-fail-20261202/summary.md): `main 0117ea4`의 승인형 [#46786094926](https://github.com/kjs83036/codygallery/actions/runs/46786094926)은 사전 CI/정책 검사·사용자 Environment 승인·배포 직전 HEAD/Secret 검사는 **PASS**, `cloudflare/wrangler-action@v4`에서 **FAIL**. 기존 `quiet: true` 때문에 Cloudflare 원인은 미확정이다.
 - 같은 Wrangler 4.170.0 **로컬 dry-run PASS**, 연결된 Cloudflare 계정의 Worker 조회 `10007`(미존재). 다음 CI 배포에서 GET 전용 Cloudflare Workers Scripts 권한 사전 검사와 일반 Wrangler 오류 출력을 보강했다. 신규 Python `unittest` **3 PASS**, Cron Node **16 PASS**. 실제 원격 재배포·예약/CPU·DO 상태·자동 Discord ACK는 **NOT_RUN**. 전체 `IN_PROGRESS`.
+
+## cron-token-scope-20261202 — Pages 전용 API 토큰의 Workers 권한 부족
+
+- [Cloudflare 계정 토큰 UI 읽기 증거](evidence/cron-token-scope-20261202/summary.md): 최초 실패한 GitHub 배포에서 사용한 기존 토큰은 **Pages Write만 보유**하며 Workers Scripts 권한이 없다. 같은 시각 토큰 마지막 사용·Worker 미존재 확인. 기존 Pages CI Secret은 그대로 유지하고 Cron 워크플로에 전용 `SP10_CLOUDFLARE_WORKERS_API_TOKEN` 참조를 분리한다.
+- 실제 신규 Worker 생성에는 Cloudflare Workers 제품 Admin 범위가 필요하다는 [공식 역할 문서](https://developers.cloudflare.com/workers/authorization/workers/) 확인. 전용 토큰 생성·GitHub Environment Secret 등록은 **BLOCKED_USER_AUTHORIZATION**, 그 전 새 원격 배포 `NOT_RUN`. 추가 계정·과금·PC 예약은 필요 없다. SP-10 `IN_PROGRESS` 유지.
