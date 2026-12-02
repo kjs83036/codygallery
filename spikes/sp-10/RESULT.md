@@ -223,3 +223,8 @@
 
 - [원격 GitHub·Cloudflare·읽기 전용 CLI·계정 UI 증거](evidence/cron-free-remote-deploy-20261202/summary.md): 사용자의 별도 Cloudflare Workers 토큰 등록·기존 GitHub Environment 재승인 후 [#46790679341](https://github.com/kjs83036/codygallery/actions/runs/46790679341)에서 CI 사전 검증·배포 **두 job PASS**, 보호 `main f2d6cd0`·[CI #46788931397](https://github.com/kjs83036/codygallery/actions/runs/46788931397) 결속. 원격 Worker `cg-sp10-synthetic-cron-probe` 버전 `0e29303a`, Cron `17,47 * * * *` **1개**, DO `ALERT_STATE` 바인딩 **1개**, Secret `DISCORD_WEBHOOK_URL` **이름만 확인**, 공개 URL 0. 합성 원본 HTTPS 2회 HTTP 200·235 bytes·고정 SHA 일치 **PASS_REMOTE_DEPLOY_ONLY**.
 - 관측 시점 Cloudflare Worker 호출 0·CPU 0ms·오류 0. **자동 예약 2회 이상 실발화 NOT_OBSERVED**, 실제 DO 저장/재발화·CPU 한도·Discord 장애/복구 ACK·pending 복구 **NOT_RUN**. 기존 GitHub `schedule` 미관측과 최초 Pages 전용 토큰 배포 실패는 이력으로 유지, 전체 SP-10 **IN_PROGRESS**.
+
+## cron-free-automatic-20261202 — 무료 Cron 원격 실행·DO 저장 접근 실측 및 pending 검토 후보
+
+- [동일 원격 버전의 읽기 전용 실측](evidence/cron-free-automatic-20261202/summary.md): 12:28 KST Cloudflare Worker 최근 24시간 **3회 호출**, 전용 합성 Pages HTTPS **2xx 6회**, 하위 요청 9회, Worker 오류 0·CPU 표시 2ms. 연결된 DO `AlarmState`는 HTTP **3회 성공/0 오류**, 저장소 **읽기 2·쓰기 3**, 약 12.29kB. `PASS_CRON_INVOCATIONS_3`·`PASS_REMOTE_DO_IO`; 최초 배포 당시 `NOT_OBSERVED`는 이력으로 보존한다.
+- 비공개 DO RPC의 `pending` 운영자 검토 후보를 로컬 구현하고 신규 3개 회귀를 추가했다. **Node 19/19**, Free 설정 검사 PASS·Wrangler 4.170.0 **dry-run PASS**. 현재 원격 버전에는 미배포이며, 실제 DO 원장 내용·운영자 인증 호출 경로·합성 장애/복구 Discord ACK·중복·영구 외부 감사 원장은 **NOT_RUN**. GitHub 자체 `schedule` 여전히 **NOT_OBSERVED**. 전체 SP-10 **IN_PROGRESS**, D-012 **PROPOSED**.

@@ -1,7 +1,12 @@
 import {DurableObject} from "cloudflare:workers";
-import {CRON, probeTwice, recordObservation, validateWebhook} from "./monitor.mjs";
+import {CRON, probeTwice, recordObservation, reconcilePending, validateWebhook} from "./monitor.mjs";
 
 export class AlarmState extends DurableObject {
+  // 외부 fetch 경로는 열지 않으며, 추후 별도 승인된 내부 바인딩에서만 호출한다.
+  async reconcileReviewedPending(review) {
+    return reconcilePending(this.ctx.storage, review);
+  }
+
   async fetch(request) {
     if (request.method !== "POST" || new URL(request.url).pathname !== "/observe") {
       return new Response(null, {status: 404});
