@@ -1,0 +1,9 @@
+# SP-10 Cron 최초 승인형 배포 실패·진단 게이트 보강 (2026-12-02 KST)
+
+- 실행: [GitHub Actions #46786094926](https://github.com/kjs83036/codygallery/actions/runs/46786094926), 보호된 `main` HEAD `0117ea47b5b1484e7a0a92d21cc47c76b692ab9c`, `workflow_dispatch`.
+- `preflight` **success**. 사용자가 기존 GitHub `sp10-pages-probe` Environment 승인 완료. `deploy`의 `current-main` SHA 검증·보호 환경 Secret 이름 검사·무료 Worker 구성 검사 모두 **success**, 마지막 `cloudflare/wrangler-action@v4`는 **failure**, 실행 전체 `completed/failure`(2026-12-02 10:29 KST). [해당 job](https://github.com/kjs83036/codygallery/actions/runs/46786094926/job/143136388430).
+- 원격 job 로그에는 Wrangler 설치 성공과 `Action failed`만 출력되어 실제 Cloudflare API 권한·HTTP 오류는 **미확정**. 기존 워크플로의 `quiet: true`가 진단에 필요한 명령 출력을 숨기는 구성임을 확인. 실패를 토큰 권한 문제로 단정하지 않는다.
+- Windows 개발 PC에서 같은 Wrangler `4.170.0`의 `deploy --dry-run --config wrangler.jsonc`는 **PASS**(SQLite Durable Object 바인딩 번들), 실제 업로드 없음. 별도 읽기 전용 `wrangler deployments list --name cg-sp10-synthetic-cron-probe`는 연결된 Cloudflare 계정에서 **Worker 없음(10007)** 확인. 이는 서비스 운영 배포 성공 증거가 아니며 별도 읽기 권한으로 확인한 당시 상태다.
+- 다음 실행을 위한 보완: `verify_worker_token.py`에서 기존 GitHub Environment 토큰으로 Cloudflare `GET /accounts/{account}/workers/scripts`만 조회하고 HTTP/응답 범주만 반환하도록 준비. URL·토큰·본문 로그 출력 금지. Wrangler 명령 로그 `quiet: false`로 변경하되 GitHub Secret 마스킹 유지. 이 읽기 성공만으로 실제 쓰기 권한을 증명하지 않으므로 원격 업로드 결과를 별도 판정.
+- 로컬 검증: Python 신규 `unittest` **3/3 PASS**, Node 합성 감시 **16/16 PASS**, 무료 Worker 설정 검사 **PASS**, Python compileall·`git diff --check` PASS. 원격 새 승인형 실행·실제 Workers Scripts 토큰 읽기 권한·Cron/DO CPU·실제 예약 2회·Discord 자동 ACK 모두 **NOT_RUN**.
+- 후속: 진단 수정 PR의 필수 CI 성공 뒤 `main`에 병합하고, 그 새 SHA의 성공한 push CI에 결속한 수동 승인형 배포를 재시도한다. 이때 Cloudflare Workers Scripts 접근이 거부되면 기존 토큰은 Pages 전용일 수 있으므로 권한 범위를 사용자가 직접 확인해야 한다. 새 토큰 발급·유료 전환·비밀값 복사·개발 PC 예약은 하지 않는다. SP-10 `IN_PROGRESS`, D-002/009/011/012 유지.
