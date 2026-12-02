@@ -101,6 +101,13 @@ function validPersistedState(state) {
     Number.isSafeInteger(state.lastAt) && state.lastAt >= -1 &&
     (state.lastAlertAt === null ||
       (Number.isSafeInteger(state.lastAlertAt) && state.lastAlertAt >= 0)) &&
+    (state.reviewHistory === undefined ||
+      (Array.isArray(state.reviewHistory) && state.reviewHistory.length <= 20 &&
+        state.reviewHistory.every(item => item && typeof item === "object" &&
+          Number.isSafeInteger(item.at) && item.at >= 0 &&
+          Number.isSafeInteger(item.reviewedAt) && item.reviewedAt >= item.at &&
+          ["confirmed_delivered", "handled_without_delivery"].includes(item.decision) &&
+          typeof item.reviewer === "string" && typeof item.evidence === "string"))) &&
     (state.pending === null ||
       (state.pending !== null && typeof state.pending === "object" &&
         ["unknown", "healthy", "down"].includes(state.pending.from) &&
@@ -140,4 +147,36 @@ export async function recordObservation(storage, observed, at, url, post = fetch
   state.lastAlertAt = at;
   await storage.put("monitor-state", state);
   return {status: "PASS", transition: observed === "down" ? "incident" : "recovered"};
+}
+
+// 관리자 확인이 끝난 특정 pending만 수동 정리한다. 이 함수는 외부 HTTP 경로에 연결하지 않는다.
+// ACK가 불명확한 메시지를 자동 재발송하는 경로를 만들지 않는다.
+export async function reconcilePending(storage, review) {
+  if (!review || !Number.isSafeInteger(review.at) || review.at < 0 ||
+      !Number.isSafeInteger(review.reviewedAt) || review.reviewedAt < review.at ||
+      !["healthy", "down"].includes(review.to) ||
+      !["confirmed_delivered", "handled_without_delivery"].includes(review.decision) ||
+      typeof review.reviewer !== "string" || !/^[A-Za-z0-9_.-]{1,80}$/.test(review.reviewer) ||
+      typeof review.evidence !== "string" || review.evidence.length > 200 ||
+      (review.decision === "confirmed_delivered" &&
+        !/^[0-9]{17,22}$/.test(review.evidence)) ||
+      (review.decision === "handled_without_delivery" &&
+        (review.manualIncidentHandled !== true || review.evidence.trim().length < 8))) {
+    throw Error("review_invalid");
+  }
+  const state = await storage.get("monitor-state");
+  if (!validPersistedState(state)) throw Error("monitor_state_invalid");
+  if (state.pending === null) return {status: "BLOCKED_NO_PENDING"};
+  if (state.pending.at !== review.at || state.pending.to !== review.to) {
+    return {status: "BLOCKED_STALE_REVIEW"};
+  }
+  state.reviewHistory = [...(state.reviewHistory ?? []), {
+    at: review.at, reviewedAt: review.reviewedAt, decision: review.decision,
+    reviewer: review.reviewer, evidence: review.evidence,
+  }].slice(-20);
+  state.health = state.pending.to;
+  state.pending = null;
+  if (review.decision === "confirmed_delivered") state.lastAlertAt = review.at;
+  await storage.put("monitor-state", state);
+  return {status: "PASS", decision: review.decision};
 }

@@ -6,6 +6,7 @@ import {dirname, resolve} from "node:path";
 import {
   CANONICAL_URL, CRON, PINNED_SHA256, MAX_BYTES, PROBE_USER_AGENT,
   validateWebhook, probeOnce, probeTwice, deliverDiscord, recordObservation,
+  reconcilePending,
 } from "../src/monitor.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -158,6 +159,67 @@ test("ACK 불확실 시 영구 pending으로 자동 중복 전송을 차단한�
   assert.equal(sent, 1);
   assert.equal((await storage.get("monitor-state")).health, "healthy");
   assert.equal((await storage.get("monitor-state")).pending.to, "down");
+});
+
+test("관리자가 Discord 메시지 ID를 확인한 pending만 재발송 없이 수동 해소한다", async () => {
+  const storage = new MemoryStorage();
+  let attempts = 0;
+  await recordObservation(storage, "healthy", 100, WEBHOOK);
+  await recordObservation(storage, "down", 130, WEBHOOK, async () => {
+    attempts++;
+    throw Error("ack_lost_after_send");
+  });
+  assert.deepEqual(await reconcilePending(storage, {
+    at: 130, reviewedAt: 200, to: "down", decision: "confirmed_delivered",
+    reviewer: "operator-1", evidence: "3".repeat(18),
+  }), {status: "PASS", decision: "confirmed_delivered"});
+  const state = await storage.get("monitor-state");
+  assert.equal(state.health, "down");
+  assert.equal(state.pending, null);
+  assert.equal(state.lastAlertAt, 130);
+  assert.equal(state.reviewHistory.length, 1);
+  assert.equal((await recordObservation(storage, "down", 160, WEBHOOK,
+    async () => {attempts++; return ack();})).transition, "none");
+  assert.equal(attempts, 1);
+});
+
+test("미전달 수동 종결에는 운영자 후속 조치 증거가 필수이며 자동 재전송하지 않는다", async () => {
+  const storage = new MemoryStorage();
+  let attempts = 0;
+  await recordObservation(storage, "healthy", 100, WEBHOOK);
+  await recordObservation(storage, "down", 130, WEBHOOK, async () => {
+    attempts++;
+    return new Response("unconfirmed", {status: 429});
+  });
+  const review = {at: 130, reviewedAt: 200, to: "down", decision: "handled_without_delivery",
+    reviewer: "operator-1", evidence: "incident acknowledged manually"};
+  await assert.rejects(() => reconcilePending(storage, review), /review_invalid/);
+  assert.equal((await storage.get("monitor-state")).pending.at, 130);
+  assert.deepEqual(await reconcilePending(storage, {...review, manualIncidentHandled: true}),
+    {status: "PASS", decision: "handled_without_delivery"});
+  assert.equal((await storage.get("monitor-state")).lastAlertAt, null);
+  assert.equal((await recordObservation(storage, "down", 160, WEBHOOK,
+    async () => {attempts++; return ack();})).transition, "none");
+  assert.equal(attempts, 1);
+});
+
+test("서로 다른 사건의 검토·잘못된 메시지 ID·해소된 사건의 재검토는 상태를 바꾸지 않는다", async () => {
+  const storage = new MemoryStorage();
+  await recordObservation(storage, "healthy", 100, WEBHOOK);
+  await recordObservation(storage, "down", 130, WEBHOOK,
+    async () => new Response("unconfirmed", {status: 503}));
+  const valid = {at: 130, reviewedAt: 200, to: "down", decision: "confirmed_delivered",
+    reviewer: "operator-1", evidence: "4".repeat(18)};
+  await assert.rejects(() => reconcilePending(storage, {...valid, evidence: "invalid"}),
+    /review_invalid/);
+  assert.equal((await reconcilePending(storage, {...valid, at: 131})).status,
+    "BLOCKED_STALE_REVIEW");
+  assert.equal((await reconcilePending(storage, {...valid, to: "healthy"})).status,
+    "BLOCKED_STALE_REVIEW");
+  assert.equal((await storage.get("monitor-state")).pending.at, 130);
+  assert.equal((await reconcilePending(storage, valid)).status, "PASS");
+  assert.equal((await reconcilePending(storage, valid)).status, "BLOCKED_NO_PENDING");
+  assert.equal((await storage.get("monitor-state")).reviewHistory.length, 1);
 });
 
 test("손상되거나 부분 유실된 영속 원장은 발송 전 차단한다", async () => {
