@@ -61,10 +61,12 @@ jobs:
           CF_ACCOUNT: ${{ secrets.SP10_CLOUDFLARE_ACCOUNT_ID }}
           CF_TOKEN: ${{ secrets.SP10_CLOUDFLARE_WORKERS_API_TOKEN }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SP10_MONITOR_ADMIN_SECRET: ${{ secrets.SP10_MONITOR_ADMIN_SECRET }}
         run: |
           test -n "$CF_ACCOUNT"
           test -n "$CF_TOKEN"
           test -n "$DISCORD_WEBHOOK_URL"
+          [[ "$SP10_MONITOR_ADMIN_SECRET" =~ ^[A-Za-z0-9_-]{43,128}$ ]]
           python spikes/sp-10/verify_free_cron_config.py
       - name: Cloudflare 토큰의 Workers Scripts 읽기 범위 사전 확인
         env:
@@ -81,6 +83,8 @@ jobs:
           command: deploy --config wrangler.jsonc
           secrets: |
             DISCORD_WEBHOOK_URL
+            SP10_MONITOR_ADMIN_SECRET
           quiet: false
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SP10_MONITOR_ADMIN_SECRET: ${{ secrets.SP10_MONITOR_ADMIN_SECRET }}

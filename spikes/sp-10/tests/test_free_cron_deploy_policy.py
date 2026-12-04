@@ -25,6 +25,7 @@ def test_free_candidate_config_is_exact():
     {"triggers": {"crons": ["17,47 * * * *"], "other": []}},
     {"routes": ["example.com/*"]},
     {"r2_buckets": []},
+    {"define": {"SP10_MONITOR_ADMIN_SECRET": "synthetic"}},
     {"exports": {"AlarmState": {"type": "durable-object", "storage": "legacy-kv"}}},
 ])
 def test_unsafe_deployment_variants_are_rejected(change):
@@ -45,6 +46,9 @@ def test_deployment_is_manual_only_and_reuses_approved_secret_scope():
     assert "SP10_CLOUDFLARE_API_TOKEN" not in source
     assert "SP10_CLOUDFLARE_ACCOUNT_ID" in source
     assert "secrets.DISCORD_WEBHOOK_URL" in source
+    assert source.count("secrets.SP10_MONITOR_ADMIN_SECRET") == 2
+    assert '[[ "$SP10_MONITOR_ADMIN_SECRET" =~ ^[A-Za-z0-9_-]{43,128}$ ]]' in source
+    assert "            SP10_MONITOR_ADMIN_SECRET\n" in source
     assert "cloudflare/wrangler-action@v4" in source
     assert "workingDirectory: spikes/sp-10/cron-worker" in source
     assert "verify_pages_ci.py check-run" in source

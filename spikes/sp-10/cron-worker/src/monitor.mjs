@@ -180,3 +180,14 @@ export async function reconcilePending(storage, review) {
   await storage.put("monitor-state", state);
   return {status: "PASS", decision: review.decision};
 }
+
+// 읽기는 원장을 생성하거나 변경하지 않으며 검토자와 증거 원문을 반환하지 않는다.
+export async function readMonitorState(storage) {
+  const state = await storage.get("monitor-state");
+  if (state === undefined) return {status: "NOT_INITIALIZED"};
+  if (!validPersistedState(state)) throw Error("monitor_state_invalid");
+  return {status: "PASS", health: state.health, lastAt: state.lastAt,
+    lastAlertAt: state.lastAlertAt, pending: state.pending === null ? null : {
+      from: state.pending.from, to: state.pending.to, at: state.pending.at,
+    }, reviewCount: (state.reviewHistory ?? []).length};
+}

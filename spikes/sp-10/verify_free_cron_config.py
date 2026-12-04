@@ -34,6 +34,8 @@ def check_config(source: dict) -> None:
         raise ValueError("nonfree_durable_object_backend")
     if "DISCORD_WEBHOOK_URL" in json.dumps(source):
         raise ValueError("webhook_material_in_config")
+    if "SP10_MONITOR_ADMIN_SECRET" in json.dumps(source):
+        raise ValueError("admin_secret_material_in_config")
 
 
 def main() -> int:

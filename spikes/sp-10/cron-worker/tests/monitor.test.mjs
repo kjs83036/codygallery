@@ -6,8 +6,10 @@ import {dirname, resolve} from "node:path";
 import {
   CANONICAL_URL, CRON, PINNED_SHA256, MAX_BYTES, PROBE_USER_AGENT,
   validateWebhook, probeOnce, probeTwice, deliverDiscord, recordObservation,
-  reconcilePending,
+  reconcilePending, readMonitorState,
 } from "../src/monitor.mjs";
+
+import {callMonitorAdmin} from "../src/admin.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const fixture = readFileSync(resolve(ROOT,
@@ -250,4 +252,58 @@ test("Cron과 원장 리소스는 무료 후보·비공개 엔드포인트 규�
   assert.equal(config.exports.AlarmState.storage, "sqlite");
   assert.equal(config.durable_objects.bindings[0].name, "ALERT_STATE");
   assert.ok(!JSON.stringify(config).includes("DISCORD_WEBHOOK_URL"));
+});
+
+// 합성 자격증명만 사용한다. 실제 Secret은 읽거나 출력하지 않는다.
+test("관리자 읽기는 미초기화 원장을 생성하지 않고 손상 상태는 차단한다", async () => {
+  const storage = new MemoryStorage();
+  assert.deepEqual(await readMonitorState(storage), {status: "NOT_INITIALIZED"});
+  assert.equal(storage.map.size, 0);
+  await storage.put("monitor-state", {health: "healthy"});
+  await assert.rejects(() => readMonitorState(storage), /monitor_state_invalid/);
+});
+
+test("관리 Secret 누락·오류·형식 위반은 읽기 및 검토 호출 전에 차단한다", async () => {
+  const secret = "A".repeat(43);
+  let calls = 0;
+  const env = {SP10_MONITOR_ADMIN_SECRET: secret, ALERT_STATE: {
+    getByName() { calls++; throw Error("unexpected_binding_access"); },
+  }};
+  for (const operation of ["read", "reconcile"]) {
+    for (const credential of [undefined, null, "", "A".repeat(42), "B".repeat(43), {}, secret + "!"]) {
+      await assert.rejects(() => callMonitorAdmin(env, credential, operation), /admin_unauthorized/);
+    }
+    await assert.rejects(() => callMonitorAdmin({...env, SP10_MONITOR_ADMIN_SECRET: undefined},
+      secret, operation), /admin_unauthorized/);
+  }
+  await assert.rejects(() => callMonitorAdmin(env, secret, "unknown"), /admin_operation_invalid/);
+  assert.equal(calls, 0);
+});
+
+test("인증된 읽기와 검토는 기존 고정 DO로만 전달하고 검토 증거 원문은 반환하지 않는다", async () => {
+  const storage = new MemoryStorage();
+  const secret = "A".repeat(43);
+  let calls = 0, sends = 0;
+  const env = {SP10_MONITOR_ADMIN_SECRET: secret, ALERT_STATE: {getByName(name) {
+    assert.equal(name, "sp10-synthetic-pages");
+    calls++;
+    return {readMonitorState: () => readMonitorState(storage),
+      reconcileReviewedPending: review => reconcilePending(storage, review)};
+  }}};
+  await recordObservation(storage, "healthy", 100, WEBHOOK);
+  await recordObservation(storage, "down", 130, WEBHOOK, async () => {
+    sends++; return new Response("unconfirmed", {status: 503});
+  });
+  const before = await storage.get("monitor-state");
+  assert.deepEqual(await callMonitorAdmin(env, secret, "read"), {status: "PASS", health: "healthy",
+    lastAt: 130, lastAlertAt: null, pending: {from: "healthy", to: "down", at: 130}, reviewCount: 0});
+  assert.deepEqual(await storage.get("monitor-state"), before);
+  const review = {at: 130, reviewedAt: 200, to: "down", decision: "confirmed_delivered",
+    reviewer: "operator-1", evidence: "4".repeat(18)};
+  assert.equal((await callMonitorAdmin(env, secret, "reconcile", review)).status, "PASS");
+  assert.equal((await callMonitorAdmin(env, secret, "reconcile", review)).status, "BLOCKED_NO_PENDING");
+  assert.deepEqual(await callMonitorAdmin(env, secret, "read"), {status: "PASS", health: "down",
+    lastAt: 130, lastAlertAt: 130, pending: null, reviewCount: 1});
+  assert.equal(calls, 4);
+  assert.equal(sends, 1);
 });

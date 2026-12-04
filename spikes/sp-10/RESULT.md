@@ -228,3 +228,8 @@
 
 - [동일 원격 버전의 읽기 전용 실측](evidence/cron-free-automatic-20261202/summary.md): 12:28 KST Cloudflare Worker 최근 24시간 **3회 호출**, 전용 합성 Pages HTTPS **2xx 6회**, 하위 요청 9회, Worker 오류 0·CPU 표시 2ms. 연결된 DO `AlarmState`는 HTTP **3회 성공/0 오류**, 저장소 **읽기 2·쓰기 3**, 약 12.29kB. `PASS_CRON_INVOCATIONS_3`·`PASS_REMOTE_DO_IO`; 최초 배포 당시 `NOT_OBSERVED`는 이력으로 보존한다.
 - 비공개 DO RPC의 `pending` 운영자 검토 후보를 로컬 구현하고 신규 3개 회귀를 추가했다. **Node 19/19**, Free 설정 검사 PASS·Wrangler 4.170.0 **dry-run PASS**. 현재 원격 버전에는 미배포이며, 실제 DO 원장 내용·운영자 인증 호출 경로·합성 장애/복구 Discord ACK·중복·영구 외부 감사 원장은 **NOT_RUN**. GitHub 자체 `schedule` 여전히 **NOT_OBSERVED**. 전체 SP-10 **IN_PROGRESS**, D-012 **PROPOSED**.
+
+## monitor-admin-local-20261205 — 10-D 비공개 관리 호출·SQLite 재기동
+
+- [로컬 검증 증거](evidence/monitor-admin-local-20261205/summary.md): 기존 pending 검토 보존, 별도 Secret 인증 named RPC·마스킹된 읽기·전송 중 경합 차단. Node 22 PASS, 로컬 실제 workerd/SQLite DO 통합 1 PASS(재기동 2회·합성 scheduled 3회·중복/미확정/인증/경합), Python 정책 24 PASS, Free 구성 검사 및 Wrangler dry-run PASS. 기존 CI 승인·비공개 Worker 설정 유지.
+- 새 원격 배포·실제 관리 Secret 등록/호출자·DO 값 조회/재기동·Cron 자동 장애/복구 Discord ACK 및 운영 채택 NOT_RUN/BLOCKED_USER_AUTHORIZATION. SP-10 IN_PROGRESS, D-012 PROPOSED. 10-C는 이번 작업에서 미착수.
