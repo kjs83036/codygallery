@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -31,14 +32,18 @@ class SignedReleaseAdapter:
     def __init__(self, store: SyntheticReleaseStore, *, ledger: Path,
                  anchor: Path, secret: bytes, minimum_sequence: int,
                  minimum_public_generation: int,
-                 schema_version: Callable[[], int]):
+                 expected_database_identity: str,
+                 database_state: Callable[[], tuple[str, int]]):
         self.store = store
         self.ledger = ledger
         self.anchor = anchor
         self.secret = secret
         self.minimum_sequence = minimum_sequence
         self.minimum_public_generation = minimum_public_generation
-        self.schema_version = schema_version
+        if not isinstance(expected_database_identity, str) or not re.fullmatch(r"[0-9a-f]{32}", expected_database_identity):
+            raise ReleaseBlocked("database_identity_unavailable")
+        self.expected_database_identity = expected_database_identity
+        self.database_state = database_state
 
     def _verified_state(self, files: dict[str, bytes]) -> tuple[int, frozenset[str], int]:
         record, _ = load(
@@ -59,7 +64,15 @@ class SignedReleaseAdapter:
             if sha256(item["url"].encode("utf-8")).hexdigest() in blocked_digests
         )
         _check_catalog(files, blocked_urls)
-        version = self.schema_version()
+        # 같은 읽기에서 대상 신원과 스키마를 얻어 동일 버전의 다른 DB를 거부한다.
+        state = self.database_state()
+        if not isinstance(state, tuple) or len(state) != 2:
+            raise ReleaseBlocked("database_identity_unavailable")
+        identity, version = state
+        if not isinstance(identity, str) or not re.fullmatch(r"[0-9a-f]{32}", identity):
+            raise ReleaseBlocked("database_identity_unavailable")
+        if identity != self.expected_database_identity:
+            raise ReleaseBlocked("database_identity_mismatch")
         if type(version) is not int or version < 1:
             raise ReleaseBlocked("schema_unavailable")
         return record["sequence"], blocked_urls, version

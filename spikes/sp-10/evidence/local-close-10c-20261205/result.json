@@ -1,0 +1,135 @@
+{
+  "started_at_utc": "2026-12-04T18:00:33.474932+00:00",
+  "scope": "isolated synthetic signed ledger, local HTTP, postgres:17-alpine",
+  "ci_receipt_provider_verified": false,
+  "external_trust_floor_persistent": false,
+  "real_postgresql_migration": true,
+  "remote_cdn_rollback": false,
+  "checks": [
+    {
+      "case": "postgres_not_published",
+      "pass": true
+    },
+    {
+      "case": "postgres_network_none",
+      "pass": true
+    },
+    {
+      "case": "postgres_authenticated_query_ready",
+      "pass": true
+    },
+    {
+      "case": "old_candidate_http_smoke",
+      "pass": true
+    },
+    {
+      "case": "initial_signed_release_http_200",
+      "pass": true
+    },
+    {
+      "case": "direct_snapshot_path_denied",
+      "pass": true
+    },
+    {
+      "case": "wrong_database_identity_closes_http",
+      "pass": true
+    },
+    {
+      "case": "wrong_database_identity_denies_promotion",
+      "pass": true
+    },
+    {
+      "case": "wrong_database_preserves_pointer",
+      "pass": true
+    },
+    {
+      "case": "verified_database_identity_restores_http",
+      "pass": true
+    },
+    {
+      "case": "new_signed_block_closes_old_active_http",
+      "pass": true
+    },
+    {
+      "case": "outdated_safety_manifest_denied",
+      "pass": true
+    },
+    {
+      "case": "retested_old_link_denied_by_signed_hash",
+      "pass": true
+    },
+    {
+      "case": "safe_v2_candidate_http_smoke",
+      "pass": true
+    },
+    {
+      "case": "signed_safe_v2_restores_http_200",
+      "pass": true
+    },
+    {
+      "case": "postgres_migrated_to_v3",
+      "pass": true
+    },
+    {
+      "case": "schema_upgrade_closes_v2_http",
+      "pass": true
+    },
+    {
+      "case": "v2_code_rollback_denied_on_v3_schema",
+      "pass": true
+    },
+    {
+      "case": "signed_safe_v3_restores_http_200",
+      "pass": true
+    },
+    {
+      "case": "failed_v2_rollback_preserves_v3_pointer",
+      "pass": true
+    },
+    {
+      "case": "replayed_old_signed_checkpoint_fails_closed",
+      "pass": true
+    },
+    {
+      "case": "restored_valid_chain_reopens_http",
+      "pass": true
+    },
+    {
+      "case": "tampered_checkpoint_fails_closed",
+      "pass": true
+    },
+    {
+      "case": "repaired_checkpoint_restores_http",
+      "pass": true
+    },
+    {
+      "case": "postgres_rolled_back_to_v2",
+      "pass": true
+    },
+    {
+      "case": "schema_downgrade_closes_v3_http",
+      "pass": true
+    },
+    {
+      "case": "compatible_code_rollback_http_200",
+      "pass": true
+    },
+    {
+      "case": "unsafe_old_release_still_denied_after_rollback",
+      "pass": true
+    },
+    {
+      "case": "final_pointer_safe",
+      "pass": true
+    },
+    {
+      "case": "temporary_fixture_cleaned",
+      "pass": true
+    }
+  ],
+  "status": "PASS",
+  "postgres_auth_attempts": 6,
+  "temporary_fixture_cleanup": true,
+  "container_cleanup_confirmed": true,
+  "completed_at_utc": "2026-12-04T18:00:49.059128+00:00"
+}

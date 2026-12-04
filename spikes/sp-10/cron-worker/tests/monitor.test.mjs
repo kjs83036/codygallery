@@ -307,3 +307,25 @@ test("인증된 읽기와 검토는 기존 고정 DO로만 전달하고 검토 �
   assert.equal(calls, 4);
   assert.equal(sends, 1);
 });
+
+
+test("원격 조회와 발송 전 원장의 사건 시각 및 상태 일관성을 검사한다", async () => {
+  const base = {health: "healthy", lastAt: 100, lastAlertAt: null, pending: null};
+  for (const invalid of [
+    {...base, lastAlertAt: 101},
+    {...base, pending: {from: "down", to: "healthy", at: 100}},
+    {...base, pending: {from: "healthy", to: "healthy", at: 100}},
+    {...base, pending: {from: "healthy", to: "down", at: -1}},
+    {...base, pending: {from: "healthy", to: "down", at: 99}},
+    {...base, pending: {from: "healthy", to: "down", at: 101}},
+  ]) {
+    const storage = new MemoryStorage();
+    await storage.put("monitor-state", invalid);
+    let sent = 0;
+    await assert.rejects(() => readMonitorState(storage), /monitor_state_invalid/);
+    await assert.rejects(() => recordObservation(storage, "down", 200, WEBHOOK,
+      async () => {sent++; return ack();}), /monitor_state_invalid/);
+    assert.deepEqual(await storage.get("monitor-state"), invalid);
+    assert.equal(sent, 0);
+  }
+});

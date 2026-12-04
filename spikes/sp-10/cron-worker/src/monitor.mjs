@@ -100,7 +100,7 @@ function validPersistedState(state) {
     ["unknown", "healthy", "down"].includes(state.health) &&
     Number.isSafeInteger(state.lastAt) && state.lastAt >= -1 &&
     (state.lastAlertAt === null ||
-      (Number.isSafeInteger(state.lastAlertAt) && state.lastAlertAt >= 0)) &&
+      (Number.isSafeInteger(state.lastAlertAt) && state.lastAlertAt >= 0 && state.lastAlertAt <= state.lastAt)) &&
     (state.reviewHistory === undefined ||
       (Array.isArray(state.reviewHistory) && state.reviewHistory.length <= 20 &&
         state.reviewHistory.every(item => item && typeof item === "object" &&
@@ -112,7 +112,9 @@ function validPersistedState(state) {
       (state.pending !== null && typeof state.pending === "object" &&
         ["unknown", "healthy", "down"].includes(state.pending.from) &&
         ["healthy", "down"].includes(state.pending.to) &&
-        Number.isSafeInteger(state.pending.at)));
+        state.pending.from === state.health && state.pending.to !== state.health &&
+        Number.isSafeInteger(state.pending.at) && state.pending.at >= 0 &&
+        state.pending.at === state.lastAt));
 }
 
 // 저장된 원장을 확인하고 선점한 뒤에만 POST한다. 전송 후 ACK 저장 실패는

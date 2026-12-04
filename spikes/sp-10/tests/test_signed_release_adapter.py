@@ -32,11 +32,13 @@ class SignedReleaseAdapterTests(unittest.TestCase):
         bootstrap(self.ledger, self.anchor, SECRET,
                   [{"kind": "hide_work", "work_id": 100}], 10, 10)
         self.version = 2
+        self.db_identity = "a" * 32
         self.store = SyntheticReleaseStore(root / "releases")
         self.service = SignedReleaseAdapter(
             self.store, ledger=self.ledger, anchor=self.anchor, secret=SECRET,
             minimum_sequence=10, minimum_public_generation=10,
-            schema_version=lambda: self.version,
+            expected_database_identity="a" * 32,
+            database_state=lambda: (self.db_identity, self.version),
         )
 
     def candidate(self, url=URL_OLD, safety=10, minimum=2, maximum=3):
@@ -118,8 +120,28 @@ class SignedReleaseAdapterTests(unittest.TestCase):
         self.assertEqual(self.service.route("/")[0], 503)
         self.version = 0
         self.assertEqual(self.service.route("/")[0], 503)
-        self.service.schema_version = lambda: (_ for _ in ()).throw(RuntimeError("db_off"))
+        self.service.database_state = lambda: (_ for _ in ()).throw(RuntimeError("db_off"))
         self.assertEqual(self.service.route("/")[0], 503)
+
+    def test_same_schema_wrong_database_never_serves_or_promotes(self):
+        candidate = self.candidate()
+        self.publish(candidate)
+        self.db_identity = "b" * 32
+        self.assertEqual(self.service.route("/")[0], 503)
+        with self.assertRaisesRegex(ReleaseBlocked, "database_identity_mismatch"):
+            self.publish(candidate)
+        self.assertEqual(self.store.active(), candidate[1])
+        self.db_identity = "a" * 32
+        self.assertEqual(self.service.route("/")[0], 200)
+
+    def test_missing_or_malformed_database_identity_fails_closed(self):
+        candidate = self.candidate()
+        self.publish(candidate)
+        for identity in (None, "", True, "invalid"):
+            self.db_identity = identity
+            self.assertEqual(self.service.route("/catalog.json")[0], 503)
+            with self.assertRaises(ReleaseBlocked):
+                self.publish(candidate)
 
     def test_artifact_changed_after_pointer_check_never_served(self):
         candidate = self.candidate()

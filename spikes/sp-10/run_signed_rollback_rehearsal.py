@@ -37,6 +37,7 @@ def run(output: Path) -> dict:
     container = "cg-sp10-signed-" + uuid4().hex[:12]
     password = secrets.token_hex(20)
     secret = secrets.token_bytes(32)
+    database_identity = uuid4().hex
     created = False
     report = {
         "started_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -92,15 +93,22 @@ def run(output: Path) -> dict:
         else:
             raise RuntimeError("postgres_auth_not_ready")
         check("postgres_authenticated_query_ready", True)
-        psql(container, password, """
+        psql(container, password, f"""
             CREATE TABLE schema_meta(version integer NOT NULL CHECK (version > 0));
             INSERT INTO schema_meta VALUES(2);
+            CREATE TABLE database_identity(id uuid PRIMARY KEY);
+            INSERT INTO database_identity VALUES ('{database_identity}');
             CREATE TABLE works(id integer PRIMARY KEY, url_key text NOT NULL);
             INSERT INTO works VALUES(1,'https://example.invalid/safe');
         """)
 
+        def database_state() -> tuple[str, int]:
+            raw = scalar(container, password, "SELECT replace(id::text, '-', '') || ':' || version FROM database_identity CROSS JOIN schema_meta;")
+            identity, version = raw.split(":")
+            return identity, int(version)
+
         def schema_version() -> int:
-            return int(scalar(container, password, "SELECT version FROM schema_meta;"))
+            return database_state()[1]
 
         with tempfile.TemporaryDirectory(prefix="cg-sp10-signed-") as temporary:
             root = Path(temporary)
@@ -116,7 +124,8 @@ def run(output: Path) -> dict:
             service = SignedReleaseAdapter(
                 store, ledger=ledger, anchor=anchor, secret=secret,
                 minimum_sequence=10, minimum_public_generation=10,
-                schema_version=schema_version,
+                expected_database_identity=database_identity,
+                database_state=database_state,
             )
 
             def candidate(name: str, url: str, commit: str, safety: int,
@@ -141,6 +150,16 @@ def run(output: Path) -> dict:
                       json.loads(body)[0]["url"] == OLD_URL)
                 status, _, _ = request(base, "/releases/old/index.html")
                 check("direct_snapshot_path_denied", status == 404)
+
+                # 동일 스키마의 다른 DB 신원을 모의하고 공개 및 활성화 차단을 확인한다.
+                psql(container, password, f"UPDATE database_identity SET id='{uuid4().hex}';")
+                check("wrong_database_identity_closes_http", request(base, "/")[0] == 503)
+                check("wrong_database_identity_denies_promotion", denied(
+                    lambda: service.promote(*old, trusted_commit=OLD_COMMIT, smoke_ok=True),
+                    "database_identity_mismatch"))
+                check("wrong_database_preserves_pointer", store.active() == old[1])
+                psql(container, password, f"UPDATE database_identity SET id='{database_identity}';")
+                check("verified_database_identity_restores_http", request(base, "/")[0] == 200)
 
                 old_anchor = (anchor / "head.json").read_bytes()
                 append(

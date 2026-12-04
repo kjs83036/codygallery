@@ -277,3 +277,15 @@ def test_repromoting_same_digest_does_not_mutate_existing_artifact(tmp_path):
     before = path.read_bytes()
     promote(tmp_path, files, manifest, receipt)
     assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("minimum,maximum", [(True, 3), (1, True), (0, 3), (3, 2), ("1", 3)])
+def test_invalid_active_schema_bounds_fail_closed(tmp_path, minimum, maximum):
+    files, manifest, receipt = fixture()
+    promote(tmp_path, files, manifest, receipt)
+    pointer = tmp_path / "active.json"
+    pointer.write_text(json.dumps({**manifest, "schema_min": minimum, "schema_max": maximum}), encoding="utf-8")
+    with pytest.raises(ReleaseBlocked, match="active_state_invalid"):
+        SyntheticReleaseStore(tmp_path).active()
+    with pytest.raises(ReleaseBlocked, match="active_state_invalid"):
+        promote(tmp_path, files, manifest, receipt)

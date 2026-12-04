@@ -233,3 +233,8 @@
 
 - [로컬 검증 증거](evidence/monitor-admin-local-20261205/summary.md): 기존 pending 검토 보존, 별도 Secret 인증 named RPC·마스킹된 읽기·전송 중 경합 차단. Node 22 PASS, 로컬 실제 workerd/SQLite DO 통합 1 PASS(재기동 2회·합성 scheduled 3회·중복/미확정/인증/경합), Python 정책 24 PASS, Free 구성 검사 및 Wrangler dry-run PASS. 기존 CI 승인·비공개 Worker 설정 유지.
 - 새 원격 배포·실제 관리 Secret 등록/호출자·DO 값 조회/재기동·Cron 자동 장애/복구 Discord ACK 및 운영 채택 NOT_RUN/BLOCKED_USER_AUTHORIZATION. SP-10 IN_PROGRESS, D-012 PROPOSED. 10-C는 이번 작업에서 미착수.
+
+## local-close-10c-20261205 — 10-C/10-D 추가 로컬 검증
+
+- [증거 및 외부 선행조건](evidence/local-close-10c-20261205/summary.md): 10-C 활성 포인터 스키마 범위 및 DB 신원 결속 보완, Python 50 PASS·일회용 PG17/HTTP 30/30 PASS. 10-D 원장 시각/상태 불일치 거부, Node 23 PASS·workerd/SQLite 통합 1 PASS. 원격 변경 없음.
+- 10-C는 SP-09 독립 신뢰 하한/키 및 실제 DB·CDN 게이트가 선행한다. 10-D는 별도 승인된 격리 호출자/Secret/CI 및 원격 Cron·Discord 시험이 필요하며 SP-09와 독립이다. 실제 호출자 인증 계약 확정 후 로컬 결선 검증 필요. SP-10 IN_PROGRESS 유지.

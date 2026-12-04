@@ -217,7 +217,10 @@ class SyntheticReleaseStore:
                 or not isinstance(value["commit"], str)
                 or not SHA40.fullmatch(value["commit"])
                 or type(value["safety_sequence"]) is not int
-                or value["safety_sequence"] < 0):
+                or value["safety_sequence"] < 0
+                or type(value["schema_min"]) is not int
+                or type(value["schema_max"]) is not int
+                or not 1 <= value["schema_min"] <= value["schema_max"]):
             raise ReleaseBlocked("active_state_invalid")
         releases = self.root / "releases" / value["artifact_sha256"]
         if not releases.is_dir():
