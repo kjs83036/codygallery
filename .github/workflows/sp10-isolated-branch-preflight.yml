@@ -1,0 +1,23 @@
+name: SP10 격리 브랜치 사전 검사
+
+on:
+  push:
+    branches: [fix/sp10-private-monitor-admin-20261205]
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    if: github.event_name == 'push' && github.repository == 'kjs83036/codygallery' && github.ref == 'refs/heads/fix/sp10-private-monitor-admin-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 무비밀 격리 경계 검사
+        run: |
+          python spikes/sp-10/verify_isolated_route.py preflight
+          python spikes/sp-10/verify_free_cron_config.py
+          node --test spikes/sp-10/cron-worker/tests/monitor.test.mjs

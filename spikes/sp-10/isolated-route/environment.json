@@ -1,0 +1,12 @@
+{
+  "name": "sp10-cron-isolated-test",
+  "repository": "kjs83036/codygallery",
+  "branch": "fix/sp10-private-monitor-admin-20261205",
+  "required_reviewers": true,
+  "prevent_self_review": true,
+  "allow_admin_bypass": false,
+  "custom_branch_policy": true,
+  "protected_branches_only": false,
+  "credential_scope": "environment-only-existing-isolated",
+  "remote_execution_enabled": false
+}

@@ -1,0 +1,14 @@
+# 비활성 로컬 템플릿. .github/workflows로 이동하지 않는다.
+# 실제 권한/인증/격리 증거를 검증하는 신뢰된 구현이 확정되기 전 실행 불가.
+  isolated-verification:
+    needs: preflight
+    if: ${{ false }}
+    permissions:
+      contents: read
+    environment:
+      name: sp10-cron-isolated-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 미확정 외부 계약 차단
+        run: exit 2

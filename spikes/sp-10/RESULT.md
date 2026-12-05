@@ -242,3 +242,7 @@
 ## identity-preflight-local-20261205 — 10-D 신원 결속·보호 배포 사전 검사
 
 - [증거](evidence/identity-preflight-local-20261205/summary.md): 검증기 미설정 기본 차단, 검증된 subject의 reviewer 결속 및 위조 입력 거부. Node 24·workerd 통합 1·Python 41 PASS. 기존 보호 main/Environment 정책 무변경, 테스트 브랜치 CI도 배포 거부. 실제 인증 수단·원격 무료/권한/정리 확인 및 원격 검증 NOT_RUN. SP-10 IN_PROGRESS.
+
+## isolated-route-local-20261206 — 10-D 격리 push 경로
+
+- [로컬 증거](evidence/isolated-route-local-20261206/summary.md): 정확한 테스트 브랜치 무비밀 push preflight 및 비활성 보호 Environment 작업 템플릿. Python 77·Node 24 PASS, CLI/YAML PASS. 기존 main 보호 무변경. 실제 인증/승인/자격증명/Free/정리 검증기 부재로 배포 BLOCKED, 원격 NOT_RUN. SP-10 IN_PROGRESS.
