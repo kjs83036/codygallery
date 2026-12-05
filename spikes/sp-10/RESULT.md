@@ -250,3 +250,7 @@
 ## isolated-solo-policy-20261206 — 10-D 격리 1인 승인 예외
 
 - [증거](evidence/isolated-solo-policy-20261206/summary.md): 격리 환경 자기 승인 허용만 반영, 지정 수동 승인자·관리자 우회 금지·정확한 브랜치·Secrets 0 실제 GET 확인. 승인 기록/SHA 결속 및 실제 호출자 인증 차단 유지. Python 89 PASS. 기존 OAuth는 광범위 권한으로 격리 자격증명 불인정, Free/채널 미확인. 원격 preflight #47540136175 success(기준 035420a), 실제 배포 NOT_RUN.
+
+## reuse-readiness-20261206 — 기존 합성 Worker 재사용 준비
+
+- [증거 및 승인 체크리스트](evidence/reuse-readiness-20261206/summary.md): 기존 배포 `0e29303a`/원본 `f2d6cd0`, 자연 Cron/DO 실측, 사용자/닷 격리·채널 확인 대조. 승인 검증기 실제 미승인 거부는 사용자 제공 증거. 원본에 관리 RPC 없음, 개별 Worker Editor 범위 미증명, 전체 Free 잔량·안전 롤백·실제 호출자 결선 미완료. Python 126 PASS. 기존 자원 유지 우선, 실제 변경은 별도 한정 승인 전 BLOCKED.
