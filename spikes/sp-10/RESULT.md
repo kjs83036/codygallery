@@ -238,3 +238,7 @@
 
 - [증거 및 외부 선행조건](evidence/local-close-10c-20261205/summary.md): 10-C 활성 포인터 스키마 범위 및 DB 신원 결속 보완, Python 50 PASS·일회용 PG17/HTTP 30/30 PASS. 10-D 원장 시각/상태 불일치 거부, Node 23 PASS·workerd/SQLite 통합 1 PASS. 원격 변경 없음.
 - 10-C는 SP-09 독립 신뢰 하한/키 및 실제 DB·CDN 게이트가 선행한다. 10-D는 별도 승인된 격리 호출자/Secret/CI 및 원격 Cron·Discord 시험이 필요하며 SP-09와 독립이다. 실제 호출자 인증 계약 확정 후 로컬 결선 검증 필요. SP-10 IN_PROGRESS 유지.
+
+## identity-preflight-local-20261205 — 10-D 신원 결속·보호 배포 사전 검사
+
+- [증거](evidence/identity-preflight-local-20261205/summary.md): 검증기 미설정 기본 차단, 검증된 subject의 reviewer 결속 및 위조 입력 거부. Node 24·workerd 통합 1·Python 41 PASS. 기존 보호 main/Environment 정책 무변경, 테스트 브랜치 CI도 배포 거부. 실제 인증 수단·원격 무료/권한/정리 확인 및 원격 검증 NOT_RUN. SP-10 IN_PROGRESS.

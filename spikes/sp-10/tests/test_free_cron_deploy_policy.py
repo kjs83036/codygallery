@@ -59,3 +59,25 @@ def test_deployment_is_manual_only_and_reuses_approved_secret_scope():
     assert "command: deploy --config wrangler.jsonc" in source
     assert "persist-credentials: false" in source
     assert "contents: write" not in source
+
+
+def test_test_branch_cannot_reach_protected_deploy_even_with_successful_ci():
+    from verify_pages_ci import validate_run, validate_current_main, REQUIRED_JOBS, WORKFLOW_PATH
+    repo, sha = "kjs83036/codygallery", "a" * 40
+    branch = "fix/sp10-private-monitor-admin-20261205"
+    run = {"id": 123, "repository": {"full_name": repo}, "head_repository": {"full_name": repo},
+           "head_branch": branch, "head_sha": sha, "event": "push", "status": "completed",
+           "conclusion": "success", "path": WORKFLOW_PATH, "run_attempt": 1}
+    jobs = [{"name": name, "status": "completed", "conclusion": "success", "run_attempt": 1}
+            for name in REQUIRED_JOBS]
+    with pytest.raises(ValueError, match="untrusted_ci_run"):
+        validate_run(run, jobs, repo=repo, run_id="123", sha=sha)
+    with pytest.raises(ValueError, match="stale_main_head"):
+        validate_current_main({"ref": "refs/heads/" + branch, "object": {"type": "commit", "sha": sha}}, sha=sha)
+    workflow = (ROOT / ".github/workflows/sp10-cron-free-deploy.yml").read_text(encoding="utf-8")
+    before, after = workflow.split("\n  deploy:\n", 1)
+    for job in (before, after):
+        assert "if: github.ref == 'refs/heads/main'" in job
+    assert "secrets." not in before
+    assert after.index("verify_pages_ci.py current-main") < after.index("cloudflare/wrangler-action@v4")
+    assert "name: sp10-pages-probe" in after

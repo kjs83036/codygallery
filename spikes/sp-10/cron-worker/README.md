@@ -29,7 +29,9 @@ Node 기본 테스트 `node --test spikes/sp-10/cron-worker/tests/monitor.test.m
 ## 비공개 관리자 호출 (2026-12-05 로컬 후보)
 
 - 승인된 호출자 Worker의 service binding만 `service: cg-sp10-synthetic-cron-probe`, `entrypoint: MonitorAdmin`으로 연결한다. 모니터 Worker의 공개 URL/route 및 직접 DO 바인딩 추가는 금지한다.
-- 호출 계약: `env.MONITOR_ADMIN.readState(env.SP10_MONITOR_ADMIN_SECRET)` / `env.MONITOR_ADMIN.reconcile(env.SP10_MONITOR_ADMIN_SECRET, review)`. 별도 보호 Secret은 32바이트 이상의 암호학적 난수를 base64url로 생성하여 43~128자 형식으로 보관한다. 기존 Discord/Cloudflare 토큰을 재사용하지 않는다. 호출자도 승인된 비밀 저장소에서만 전달하며 요청·응답/로그에 자격증명을 기록하지 않는다. 공유 Secret은 호출자 인증이지 개별 운영자 신원 증명이 아니므로 실제 호출자는 운영자 인증 및 reviewer 신원 결속을 별도로 보장해야 한다. 검토 증거에는 비밀값 대신 비민감 참조만 사용한다.
+- 호출 계약: `env.MONITOR_ADMIN.readState(env.SP10_MONITOR_ADMIN_SECRET, identityEvidence)` / `env.MONITOR_ADMIN.reconcile(env.SP10_MONITOR_ADMIN_SECRET, review, identityEvidence)`. 별도 보호 Secret은 32바이트 이상의 암호학적 난수를 base64url로 생성하여 43~128자 형식으로 보관한다. 기존 Discord/Cloudflare 토큰을 재사용하지 않는다. 호출자도 승인된 비밀 저장소에서만 전달하며 요청·응답/로그에 자격증명을 기록하지 않는다. 공유 Secret은 호출자 인증이지 개별 운영자 신원 증명이 아니므로 실제 호출자는 운영자 인증 및 reviewer 신원 결속을 별도로 보장해야 한다. 검토 증거에는 비밀값 대신 비민감 참조만 사용한다.
 - `readState`는 미초기화 `NOT_INITIALIZED` 또는 검증된 health/lastAt/lastAlertAt/pending/보존된 reviewCount만 반환한다. 진행 중 ACK에 대한 검토는 `BLOCKED_BUSY`, 미확정 발송은 기존 수동 검토 계약을 유지한다.
 - 기존 승인형 배포 환경 `sp10-pages-probe`에 별도 Secret 이름의 형식 검사·주입 경로를 추가했다. 실제 Secret 등록 및 호출자 결선/원격 검증은 별도 승인 전 실행하지 않는다.
 - 로컬 검증: 기존 Node 회귀 명령과 `node --test --test-timeout=30000 spikes/sp-10/cron-worker/tests/runtime.test.mjs` (기존 Wrangler 패키지의 `package.json` 위치를 `SP10_WRANGLER_PACKAGE`로 지정). 신규 의존성 설치 없이 캐시된 런타임을 사용했다. [검증 기록](../evidence/monitor-admin-local-20261205/summary.md). 원격 검증과 구분한다.
+
+- 2026-12-05 후속: 실제 신원 검증 방식 미정이므로 배포용 RPC는 올바른 공유 Secret이어도 기본 차단한다. 신뢰된 검증 함수는 요청에서 주입할 수 없으며 검증된 subject만 reviewer로 결속한다. 임의 reviewer 입력은 거부한다. 로컬 대역만 검증했고 실제 인증 결선 전 원격 실행 금지. [증거](../evidence/identity-preflight-local-20261205/summary.md).

@@ -294,15 +294,16 @@ test("인증된 읽기와 검토는 기존 고정 DO로만 전달하고 검토 �
   await recordObservation(storage, "down", 130, WEBHOOK, async () => {
     sends++; return new Response("unconfirmed", {status: 503});
   });
+  const verify = async evidence => evidence === "fixture" ? {authorized: true, subject: "operator-1"} : null;
   const before = await storage.get("monitor-state");
-  assert.deepEqual(await callMonitorAdmin(env, secret, "read"), {status: "PASS", health: "healthy",
+  assert.deepEqual(await callMonitorAdmin(env, secret, "read", undefined, "fixture", verify), {status: "PASS", health: "healthy",
     lastAt: 130, lastAlertAt: null, pending: {from: "healthy", to: "down", at: 130}, reviewCount: 0});
   assert.deepEqual(await storage.get("monitor-state"), before);
   const review = {at: 130, reviewedAt: 200, to: "down", decision: "confirmed_delivered",
-    reviewer: "operator-1", evidence: "4".repeat(18)};
-  assert.equal((await callMonitorAdmin(env, secret, "reconcile", review)).status, "PASS");
-  assert.equal((await callMonitorAdmin(env, secret, "reconcile", review)).status, "BLOCKED_NO_PENDING");
-  assert.deepEqual(await callMonitorAdmin(env, secret, "read"), {status: "PASS", health: "down",
+    evidence: "4".repeat(18)};
+  assert.equal((await callMonitorAdmin(env, secret, "reconcile", review, "fixture", verify)).status, "PASS");
+  assert.equal((await callMonitorAdmin(env, secret, "reconcile", review, "fixture", verify)).status, "BLOCKED_NO_PENDING");
+  assert.deepEqual(await callMonitorAdmin(env, secret, "read", undefined, "fixture", verify), {status: "PASS", health: "down",
     lastAt: 130, lastAlertAt: 130, pending: null, reviewCount: 1});
   assert.equal(calls, 4);
   assert.equal(sends, 1);
@@ -328,4 +329,25 @@ test("원격 조회와 발송 전 원장의 사건 시각 및 상태 일관성�
     assert.deepEqual(await storage.get("monitor-state"), invalid);
     assert.equal(sent, 0);
   }
+});
+
+test("검증된 신원만 reviewer로 결속하고 미설정·위조·거부는 DO 접근 전에 차단한다", async () => {
+  const secret = "A".repeat(43);
+  let calls = 0, received;
+  const env = {SP10_MONITOR_ADMIN_SECRET: secret, ALERT_STATE: {getByName() {
+    calls++; return {reconcileReviewedPending(review) {received = review; return {status: "PASS"};}};
+  }}};
+  const review = {at: 130, to: "down"};
+  const verify = async (evidence, operation) => evidence === "fixture" && operation === "reconcile"
+    ? {authorized: true, subject: "verified-operator"} : null;
+  await assert.rejects(() => callMonitorAdmin(env, secret, "read"), /admin_identity_unconfigured/);
+  for (const proof of [undefined, {authorized: true, subject: "forged"}, "wrong"])
+    await assert.rejects(() => callMonitorAdmin(env, secret, "reconcile", review, proof, verify), /admin_identity_unauthorized/);
+  for (const verifier of [async () => ({authorized: false, subject: "operator"}), async () => ({authorized: true, subject: "bad name"}), async () => {throw Error("failure");}])
+    await assert.rejects(() => callMonitorAdmin(env, secret, "reconcile", review, "fixture", verifier), /admin_identity_unauthorized/);
+  await assert.rejects(() => callMonitorAdmin(env, secret, "reconcile", {...review, reviewer: "forged"}, "fixture", verify), /admin_review_invalid/);
+  assert.equal(calls, 0);
+  assert.equal((await callMonitorAdmin(env, secret, "reconcile", review, "fixture", verify)).status, "PASS");
+  assert.equal(received.reviewer, "verified-operator");
+  assert.equal(calls, 1);
 });

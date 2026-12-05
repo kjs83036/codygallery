@@ -11,6 +11,7 @@ import {CANONICAL_URL, CRON} from "../src/monitor.mjs";
 const require = createRequire(process.env.SP10_WRANGLER_PACKAGE ?? import.meta.url);
 const {Miniflare, convertV4MiniflareOptions, Response: LocalResponse} = require("miniflare");
 const src = fileURLToPath(new URL("../src/", import.meta.url));
+const workerSource = await readFile(join(src, "worker.mjs"), "utf8");
 const fixture = await readFile(new URL("../../evidence/pages-ci-deploy-001/candidate/index.html", import.meta.url));
 const secret = "A".repeat(43);
 const webhook = "https://discord.com/api/webhooks/" + "1".repeat(18) + "/" + "B".repeat(40);
@@ -20,10 +21,11 @@ test("실제 로컬 RPC·SQLite DO: 인증, 장애/복구, 중복 및 재기동 
   let mf, sends = 0, probes = 0, pageHealthy = true, ackMode = "ok";
   const blockedUrls = [];
   let onDelivery, releaseDelivery;
-  const makeRuntime = () => new Miniflare({...convertV4MiniflareOptions({
+  const makeRuntime = (verified = true) => new Miniflare({...convertV4MiniflareOptions({
     host: "127.0.0.1", port: 0, unsafeTriggerHandlers: true,
     workers: [{
-      name: "monitor", modulesRoot: src, modules: ["worker.mjs", "monitor.mjs", "admin.mjs"].map(name => ({type: "ESModule", path: join(src, name)})),
+      name: "monitor", modulesRoot: src, modules: ["worker.mjs", "monitor.mjs", "admin.mjs"].map(name => ({type: "ESModule", path: join(src, name),
+        ...(name === "worker.mjs" && verified ? {contents: workerSource.replaceAll("identityEvidence);", "identityEvidence, async evidence => evidence === 'fixture' ? {authorized: true, subject: 'synthetic-operator'} : null);")} : {})})),
       compatibilityDate: "2026-12-02", durableObjects: {ALERT_STATE: {className: "AlarmState", useSQLite: true}},
       bindings: {SP10_MONITOR_ADMIN_SECRET: secret, DISCORD_WEBHOOK_URL: webhook},
       outboundService: async request => {
@@ -47,8 +49,8 @@ test("실제 로컬 RPC·SQLite DO: 인증, 장애/복구, 중복 및 재기동 
       script: `export default { async fetch(request, env) {
         const {credential, operation, review} = await request.json();
         try {
-          const result = operation === "read" ? await env.ADMIN.readState(credential)
-            : await env.ADMIN.reconcile(credential, review);
+          const result = operation === "read" ? await env.ADMIN.readState(credential, "fixture")
+            : await env.ADMIN.reconcile(credential, review, "fixture");
           return Response.json(result);
         } catch (error) {
           return Response.json({error: error.message === "admin_unauthorized" ? "admin_unauthorized" : "admin_failed"}, {status: 403});
@@ -58,8 +60,8 @@ test("실제 로컬 RPC·SQLite DO: 인증, 장애/복구, 중복 및 재기동 
       outboundService: () => { throw Error("unexpected_outbound"); },
     }],
   }), resourcePersistencePath: dir});
-  const connect = async () => {
-    mf = makeRuntime();
+  const connect = async (verified = true) => {
+    mf = makeRuntime(verified);
     const caller = await mf.getWorker("caller");
     const invoke = async (operation, credential, review) => {
       const response = await caller.fetch("http://internal.invalid/", {
@@ -83,7 +85,13 @@ test("실제 로컬 RPC·SQLite DO: 인증, 장애/복구, 중복 및 재기동 
     return reply.json();
   };
   try {
-    let {ADMIN, worker, stub} = await connect();
+    // 실제 배포용 원본에는 검증기가 없으므로 올바른 공유 Secret도 거부한다.
+    let {ADMIN, worker, stub} = await connect(false);
+    await assert.rejects(() => ADMIN.readState(secret), /admin_failed/);
+    await assert.rejects(() => ADMIN.reconcile(secret, {}), /admin_failed/);
+    assert.equal(sends, 0);
+    await mf.dispose(); mf = undefined;
+    ({ADMIN, worker, stub} = await connect());
     assert.equal((await worker.fetch("https://internal.invalid/admin")).status, 404);
     assert.equal((await stub.fetch("https://internal.invalid/admin")).status, 404);
     await assert.rejects(async () => ADMIN.readState("B".repeat(43)), /admin_unauthorized/);
@@ -106,7 +114,7 @@ test("실제 로컬 RPC·SQLite DO: 인증, 장애/복구, 중복 및 재기동 
     assert.equal((await observe(stub, "down", 250)).status, "BLOCKED_PENDING_ACK");
     assert.equal(sends, 3);
     const review = {at: 220, reviewedAt: 300, to: "down", decision: "confirmed_delivered",
-      reviewer: "synthetic-operator", evidence: "2".repeat(18)};
+      evidence: "2".repeat(18)};
     await assert.rejects(async () => ADMIN.reconcile("B".repeat(43), review), /admin_unauthorized/);
     assert.deepEqual(await ADMIN.readState(secret), pending);
     assert.equal((await ADMIN.reconcile(secret, {...review, at: 221})).status, "BLOCKED_STALE_REVIEW");

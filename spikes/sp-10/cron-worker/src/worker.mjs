@@ -4,11 +4,11 @@ import {callMonitorAdmin} from "./admin.mjs";
 
 // 공개 fetch와 분리된 서비스 바인딩 전용 RPC.
 export class MonitorAdmin extends WorkerEntrypoint {
-  async readState(credential) {
-    return callMonitorAdmin(this.env, credential, "read");
+  async readState(credential, identityEvidence) {
+    return callMonitorAdmin(this.env, credential, "read", undefined, identityEvidence);
   }
-  async reconcile(credential, review) {
-    return callMonitorAdmin(this.env, credential, "reconcile", review);
+  async reconcile(credential, review, identityEvidence) {
+    return callMonitorAdmin(this.env, credential, "reconcile", review, identityEvidence);
   }
 }
 
