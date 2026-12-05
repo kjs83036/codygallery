@@ -13,6 +13,7 @@ REPO = "kjs83036/codygallery"
 BRANCH = "fix/sp10-private-monitor-admin-20261205"
 REF = f"refs/heads/{BRANCH}"
 ENVIRONMENT = "sp10-cron-isolated-test"
+REVIEWER = "kjs83036"
 WORKER = "cg-sp10-cron-isolated-test"
 PAGES = "cg-sp10-cron-isolated-test"
 
@@ -27,7 +28,7 @@ def check_push(event, repo, ref, sha, checkout):
 def check_environment(policy):
     expected = {
         "name": ENVIRONMENT, "repository": REPO, "branch": BRANCH,
-        "required_reviewers": True, "prevent_self_review": True,
+        "required_reviewers": True, "reviewer": REVIEWER, "prevent_self_review": False,
         "allow_admin_bypass": False, "custom_branch_policy": True,
         "protected_branches_only": False,
         "credential_scope": "environment-only-existing-isolated",
@@ -39,10 +40,18 @@ def check_environment(policy):
         raise ValueError("unsafe_environment_contract")
 
 
-def check_external_fixture(evidence):
+def check_external_fixture(evidence, *, expected_sha):
     """합성 증거의 필요조건 검사. 실제 권한이나 인증을 증명하지 않는다."""
     if not isinstance(evidence, dict):
         raise ValueError("external_evidence_missing")
+    if not isinstance(expected_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", expected_sha):
+        raise ValueError("invalid_expected_sha")
+    if (evidence.get("approval_reviewer") != REVIEWER or
+            evidence.get("approval_environment") != ENVIRONMENT or
+            evidence.get("approval_sha") != expected_sha or
+            evidence.get("current_sha") != expected_sha or
+            type(evidence.get("approval_run_id")) is not int or evidence["approval_run_id"] < 1):
+        raise ValueError("approval_binding_mismatch")
     for key in ("approved_reviewer", "verified_caller", "existing_isolated_credentials",
                 "worker_write_and_cleanup", "pages_write_and_cleanup", "test_discord_only",
                 "exclusive_resources", "no_paid_upgrade", "cleanup_verified", "current_head_verified"):

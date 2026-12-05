@@ -246,3 +246,7 @@
 ## isolated-route-local-20261206 — 10-D 격리 push 경로
 
 - [로컬 증거](evidence/isolated-route-local-20261206/summary.md): 정확한 테스트 브랜치 무비밀 push preflight 및 비활성 보호 Environment 작업 템플릿. Python 77·Node 24 PASS, CLI/YAML PASS. 기존 main 보호 무변경. 실제 인증/승인/자격증명/Free/정리 검증기 부재로 배포 BLOCKED, 원격 NOT_RUN. SP-10 IN_PROGRESS.
+
+## isolated-solo-policy-20261206 — 10-D 격리 1인 승인 예외
+
+- [증거](evidence/isolated-solo-policy-20261206/summary.md): 격리 환경 자기 승인 허용만 반영, 지정 수동 승인자·관리자 우회 금지·정확한 브랜치·Secrets 0 실제 GET 확인. 승인 기록/SHA 결속 및 실제 호출자 인증 차단 유지. Python 89 PASS. 기존 OAuth는 광범위 권한으로 격리 자격증명 불인정, Free/채널 미확인. 원격 preflight #47540136175 success(기준 035420a), 실제 배포 NOT_RUN.
