@@ -87,9 +87,13 @@ def test_workflow_is_secretless_and_protected_job_is_inert():
     source = (ROOT / ".github/workflows/sp10-isolated-branch-preflight.yml").read_text(encoding="utf-8")
     assert "branches: [" + BRANCH + "]" in source
     assert "github.event_name == 'push'" in source and REF in source and REPO in source
+    preflight, protected = source.split("\n  approval-evidence-only:\n", 1)
     assert "contents: read" in source and "persist-credentials: false" in source
     for forbidden in ("workflow_dispatch", "pull_request", "secrets.", "environment:", "id-token:", "write", "wrangler", "deploy", "self-hosted"):
-        assert forbidden not in source
+        assert forbidden not in preflight
+    assert "needs: preflight" in protected and "name: sp10-cron-isolated-test" in protected
+    assert "secrets." not in source and "id-token:" not in source
+    assert "actions: read" in protected and "check_approval_evidence.py" in protected
     template = (ROUTE / "protected-job.yml.template").read_text(encoding="utf-8")
     assert "needs: preflight" in template and "if: ${{ false }}" in template
     assert "name: sp10-cron-isolated-test" in template and "run: exit 2" in template

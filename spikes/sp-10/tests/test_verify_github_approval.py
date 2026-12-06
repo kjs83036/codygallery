@@ -5,7 +5,7 @@ import sys
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from verify_github_approval import verify_approval, WORKFLOW, REVIEWER_ID
+from verify_github_approval import verify_approval, WORKFLOW, REVIEWER_ID, ENVIRONMENT_ID
 from verify_isolated_route import REPO, BRANCH, REF, ENVIRONMENT, REVIEWER
 
 SHA = "a" * 40
@@ -23,13 +23,13 @@ def fixture(attempt=1):
            "path": WORKFLOW, "event": "push", "actor": USER}
     return {RUN: deepcopy(run), f"{RUN}/attempts/{attempt}": deepcopy(run),
             HEAD: {"ref": REF, "object": {"type": "commit", "sha": SHA}},
-            ENV: {"id": 456, "name": ENVIRONMENT, "can_admins_bypass": False,
+            ENV: {"id": ENVIRONMENT_ID, "name": ENVIRONMENT, "can_admins_bypass": False,
                   "deployment_branch_policy": {"protected_branches": False, "custom_branch_policies": True},
                   "protection_rules": [{"type": "branch_policy"}, {"type": "required_reviewers",
                       "prevent_self_review": False, "reviewers": [{"type": "User", "reviewer": USER}]}]},
             f"{ENV}/deployment-branch-policies?per_page=100": {"total_count": 1,
                 "branch_policies": [{"name": BRANCH, "type": "branch"}]},
-            HISTORY: [{"state": "approved", "user": USER, "environments": [{"id": 456, "name": ENVIRONMENT}]}]}
+            HISTORY: [{"state": "approved", "user": USER, "environments": [{"id": ENVIRONMENT_ID, "name": ENVIRONMENT}]}]}
 
 
 def verify(data, attempt=1):
@@ -53,7 +53,7 @@ def test_wrong_run_binding(key, value, endpoint):
 
 @pytest.mark.parametrize("history", [[], None, [{"state": "rejected", "user": USER}],
     [{"state": "approved", "user": {"login": REVIEWER, "id": 1}, "environments": []}],
-    [{"state": "approved", "user": USER, "environments": [{"id": 456, "name": "other"}]}],
+    [{"state": "approved", "user": USER, "environments": [{"id": ENVIRONMENT_ID, "name": "other"}]}],
     [{"state": "approved", "user": USER, "environments": [{"id": 999, "name": ENVIRONMENT}]}],
     [{"state": "approved", "user": USER, "environments": []}],
     [{"state": "approved", "user": USER}, {"state": "rejected", "user": USER}]])
@@ -136,3 +136,27 @@ def test_read_only_transport_and_incomplete_response():
         return result
     with pytest.raises(ValueError, match="incomplete_api_response"):
         github_reader("fixture", paged)(HISTORY)
+
+
+def test_exact_environment_id():
+    data = fixture(); data[ENV]["id"] = 456
+    data[HISTORY][0]["environments"][0]["id"] = 456
+    with pytest.raises(ValueError, match="environment_policy_mismatch"):
+        verify(data)
+
+
+def test_protected_job_context_and_missing_approval():
+    from check_approval_evidence import check_context
+    context = {"GITHUB_EVENT_NAME": "push", "GITHUB_REPOSITORY": REPO,
+               "GITHUB_REF": REF, "GITHUB_SHA": SHA, "GITHUB_RUN_ATTEMPT": "1",
+               "GITHUB_JOB": "approval-evidence-only", "GITHUB_RUN_ID": "123"}
+    data = fixture()
+    get = lambda path: deepcopy(data[path])
+    assert check_context(context, SHA, get)["status"] == "PASS_APPROVAL_EVIDENCE_ONLY"
+    for key, value in [("GITHUB_JOB", "preflight"), ("GITHUB_RUN_ATTEMPT", "2"),
+                       ("GITHUB_REPOSITORY", "other/repo"), ("GITHUB_SHA", "b"*40)]:
+        with pytest.raises(ValueError):
+            check_context(context | {key: value}, SHA, get)
+    data[HISTORY] = []
+    with pytest.raises(ValueError, match="approval_history_missing"):
+        check_context(context, SHA, get)

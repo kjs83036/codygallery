@@ -8,6 +8,7 @@ from verify_isolated_route import REPO, BRANCH, REF, ENVIRONMENT, REVIEWER
 
 WORKFLOW = ".github/workflows/sp10-isolated-branch-preflight.yml"
 REVIEWER_ID = 26050767
+ENVIRONMENT_ID = 29690720327
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -64,7 +65,7 @@ def verify_approval(get, *, run_id, attempt, sha):
     env_path = f"{base}/environments/{ENVIRONMENT}"
     env = get(env_path)
     env_id = env.get("id")
-    require(type(env_id) is int and env_id > 0 and env.get("name") == ENVIRONMENT and
+    require(type(env_id) is int and env_id == ENVIRONMENT_ID and env.get("name") == ENVIRONMENT and
             env.get("can_admins_bypass") is False and env.get("deployment_branch_policy") ==
             {"protected_branches": False, "custom_branch_policies": True}, "environment_policy_mismatch")
     rules = env.get("protection_rules", [])
